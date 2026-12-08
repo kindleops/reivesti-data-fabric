@@ -88,6 +88,8 @@ type Portal = {
   /** Applied after the export is served, before the second metadata read. */
   afterExport?: (t: Table) => void;
   offline?: boolean;
+  /** `us`: the export writes dates as MM/DD/YYYY, no time — what the Master export served at certification. */
+  exportDateForm?: 'named' | 'us';
 };
 
 function portal(): Portal {
@@ -135,7 +137,10 @@ function mockFetch(p: Portal): typeof fetch {
     const ex = /\/api\/v3\/views\/([a-z0-9]{4}-[a-z0-9]{4})\/export\.csv$/.exec(url);
     if (ex) {
       const t = byView[ex[1] as string] as Table;
-      const body = csv(p.headers[t], p.tables[t]);
+      const spec = ACRIS_TABLES[t];
+      const usOf = (v: string): string => { const d = parseAcrisDate(v); return d === null ? '' : `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}`; };
+      const rows = p.exportDateForm === 'us' ? p.tables[t].map((r) => r.map((v, j) => (spec.kinds[j] === 'd' ? usOf(v) : v))) : p.tables[t];
+      const body = csv(p.headers[t], rows);
       p.afterExport?.(t);
       return new Response(body, { status: 200, headers: { 'content-type': 'text/csv' } });
     }
@@ -204,13 +209,22 @@ test('csv: quoted fields, doubled quotes, empty cells and an open quote', () => 
   assert.deepEqual(splitCsvRecord('"A","line one\nline two"'), ['A', 'line one\nline two']);
 });
 
-test('dates: the export form and the SODA ISO form, never a silent null', () => {
+test('dates: both export forms and the SODA ISO form, never a silent null', () => {
   assert.equal(parseAcrisDate('2026 Oct 31 12:00:00 AM'), '2026-10-31');
   assert.equal(parseAcrisDate('2024 Jan 05 09:30:00 AM'), '2024-01-05T09:30:00');
   assert.equal(parseAcrisDate('2024 Jan 05 12:15:00 PM'), '2024-01-05T12:15:00');
   assert.equal(parseAcrisDate('2024-01-05T00:00:00.000'), '2024-01-05');
   assert.equal(parseAcrisDate(''), null);
   assert.throws(() => parseAcrisDate('Jan 5 2024'));
+  // The form the Master export carried at certification: every date, no time.
+  assert.equal(parseAcrisDate('10/31/2026'), '2026-10-31');
+  assert.equal(parseAcrisDate('02/29/2024'), '2024-02-29');
+  assert.throws(() => parseAcrisDate('02/30/2026'), /impossible/);
+  assert.throws(() => parseAcrisDate('13/01/2026'), /impossible/);
+  assert.throws(() => parseAcrisDate('1/5/2024'));
+  // All three forms of one date canonicalize alike, so export and pages digest alike.
+  assert.equal(parseAcrisDate('2026 Oct 31 12:00:00 AM'), parseAcrisDate('10/31/2026'));
+  assert.equal(parseAcrisDate('2026-10-31T00:00:00.000'), parseAcrisDate('10/31/2026'));
 });
 
 test('taxonomy: every code ACRIS published on 2026-12-08 is mapped; an unknown code is reported, never guessed', () => {
@@ -340,6 +354,19 @@ test('pipeline: unattended run, snapshot verified, linkage measured, property pa
   // Only the four recording counties exist in the plane.
   assert.deepEqual(readdirSync(publicDir).sort(), ['us-county-36005', 'us-county-36047', 'us-county-36061', 'us-county-36081'].filter((s) => readdirSync(publicDir).includes(s)));
   assert.ok(!readdirSync(publicDir).includes('us-county-36085'));
+});
+
+test('pipeline: a Master export with MM/DD/YYYY dates ingests every row (the DF-0R certification form)', async () => {
+  const named = tempRoot('df-acris-'); await estate(named);
+  const us = tempRoot('df-acris-'); await estate(us);
+  const a = await run(named, portal());
+  const p = portal(); p.exportDateForm = 'us';
+  const b = await run(us, p);
+  assert.equal(b.outcome, 'INGESTED', b.reason);
+  assert.deepEqual(b.stage?.master?.quarantined, {}, 'no Master row refused for its dates');
+  assert.equal(b.documents?.emitted, a.documents?.emitted);
+  assert.deepEqual(b.documents?.byFamily, a.documents?.byFamily);
+  assert.equal(b.consistency?.maxGoodThroughByTable.master, a.consistency?.maxGoodThroughByTable.master);
 });
 
 test('pipeline: same release is a NOOP; force reproduces identical digests; replay is network-off and identical; sort chunk changes nothing', async () => {

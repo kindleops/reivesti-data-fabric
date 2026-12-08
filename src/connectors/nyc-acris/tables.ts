@@ -123,15 +123,30 @@ const MONTHS: Readonly<Record<string, string>> = {
   Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
 };
 
+/** `MM/DD/YYYY` → `YYYY-MM-DD`, refusing a date the calendar does not have. */
+function usDate(v: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+  if (m === null) return null;
+  const iso = `${m[3]}-${m[1]}-${m[2]}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) fail('PARSE', `impossible ACRIS date ${JSON.stringify(v)}`);
+  return iso;
+}
+
 /**
- * The export's date form, `2026 Oct 31 12:00:00 AM`, to ISO. Date-only values
- * (midnight) come back as `YYYY-MM-DD`; others as `YYYY-MM-DDTHH:MM:SS`
- * (local recording time, no zone — ACRIS states none). Empty → null.
- * Anything else is a parse error, not a silent null.
+ * An ACRIS date to ISO, from any of the three forms the portal has served:
+ * the SODA3 export's `MM/DD/YYYY` (what the Master export carried at
+ * certification, 2026-12-08: every date column, no time of day), the older
+ * export form `2026 Oct 31 12:00:00 AM`, and SODA's own ISO form (the paged
+ * tables). Date-only values (midnight) come back as `YYYY-MM-DD`; others as
+ * `YYYY-MM-DDTHH:MM:SS` (local recording time, no zone — ACRIS states none).
+ * Empty → null. Anything else is a parse error, not a silent null.
  */
 export function parseAcrisDate(raw: string): string | null {
   const v = raw.trim();
   if (v === '') return null;
+  const us = usDate(v);
+  if (us !== null) return us;
   const m = /^(\d{4}) ([A-Z][a-z]{2}) (\d{2}) (\d{2}):(\d{2}):(\d{2}) (AM|PM)$/.exec(v);
   if (m === null) {
     // SODA's own ISO form, accepted so the same parser reads a query result.
