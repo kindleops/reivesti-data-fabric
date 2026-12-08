@@ -447,6 +447,11 @@ export function scanCsvPage(text: string): { header: string; body: string; rows:
   return { header, body: text.slice(bodyStart).replace(/\n*$/, ''), rows: Math.max(0, rows), lastRecord: lastStart >= 0 ? text.slice(lastStart, lastEnd) : null };
 }
 
+/** A copy of `s` that shares no storage with the string it was sliced from. */
+export function flatString(s: string): string {
+  return Buffer.from(s, 'utf8').toString('utf8');
+}
+
 export async function downloadSocrataPaged(
   before: SocrataViewMeta,
   artifactStore: StreamingArtifactStore,
@@ -480,7 +485,11 @@ export async function downloadSocrataPaged(
       }
       if (page.rows > 0) await put(`${page.body}\n`);
       const last = page.lastRecord === null ? null : splitCsvRecord(page.lastRecord);
-      const lastId = last === null ? '' : (last[last.length - 1] ?? '');
+      // Flattened: a cell is a slice of the page text, and V8 keeps a whole
+      // parent string alive behind its slices. Stored in the ledger unflattened,
+      // every page's 25-50 MB text stayed reachable: the acquisition died at a
+      // 1 GB heap forty pages in.
+      const lastId = last === null ? '' : flatString(last[last.length - 1] ?? '');
       pages.push({ index, rows: page.rows, bytes: text.length, sha256: sha256(text), lastId });
       rows += page.rows;
       if (page.rows < pageSize) break;

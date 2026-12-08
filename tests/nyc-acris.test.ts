@@ -481,6 +481,44 @@ test('lines: a long-lived gzip writer retains nothing per line (the DF-0R bucket
   assert.ok(late - early < 64 * 1024 * 1024, `heap grew ${(late - early) / 1e6} MB over 1M writes`);
 });
 
+test('paging: the page ledger retains no page text (the DF-0R acquisition leak)', async () => {
+  const { downloadSocrataPaged } = await import('../src/runtime/socrata.ts');
+  const { setFlagsFromString } = await import('node:v8');
+  const { runInNewContext } = await import('node:vm');
+  setFlagsFromString('--expose-gc');
+  const gc = runInNewContext('gc') as () => void;
+  setFlagsFromString('--no-expose-gc');
+  const heap = (): number => { gc(); gc(); return process.memoryUsage().heapUsed; };
+  // 60 pages of ~1 MB each; the last cell (:id) of each page is what the ledger keeps.
+  const PAGE = 2_000; const PAGES = 60; const filler = 'y'.repeat(500);
+  let served = 0;
+  const fetchImpl = (async (input: string | URL) => {
+    const url = String(input);
+    if (url.includes('/api/views/')) {
+      return new Response(JSON.stringify({ id: 'pwkr-dpni', name: 'x', rowsUpdatedAt: 1, columns: [{ fieldName: 'a', name: 'A', dataTypeName: 'text' }] }), { status: 200 });
+    }
+    const index = served++;
+    const rows = index === PAGES - 1 ? 1 : PAGE;
+    let text = '"a",":id"\n';
+    for (let i = 0; i < rows; i++) text += `"${filler}","row-${String(index * PAGE + i).padStart(9, '0')}"\n`;
+    return new Response(text, { status: 200, headers: { 'x-soda2-truth-last-modified': 'T' } });
+  }) as typeof fetch;
+  const store = {
+    archiveStream: async (_input: unknown, fn: (sink: { write(b: Uint8Array): Promise<void> }) => Promise<void>) => {
+      await fn({ write: async () => {} });
+      return { sha256: 'x', byteLength: 0, storagePath: 'x' };
+    },
+  };
+  const before = { domain: 'data.cityofnewyork.us', viewId: 'pwkr-dpni' } as never;
+  const start = heap();
+  const ex = await downloadSocrataPaged(before, store as never, {} as never, { fetchImpl, sleep: async () => {}, rateLimiter: { acquire: async () => {} }, pageSize: PAGE } as never);
+  const end = heap();
+  assert.equal(ex.pages.length, PAGES);
+  assert.equal(ex.rows, PAGE * (PAGES - 1) + 1);
+  // Retaining each page would be ~60 MB; the ledger itself is a few KB.
+  assert.ok(end - start < 16 * 1024 * 1024, `heap retained ${(end - start) / 1e6} MB across ${PAGES} pages`);
+});
+
 test('paging: a table that changes between pages is refused; the export and page forms stage to identical lines', async () => {
   const root = tempRoot('df-acris-');
   await estate(root);
