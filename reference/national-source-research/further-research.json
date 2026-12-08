@@ -209,8 +209,10 @@
   },
   {
    "state": "NM",
-   "notResearchedCategories": [],
-   "reason": "Deed, mortgage and lien thinly searched.",
+   "notResearchedCategories": [
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: foreclosure (court records). Deed, mortgage and lien thinly searched.",
    "majorBlockers": [
     "No statewide parcel distribution",
     "Non-disclosure"

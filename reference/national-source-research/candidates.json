@@ -1589,12 +1589,8 @@
     "countyFips": [],
     "description": "Statewide, post-sale reports only for sales to eligible bidders"
    },
-   "capabilities": [
-    "foreclosure_notice"
-   ],
-   "transactionSemantics": [
-    "FORECLOSURE_NOTICE"
-   ],
+   "capabilities": [],
+   "transactionSemantics": [],
    "evidence": [
     {
      "claim": "authority",
@@ -1627,7 +1623,8 @@
     "redistribution": "unknown",
     "commercialUse": "unknown",
     "ambiguities": [
-     "Only eligible-bidder (2924m) trustee sales; address and APN redacted"
+     "Only eligible-bidder (2924m) trustee sales; address and APN redacted",
+     "Review: lists completed trustee sales to eligible bidders (sale date, date final), not notices of pending foreclosure; parcel numbers redacted."
     ]
    },
    "content": {
@@ -2122,7 +2119,8 @@
      "CO"
     ],
     "countyFips": [],
-    "description": "44 of 64 counties that chose 'Public' sharing (distinct countyName query), incl. Denver, El Paso, Arapahoe, Jefferson, Adams, Douglas, Larimer, Boulder, Weld, Mesa, Pueblo"
+    "description": "44 of 64 counties that chose 'Public' sharing (distinct countyName query), incl. Denver, El Paso, Arapahoe, Jefferson, Adams, Douglas, Larimer, Boulder, Weld, Mesa, Pueblo",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -6446,7 +6444,8 @@
      "ME"
     ],
     "countyFips": [],
-    "description": "Organized towns that voluntarily submit; UT parcels separate (gis.maine.gov mrs/Maine_Parcels_Unorganized_Territory)"
+    "description": "Organized towns that voluntarily submit; UT parcels separate (gis.maine.gov mrs/Maine_Parcels_Unorganized_Territory)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -7806,7 +7805,8 @@
      "ND"
     ],
     "countyFips": [],
-    "description": "North Dakota counties participating (rural focus; update frequency varies by county)"
+    "description": "North Dakota counties participating (rural focus; update frequency varies by county)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -11254,7 +11254,7 @@
     "performed": true,
     "requests": [
      "curl https://data.wprdc.org/api/3/action/package_show?id=real-estate-sales",
-     "curl .../datastore_search?resource_id=5bbe6c55-...&limit=0",
+     "curl .../datastore_search?resource_id=5bbe6c55-bce6-4edb-9d04-68edeb6bf7b1&limit=0",
      "curl .../datastore_search_sql?sql=SELECT max(\"SALEDATE\") ..."
     ],
     "httpStatus": 200,
@@ -11891,7 +11891,8 @@
      "RI"
     ],
     "countyFips": [],
-    "description": "'RI State, 37 Towns' per copyrightText (of 39 municipalities)"
+    "description": "'RI State, 37 Towns' per copyrightText (of 39 municipalities)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel"
@@ -12322,7 +12323,7 @@
     "bulk": true
    },
    "legal": {
-    "sourceDataFee": "free (public download link, no fee stated)",
+    "sourceDataFee": "unknown (no fee statement read; the file answered an unauthenticated HEAD with 200)",
     "automationPermission": "unknown",
     "redistribution": "unknown",
     "commercialUse": "unknown",
@@ -12691,7 +12692,8 @@
      "TX"
     ],
     "countyFips": [],
-    "description": "Statewide compilation of appraisal-district parcel files in a common schema; 2026 collection lists 254 county resources"
+    "description": "Statewide compilation of appraisal-district parcel files in a common schema; 2026 collection lists 254 county resources",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -13021,7 +13023,8 @@
      "UT"
     ],
     "countyFips": [],
-    "description": "Statewide feature service of county parcels with LIR tax-roll attributes (counties vary)"
+    "description": "Statewide feature service of county parcels with LIR tax-roll attributes (counties vary)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -13339,7 +13342,8 @@
      "VA"
     ],
     "countyFips": [],
-    "description": "Localities that submitted attribute tables"
+    "description": "Localities that submitted attribute tables",
+    "coverageComplete": false
    },
    "capabilities": [
     "assessor",
@@ -14574,7 +14578,7 @@
     "performed": true,
     "requests": [
      "curl https://data.milwaukee.gov/api/3/action/package_show?id=property-sales-data",
-     "curl https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=f4b2cf5c-...&limit=0"
+     "curl https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=f4b2cf5c-8a7d-4299-bc3b-b2d976c80fc5&limit=0"
     ],
     "httpStatus": 200,
     "result": "2026 resource total 3,870 rows; fields listed.",
@@ -14628,7 +14632,7 @@
      "kind": "api_metadata"
     },
     {
-     "url": "https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-...&limit=0",
+     "url": "https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-6f8f-44cc-8ed6-2eecd8267ec7&limit=0",
      "quote": "total 15,483; field names only",
      "retrievedAt": "2026-12-08",
      "kind": "api_metadata",
@@ -14692,7 +14696,7 @@
    "accessTest": {
     "performed": true,
     "requests": [
-     "curl https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-...&limit=0"
+     "curl https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-6f8f-44cc-8ed6-2eecd8267ec7&limit=0"
     ],
     "httpStatus": 200,
     "result": "total 15,483; field names only",

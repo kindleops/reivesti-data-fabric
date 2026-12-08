@@ -39,7 +39,7 @@ existing `SourceCandidate` model and scored by the existing `transactionPriority
 - `engineering`: `format`, `expectedScale`, `platformFamily`,
   `parserComplexity`, `identityLinkage` and `releaseFingerprint`.
 - `accessTest`: `performed`, `requests`, `httpStatus`, `result` and
-  `retrievedAt`. Tests made metadata or count requests only.
+  `retrievedAt`. See "Access probes" below for what the probes did and returned.
 - `verdict` is one of `VERIFIED_AUTOMATED`, `VERIFICATION_PENDING`,
   `MANUAL_ONLY`, `PAID_OPTIONAL`, `PROHIBITED_AUTOMATION` or `UNKNOWN`. It
   comes with `verdictRationale`, `effort`, `productionCoreRecommendation` and
@@ -48,6 +48,28 @@ existing `SourceCandidate` model and scored by the existing `transactionPriority
 `VERIFIED_AUTOMATED` requires that the candidate pass `checkPromotion`. That
 means official evidence for cost, automation, terms and coverage, plus
 sanctioned automation, a free cost and a 200 access test (`dispositionConsistency`).
+
+## Access probes: what was asked, what came back, what was kept
+
+The intended limit was a few small requests per source: metadata
+(`/api/views/<id>.json`, ArcGIS `?f=json`, CKAN `package_show`), counts
+(`returnCountOnly`, `$select=count(*)`, `datastore_search?limit=0`), HTTP `HEAD`,
+and at most a two-row sample (`$limit=2`) to confirm field names. What actually
+happened, including the exceptions:
+
+- **Row samples.** A few probes returned up to two data rows (for example the
+  NYC ACRIS Master `$limit=2`). Only field NAMES were recorded; no row value
+  was copied into these files.
+- **Washoe County (NV).** The server ignored an HTTP range request and sent the
+  whole ~75 MB file. It was discarded unread; nothing from it is retained
+  (recorded on `nv-washoe-assessor-gsa-quickinfo`).
+- **Alaska DNR Recorder.** One request reached the search path before its
+  robots.txt (which disallows it) was read; recorded on
+  `ak-dnr-recorders-office`.
+- No login, CAPTCHA, session-bound application or bulk ingestion was used.
+
+A research probe never parses a record into canonical form, so no record here
+reaches `VERIFIED_LIVE`: complete official evidence gives `VERIFIED` at most.
 
 ## Matrix statuses
 

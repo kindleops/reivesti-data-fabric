@@ -105,18 +105,17 @@ excluded ones, shown so nothing is silently dropped.
 | 11 | `nj-taxation-sr1a-sales-file` | VERIFICATION_PENDING | VERIFICATION_QUEUE | 59.94 | transfer, sale_economics | 21 | `candidate_ff2442732044600397bdaae4f1a99ef4` |
 | 12 | `wa-dor-reet-affidavit-data` | UNKNOWN | VERIFICATION_QUEUE | 56.96 | transfer, sale_economics | 39 | `candidate_d2618dcca983a108c48f01b3203fc8d1` |
 | 13 | `vt-tax-property-transfer-tax` | UNKNOWN | VERIFICATION_QUEUE | 54.31 | transfer, sale_economics | 14 | `candidate_b076d544523a9fcaef33c29efc56bc49` |
-| 14 | `il-cook-assessor-parcel-sales` | VERIFICATION_PENDING | VERIFICATION_QUEUE | 50 | sale_observation, sale_economics | 1 | `candidate_5abfdc7c80f84429c87aac95577d992e` |
+| 14 | `il-cook-assessor-parcel-sales` | VERIFICATION_PENDING | VERIFICATION_QUEUE | 53.9 | sale_observation, sale_economics | 1 | `candidate_5abfdc7c80f84429c87aac95577d992e` |
 | 15 | `dc-otr-itspe-public-extract` | VERIFICATION_PENDING | VERIFICATION_QUEUE | 49.8 | sale_observation | 1 | `candidate_3197e1cbe493c215845d79d45cd8c451` |
 | 16 | `ak-dnr-recorders-office` | MANUAL_ONLY | EXCLUDED | 0 | — | 30 | `candidate_134e32c6fbff1be5d08ff3f5afcecb0d` |
 | 17 | `az-maricopa-recorder-documents` | VERIFICATION_PENDING | EXCLUDED | 0 | — | 1 | `candidate_cc128a953ba64007fc3f82fa6464842e` |
 | 18 | `ga-gsccca-statewide-indexes` | PROHIBITED_AUTOMATION | EXCLUDED | 0 | — | 159 | `candidate_f6f4e757d4c1b8177a843bed74801fb4` |
-| 19 | `hi-bureau-of-conveyances` | PAID_OPTIONAL | EXCLUDED | 0 | — | 5 | `candidate_b5c41700b4b0db5a527bc61eead7afd6` |
+| 19 | `hi-bureau-of-conveyances` | PAID_OPTIONAL | EXCLUDED | 0 | — | 4 | `candidate_b5c41700b4b0db5a527bc61eead7afd6` |
 | 20 | `ia-iowa-land-records` | PROHIBITED_AUTOMATION | EXCLUDED | 0 | — | 99 | `candidate_7e279e3e3e1cb31fe345cb772983e4e9` |
 | 21 | `mn-dor-ecrv-weekly-sales-extract` | MANUAL_ONLY | EXCLUDED | 0 | transfer, sale_economics | 87 | `candidate_d1b0354e0dd625e4916a21af791f7a6f` |
 | 22 | `ny-orpts-salesweb-rp5217` | MANUAL_ONLY | EXCLUDED | 0 | transfer, sale_economics | 57 | `candidate_93f2e8caabfe0d60ec98931b9331b2d6` |
 | 23 | `va-sra-circuit-court-land-records` | PAID_OPTIONAL | EXCLUDED | 0 | — | 133 | `candidate_81bb11c20f951f98900643ac3c2166ec` |
 | 24 | `wa-king-assessor-rpsale` | MANUAL_ONLY | EXCLUDED | 0 | sale_observation, sale_economics | 1 | `candidate_72734f1386074a7124371b2bb0c69735` |
-
 
 Reading it: the score is a research order, not a production order. Row 4 is a
 recorder extract **frozen since April 2015** — promotable and worthless for
@@ -276,13 +275,13 @@ integrated (registry fact: active automated core).
 | NE | VP | VP | VP | NR | NR | NR | $ | NR | PARTIAL | `ne-ocio-statewide-parcels` |
 | NH | VP | — | — | — | — | — | — | — | COMPLETE | `nh-dra-parcel-mosaic` |
 | NJ | VP | VP | VP | — | — | — | — | — | COMPLETE | `nj-ogis-parcels-modiv-composite` |
-| NM | VP | — | — | — | — | — | — | MO | PARTIAL | `nm-trd-ptd-delinquent-auctions` |
+| NM | VP | — | — | — | — | — | NR | MO | PARTIAL | `nm-trd-ptd-delinquent-auctions` |
 | NV | $ | VP | VP | $ | — | — | — | NR | PARTIAL | `nv-washoe-assessor-gsa-quickinfo` |
-| NY | INT | INT | **VA** | **VA** | **VA** | — | — | VP | COMPLETE | `ny-orpts-local-assessment-rolls` |
+| NY | INT | INT | **VA** | **VA** | **VA** | **VA** | — | VP | COMPLETE | `ny-orpts-local-assessment-rolls` |
 | OH | VP | VP | VP | — | — | — | ? | VP | COMPLETE | `oh-ogrip-statewide-parcels` |
 | OK | — | — | — | MO | MO | MO | MO | MO | COMPLETE | `ok-oklahoma-county-clerk-okcc` |
 | OR | VP | VP | VP | — | — | — | — | $ | PARTIAL | `or-metro-rlis-taxlots-public` |
-| PA | VP | VP | VP | VP | — | **VA** | — | **VA** | COMPLETE | `phl-opa-properties-public` |
+| PA | VP | VP | VP | VP | VP | **VA** | — | **VA** | COMPLETE | `phl-opa-properties-public` |
 | RI | VP | — | — | — | — | — | — | — | COMPLETE | `ri-ridem-tax-parcels` |
 | SC | — | — | NR | — | — | NR | — | — | PARTIAL | `None` |
 | SD | — | — | — | NR | NR | NR | MO | NR | PARTIAL | `sd-ujs-ecourts` |
@@ -293,7 +292,7 @@ integrated (registry fact: active automated core).
 | VT | VP | VP | ? | — | — | — | — | — | COMPLETE | `vt-vcgi-standardized-parcels-grand-list` |
 | WA | VP | VP | ? | MO | MO | MO | — | MO | COMPLETE | `wa-watech-statewide-parcels` |
 | WI | INT | INT | VP | — | — | $ | $ | VP | COMPLETE | `wi-milwaukee-assessor-sales-mprop` |
-| WV | **VA** | **VA** | NR | — | — | NR | NR | MO | PARTIAL | `wv-statewide-surface-tax-parcels` |
+| WV | **VA** | VP | NR | — | — | NR | NR | MO | PARTIAL | `wv-statewide-surface-tax-parcels` |
 | WY | VP | VP | — | — | — | — | — | — | PARTIAL | `wy-osli-parcels2025` |
 
 Each cell names its records (`candidateKeys`) and URL in `jurisdiction-matrix.json`.
@@ -328,7 +327,7 @@ and a test holds it equal to the matrix's PARTIAL rows.
 | MT | deed, mortgage, lien, foreclosure | Not researched in this phase: deed, mortgage, lien, foreclosure. |
 | ND | foreclosure, taxDelinquency | Not researched in this phase: foreclosure, taxDelinquency. |
 | NE | deed, mortgage, lien, taxDelinquency | Not researched in this phase: deed, mortgage, lien, taxDelinquency. |
-| NM | — (all categories dispositioned, some thinly) | Deed, mortgage and lien thinly searched. |
+| NM | foreclosure | Not researched in this phase: foreclosure (court records). Deed, mortgage and lien thinly searched. |
 | NV | taxDelinquency | Not researched in this phase: taxDelinquency. |
 | OR | — (all categories dispositioned, some thinly) | Deed, mortgage, lien and foreclosure dispositions rest on general searches only. |
 | SC | sales, lien | Not researched in this phase: sales, lien. |

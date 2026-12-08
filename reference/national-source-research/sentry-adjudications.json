@@ -763,7 +763,7 @@
    "key": "wi-milwaukee-delinquent-re-tax",
    "claim": "cost",
    "how": "retrieved without account, session or payment (access test result quoted)",
-   "url": "https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-...&limit=0"
+   "url": "https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-6f8f-44cc-8ed6-2eecd8267ec7&limit=0"
   },
   {
    "key": "wi-milwaukee-delinquent-re-tax",
@@ -963,6 +963,80 @@
    "from": "VERIFIED_AUTOMATED",
    "to": "VERIFICATION_PENDING",
    "record": "wa-king-assessor-data-download"
+  }
+ ],
+ "reviewFixes": [
+  {
+   "target": "jurisdiction-matrix NY.lien",
+   "change": "NONE_FOUND_IN_SEARCH -> VERIFIED_AUTOMATED (nyc-acris-real-property, four NYC counties)",
+   "reason": "ACRIS is VERIFIED_AUTOMATED and evidences lien document types",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "jurisdiction-matrix NM.foreclosure",
+   "change": "-> NOT_RESEARCHED",
+   "reason": "court/foreclosure records were not specifically searched",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "jurisdiction-matrix KS.foreclosure",
+   "change": "unlinked ks-pvd-data-portal",
+   "reason": "that record is the property valuation catalogue, not the court portal the cell names",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "jurisdiction-matrix PA.mortgage",
+   "change": "NONE_FOUND_IN_SEARCH -> VERIFICATION_PENDING (pa-philadelphia-dor-rtt-summary, Philadelphia only)",
+   "reason": "a pending licence review is not a negative search result",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "jurisdiction-matrix PA.taxDelinquency",
+   "change": "source/url -> Allegheny County; Philadelphia kept as a pending lead in the note",
+   "reason": "the verified status comes from the Allegheny records",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "jurisdiction-matrix WV.assessment",
+   "change": "VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "the linked record does not claim assessment",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "jurisdiction-matrix INTEGRATED cells",
+   "change": "added registrySourceIds and named the active registry sources",
+   "reason": "an integrated cell must name the source that supplies its coverage (MN sales named the blocked eCRV)",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "platform-findings state_agency_compilations_restricted",
+   "change": "California DWR separated from the explicit no-share examples",
+   "reason": "LightBox-originated, reuse licence not established, which is unknown rather than prohibited",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "candidates ca-oag-foreclosure-sales-eligible-bidders",
+   "change": "removed foreclosure_notice and FORECLOSURE_NOTICE",
+   "reason": "completed sales are not notices of pending foreclosures",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "candidates tx-dallas-county-trw-tax-roll",
+   "change": "sourceDataFee -> unknown",
+   "reason": "the review left the fee unestablished; an unauthenticated HEAD is an observation, not a fee statement",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "candidates wi-milwaukee-delinquent-re-tax + derivedEvidence",
+   "change": "truncated resource id -> full URL",
+   "reason": "a citation must reproduce the probe",
+   "source": "CodeRabbit review of PR #8, verified against the record"
+  },
+  {
+   "target": "candidates (7 records)",
+   "change": "jurisdiction.coverageComplete=false: co-oit-colorado-public-parcels, nd-gishub-statewide-parcels, ut-ugrc-lir-parcels, me-geolibrary-parcels-organized-towns, tx-txgio-stratmap-land-parcels, ri-ridem-tax-parcels, va-vgin-parcel-local-schema-tables",
+   "reason": "a partial-state source without a county list is not scored against every county (scope = no county)",
+   "source": "CodeRabbit review of PR #8 (Major), verified against each record"
   }
  ]
 }

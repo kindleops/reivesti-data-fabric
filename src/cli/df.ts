@@ -73,9 +73,9 @@ import { LEGAL_CAPABILITY_LIMITS, PLATFORM_FAMILIES, SOURCE_CANDIDATES } from '.
 import { candidateJurisdictionCount, rankCatalogue } from '../discovery/rank.ts';
 import { NATIONAL_TRANSACTION_CANDIDATES } from '../discovery/national-catalogue.ts';
 import { rankTransactionCandidates, TRANSACTION_WEIGHTS } from '../discovery/transaction-priority.ts';
-import { registrySemanticFindings } from '../discovery/transaction-semantics.ts';
+import { TRANSACTION_CAPABILITIES, registrySemanticFindings } from '../discovery/transaction-semantics.ts';
 import {
-  applyResearch, dispositionConsistency, dispositionCounts as researchDispositionCounts, loadJurisdictionMatrix, loadResearchRecords,
+  applyResearch, dispositionConsistency, dispositionCounts as researchDispositionCounts, droppedTransactionLeads, loadJurisdictionMatrix, loadResearchRecords,
 } from '../discovery/research-evidence.ts';
 import { createPartitionStore } from '../runtime/partition-store.ts';
 import { globalDigest } from '../canonical/partitions.ts';
@@ -217,7 +217,9 @@ async function main(): Promise<number> {
         // on purpose; reaches no publisher.
         // DF-0Q.1: the leads with the live research folded in (lead ids kept);
         // a lead no record addressed is still its DF-0Q hypothesis.
-        const applied = applyResearch([...NATIONAL_TRANSACTION_CANDIDATES, ...SOURCE_CANDIDATES], loadResearchRecords());
+        const leads = [...NATIONAL_TRANSACTION_CANDIDATES, ...SOURCE_CANDIDATES];
+        const records = loadResearchRecords();
+        const applied = applyResearch(leads, records);
         out({
           gate: 'PROMOTABLE needs every discovery gate evidenced; EXCLUDED is never scored; '
             + 'research evidence (reference/national-source-research) is folded onto the DF-0Q leads; '
@@ -226,6 +228,10 @@ async function main(): Promise<number> {
           registrySemanticFindings: registrySemanticFindings(registry.mappings),
           unresearchedLeads: applied.unresearchedLeads,
           ranked: rankTransactionCandidates(applied.candidates, registry),
+          // Leads the evidence left with no supportable transaction capability:
+          // shown with their disposition, never dropped silently.
+          researchedWithoutTransactionCapability: droppedTransactionLeads(
+            leads, applied, records, (cap) => TRANSACTION_CAPABILITIES.has(cap as never)),
         });
         return 0;
       }

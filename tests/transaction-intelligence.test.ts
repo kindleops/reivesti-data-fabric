@@ -336,12 +336,17 @@ test('cli: df sources transactions reports the queue and the registry finding wi
     ranked: { candidateId: string; sourceName: string; eligibility: string; verification: string }[];
     registrySemanticFindings: { sourceId: string }[];
     unresearchedLeads: string[];
+    researchedWithoutTransactionCapability: { candidateId: string; disposition: string }[];
   };
   assert.ok(report.ranked.length >= NATIONAL_TRANSACTION_CANDIDATES.length);
   // DF-0Q.1: research is folded in. Only evidence-verified candidates may be promotable,
   // and every DF-0Q lead was addressed by a research record.
   assert.ok(report.ranked.every((r) => r.eligibility !== 'PROMOTABLE' || r.verification === 'VERIFIED_LIVE' || r.verification === 'VERIFIED'));
   for (const lead of NATIONAL_TRANSACTION_CANDIDATES) assert.ok(!report.unresearchedLeads.includes(lead.candidateId), lead.sourceName);
+  // Every original transaction lead has a visible disposition: ranked, or listed
+  // as researched without a supportable transaction capability.
+  const shown = new Set([...report.ranked.map((r) => r.candidateId), ...report.researchedWithoutTransactionCapability.map((r) => r.candidateId)]);
+  for (const lead of NATIONAL_TRANSACTION_CANDIDATES) assert.ok(shown.has(lead.candidateId), lead.sourceName);
   // DF-0Q.1 corrected the one finding DF-0Q reported (eCRV deed/mortgage).
   assert.deepEqual(report.registrySemanticFindings.map((f) => f.sourceId), []);
 });

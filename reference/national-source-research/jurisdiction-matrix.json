@@ -685,24 +685,34 @@
    "categories": {
     "parcel": {
      "status": "INTEGRATED",
-     "source": "FL DOR statewide cadastral (already integrated)",
+     "source": "Florida Statewide Cadastral (DOR parcel shapefiles); Florida DOR Name–Address–Legal (NAL) real property roll",
      "url": null,
      "note": "Context only; not re-researched.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "fl_dor_nal",
+      "fl_statewide_cadastral"
+     ]
     },
     "assessment": {
      "status": "INTEGRATED",
-     "source": "FL DOR NAL roll (already integrated)",
+     "source": "Florida DOR Name–Address–Legal (NAL) real property roll",
      "url": null,
      "note": "Context only.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "fl_dor_nal"
+     ]
     },
     "sales": {
      "status": "INTEGRATED",
-     "source": "FL DOR SDF sales data file (already integrated)",
+     "source": "Florida DOR Sale Data File (SDF)",
      "url": null,
      "note": "Context only.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "fl_dor_sdf"
+     ]
     },
     "deed": {
      "status": "PROHIBITED_AUTOMATION",
@@ -1274,9 +1284,7 @@
      "source": "Kansas District Court Public Access Portal",
      "url": "https://16jd.kscourts.gov/eCourt/District-Court-Records/Public-Access-Portal-User-Agreement",
      "note": "User agreement page returned 403.",
-     "candidateKeys": [
-      "ks-pvd-data-portal"
-     ]
+     "candidateKeys": []
     },
     "taxDelinquency": {
      "status": "NOT_RESEARCHED",
@@ -1748,24 +1756,35 @@
    "categories": {
     "parcel": {
      "status": "INTEGRATED",
-     "source": "MnGeo statewide parcels (59 opt-in counties)",
+     "source": "Hennepin County Parcels; Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
      "url": null,
      "note": "Caller context: already integrated; not re-verified this session.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "mn_hennepin_county_parcels",
+      "mn_statewide_parcels"
+     ]
     },
     "assessment": {
      "status": "INTEGRATED",
-     "source": "MnGeo statewide parcels (value attributes)",
+     "source": "Hennepin County Parcels; Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
      "url": null,
      "note": "Caller context: integrated parcels carry county values for opt-in counties; not re-verified.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "mn_hennepin_county_parcels",
+      "mn_statewide_parcels"
+     ]
     },
     "sales": {
      "status": "INTEGRATED",
-     "source": "MN DOR eCRV Public Search / Weekly Sales Extract",
+     "source": "Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
      "url": "https://www.revenue.state.mn.us/ecrv-technical-updates",
-     "note": "Still BLOCKED_ON_ACCESS: weekly XML extract exists for 'extract users' only; no public bulk/terms found.",
-     "candidateKeys": []
+     "note": "Active coverage is the MnGeo parcel-roll sale echo (mn_statewide_parcels). Minnesota eCRV (transfer declarations) is a separate source, blocked on access.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "mn_statewide_parcels"
+     ]
     },
     "deed": {
      "status": "NOT_RESEARCHED",
@@ -2454,10 +2473,10 @@
      "candidateKeys": []
     },
     "foreclosure": {
-     "status": "NONE_FOUND_IN_SEARCH",
+     "status": "NOT_RESEARCHED",
      "source": null,
      "url": null,
-     "note": "judicial state; court records not researched",
+     "note": "No foreclosure-specific search was performed for New Mexico in this phase. judicial state; court records not researched",
      "candidateKeys": []
     },
     "taxDelinquency": {
@@ -2558,17 +2577,23 @@
    "categories": {
     "parcel": {
      "status": "INTEGRATED",
-     "source": "NYS ITS Tax Parcel Centroid Points (already integrated)",
+     "source": "NYS Tax Parcel Centroid Points",
      "url": null,
      "note": "not re-researched",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "ny_statewide_parcels"
+     ]
     },
     "assessment": {
      "status": "INTEGRATED",
-     "source": "Property Assessment Data from Local Assessment Rolls (ORPTS, 7vem-aaz7)",
+     "source": "NYS Tax Parcel Centroid Points",
      "url": "https://data.ny.gov/resource/7vem-aaz7.json",
      "note": "non-NYC; NYC DOF PVAD (8y4t-faws) exists on NYC Open Data",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "ny_statewide_parcels"
+     ]
     },
     "sales": {
      "status": "VERIFIED_AUTOMATED",
@@ -2599,11 +2624,13 @@
      ]
     },
     "lien": {
-     "status": "NONE_FOUND_IN_SEARCH",
-     "source": "NYS Tax Warrants (DTF, v7ua-z23v)",
-     "url": "https://data.ny.gov/resource/v7ua-z23v.json",
-     "note": "Sentry review rejected ny-dtf-tax-warrants: Debtor-level state tax warrants keyed by person (names/addresses), not by parcel; property-level lien capability unproven and the record is personal data (restricted plane). (researcher wrote VERIFIED_AUTOMATED). debtor-level",
-     "candidateKeys": []
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NYC ACRIS (federal and tax liens, tax-lien sale certificates, liens of common charges)",
+     "url": "https://data.cityofnewyork.us/api/views/bnx9-e6tj.json",
+     "note": "Bronx, Kings, New York and Queens only (ACRIS records no Staten Island documents). NYS DTF tax warrants were rejected as a property lien source (debtor-keyed, personal data). Sentry review rejected ny-dtf-tax-warrants: Debtor-level state tax warrants keyed by person (names/addresses), not by parcel; property-level lien capability unproven and the record is personal data (restricted plane). (researcher wrote VERIFIED_AUTOMATED). debtor-level",
+     "candidateKeys": [
+      "nyc-acris-real-property"
+     ]
     },
     "foreclosure": {
      "status": "NONE_FOUND_IN_SEARCH",
@@ -2906,11 +2933,13 @@
      ]
     },
     "mortgage": {
-     "status": "NONE_FOUND_IN_SEARCH",
-     "source": null,
-     "url": null,
-     "note": "county recorders",
-     "candidateKeys": []
+     "status": "VERIFICATION_PENDING",
+     "source": "Philadelphia Department of Records real estate transfers (RTT) index",
+     "url": "https://opendataphilly.org/datasets/real-estate-transfers/",
+     "note": "Philadelphia only. The index carries mortgages; licence/commercial-use terms are unresolved (see the record). county recorders",
+     "candidateKeys": [
+      "pa-philadelphia-dor-rtt-summary"
+     ]
     },
     "lien": {
      "status": "VERIFIED_AUTOMATED",
@@ -2930,13 +2959,12 @@
     },
     "taxDelinquency": {
      "status": "VERIFIED_AUTOMATED",
-     "source": "Philadelphia Real Estate Tax Balances",
-     "url": "https://opendataphilly.org/datasets/real-estate-tax-balances/",
-     "note": "Status from pa-allegheny-delinquent-real-estate-taxes (VERIFIED_AUTOMATED); researcher wrote VERIFICATION_PENDING. aggregates documented; parcel-level table undocumented",
+     "source": "Allegheny County delinquent real-estate taxes and tax liens (WPRDC)",
+     "url": "https://data.wprdc.org/api/3/action/package_show?id=delinquent-real-estate-taxes",
+     "note": "Allegheny County only. Philadelphia real-estate tax balances (phl-revenue-real-estate-tax-balances) remain a separate VERIFICATION_PENDING lead.",
      "candidateKeys": [
       "pa-allegheny-delinquent-real-estate-taxes",
-      "pa-allegheny-tax-liens-wprdc",
-      "phl-revenue-real-estate-tax-balances"
+      "pa-allegheny-tax-liens-wprdc"
      ]
     }
    },
@@ -3626,17 +3654,23 @@
    "categories": {
     "parcel": {
      "status": "INTEGRATED",
-     "source": "Wisconsin Statewide Parcels V12 (72 counties)",
+     "source": "Wisconsin Statewide Parcel Map",
      "url": null,
      "note": "Caller context: integrated; not re-verified.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "wi_statewide_parcels"
+     ]
     },
     "assessment": {
      "status": "INTEGRATED",
-     "source": "WI V12 parcel values + Milwaukee MPROP",
+     "source": "Wisconsin Statewide Parcel Map",
      "url": "https://data.milwaukee.gov/dataset/mprop",
      "note": "V12 per caller context; MPROP CC-BY daily.",
-     "candidateKeys": []
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "wi_statewide_parcels"
+     ]
     },
     "sales": {
      "status": "VERIFICATION_PENDING",
@@ -3711,10 +3745,10 @@
      ]
     },
     "assessment": {
-     "status": "VERIFIED_AUTOMATED",
+     "status": "VERIFICATION_PENDING",
      "source": "Same file (IAS attributes); value fields not seen in map service",
      "url": "https://mapwv.gov/parcel/template/helpPanel.html",
-     "note": "Status from wv-statewide-surface-tax-parcels (VERIFIED_AUTOMATED); researcher wrote VERIFICATION_PENDING. Check gdb for appraisal values.",
+     "note": "The verified statewide parcel record claims parcel and ownership only; assessed values in the geodatabase were not checked. Status from wv-statewide-surface-tax-parcels (VERIFIED_AUTOMATED); researcher wrote VERIFICATION_PENDING. Check gdb for appraisal values.",
      "candidateKeys": [
       "wv-statewide-surface-tax-parcels"
      ]

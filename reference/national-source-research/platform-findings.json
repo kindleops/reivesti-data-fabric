@@ -209,7 +209,7 @@
   },
   {
    "platform": "state_agency_compilations_restricted",
-   "finding": "Several publicly queryable state parcel compilations carry no-share terms: NV DCNR ('cannot be downloaded or shared outside DCNR'), ID IDWR ('cannot be shared outside IDWR'), CA DWR (LightBox-originated). Public REST visibility != permission.",
+   "finding": "Publicly queryable state parcel compilations whose terms forbid sharing: NV DCNR ('cannot be downloaded or shared outside DCNR') and ID IDWR. Separately, California DWR's statewide layer originates with LightBox (a commercial vendor) and no third-party reuse licence was established: reuse rights UNKNOWN, not a stated no-share term.",
    "evidenceUrl": "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0/iteminfo?f=pjson",
    "sourceFile": "r-west1.json"
   },

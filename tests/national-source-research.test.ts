@@ -149,10 +149,24 @@ test('matrix: INTEGRATED is exactly the registry\'s active coverage, never resea
       for (const j of registry.expand(m)) if (j.jurisdictionType === 'county') active.add(`${j.stateCode}.${cat}`);
     }
   }
+  // Which sources: every INTEGRATED cell names its registry sources, and each
+  // has active automated-core coverage of that cell's capability in that state.
+  const activeBySource = new Set<string>();
+  for (const m of registry.mappings) {
+    if (lifecycleOf(registry.source(m.sourceId), m).lifecycle !== 'ACTIVE_AUTOMATED_CORE') continue;
+    for (const [cat, cap] of Object.entries(DASH)) {
+      if (cap === undefined || !mappingClaims(m, cap)) continue;
+      for (const j of registry.expand(m)) if (j.jurisdictionType === 'county') activeBySource.add(`${m.sourceId}|${j.stateCode}.${cat}`);
+    }
+  }
   for (const row of matrix) {
     for (const cat of MATRIX_CATEGORIES) {
-      const integrated = row.categories[cat].status === 'INTEGRATED';
+      const cell = row.categories[cat] as typeof row.categories[typeof cat] & { registrySourceIds?: string[] };
+      const integrated = cell.status === 'INTEGRATED';
       assert.equal(integrated, active.has(`${row.state}.${cat}`), `${row.state}.${cat}`);
+      if (!integrated) continue;
+      assert.ok((cell.registrySourceIds ?? []).length > 0, `${row.state}.${cat} names no registry source`);
+      for (const id of cell.registrySourceIds ?? []) assert.ok(activeBySource.has(`${id}|${row.state}.${cat}`), `${row.state}.${cat}: ${id} is not active coverage here`);
     }
   }
 });

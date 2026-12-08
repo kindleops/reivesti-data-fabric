@@ -54,6 +54,8 @@ export type ResearchRecord = {
     readonly states: readonly string[];
     readonly countyFips?: readonly string[] | null;
     readonly description?: string;
+    /** false when the record's own evidence says it covers only part of its states. */
+    readonly coverageComplete?: boolean;
   };
   readonly capabilities: readonly Capability[];
   readonly transactionSemantics: readonly TransactionSemanticClass[];
@@ -142,7 +144,7 @@ export function loadJurisdictionMatrix(dir: string = RESEARCH_DIR): readonly Jur
 // Folding a record onto the candidate model
 // ---------------------------------------------------------------------------
 
-const CADENCES: ReadonlySet<string> = new Set(['daily', 'weekly', 'monthly', 'quarterly', 'annual', 'irregular']);
+const CADENCES: ReadonlySet<string> = new Set(['continuous', 'daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'annual', 'irregular']);
 
 /** The cost class the evidence supports. Only an explicitly free fee is free. */
 export function costOf(record: ResearchRecord): CostClass {
@@ -161,7 +163,8 @@ export function costOf(record: ResearchRecord): CostClass {
 export function acquisitionOf(record: ResearchRecord): AcquisitionClass {
   if (record.verdict === 'PROHIBITED_AUTOMATION' || record.legal.automationPermission === 'prohibited') return 'PROHIBITED_AUTOMATION';
   if (record.verdict === 'MANUAL_ONLY' || record.legal.automationPermission === 'manual_only') return 'MANUAL_ONLY';
-  if (record.legal.automationPermission !== 'sanctioned' || !record.accessTest.performed) return 'UNKNOWN_AUTOMATION';
+  // A probe that was refused (403) or failed proves no acquisition path.
+  if (record.legal.automationPermission !== 'sanctioned' || !accessSucceeded(record)) return 'UNKNOWN_AUTOMATION';
   switch (record.engineering.platformFamily) {
     case 'socrata_soda': case 'ckan_datastore': case 'arcgis_rest': case 'carto_sql': return 'AUTOMATED_OPEN_DATA';
     case 'documented_api': return 'AUTOMATED_API';
@@ -182,19 +185,37 @@ export function verificationOf(record: ResearchRecord): VerificationLevel {
   if (official.length === 0) return 'UNVERIFIED';
   const claims = new Set(official.map((e) => e.claim));
   const complete = PROMOTION_CLAIMS.every((c) => claims.has(c));
-  if (complete) {
-    const live = record.accessTest.performed && record.accessTest.httpStatus === 200;
-    return live ? 'VERIFIED_LIVE' : 'VERIFIED';
-  }
+  // VERIFIED, never VERIFIED_LIVE: research probes read metadata, counts and at
+  // most a two-row sample. VERIFIED_LIVE means bytes were retrieved and parsed by
+  // a connector, which only an ingestion can establish.
+  if (complete) return 'VERIFIED';
   return official.some((e) => e.kind === 'official_documentation' || e.kind === 'api_metadata' || e.kind === 'official_terms')
     ? 'OFFICIAL_DOCUMENTATION'
     : 'OFFICIAL_PAGE';
 }
 
-function scopeOf(record: ResearchRecord): SourceCandidate['scope'] {
+/** True when the access test ran and the publisher answered 200. */
+export function accessSucceeded(record: ResearchRecord): boolean {
+  return record.accessTest.performed && record.accessTest.httpStatus === 200;
+}
+
+/**
+ * The counties a record is evidenced to serve. Explicit FIPS when the record
+ * lists them. A record whose own evidence says coverage is partial
+ * (`coverageComplete: false` — 44 of 64 Colorado counties, 37 of 39 Rhode
+ * Island towns) without naming the counties is scoped to NO county: it is not
+ * scored against counties it may not serve. Only a record that does not say it
+ * is partial takes its states' counties.
+ */
+export function researchScopeOf(record: ResearchRecord): SourceCandidate['scope'] | null {
   const fips = record.jurisdiction.countyFips ?? [];
   if (fips.length > 0) return { kind: 'counties', countyFips: fips };
-  return { kind: 'all_counties_in_states', stateCodes: record.jurisdiction.states };
+  if (record.jurisdiction.coverageComplete === false) return { kind: 'counties', countyFips: [] };
+  return null;
+}
+
+function scopeOf(record: ResearchRecord): SourceCandidate['scope'] {
+  return researchScopeOf(record) ?? { kind: 'all_counties_in_states', stateCodes: record.jurisdiction.states };
 }
 
 const PLATFORMS: Readonly<Record<string, string | null>> = {
@@ -214,7 +235,9 @@ export function candidateFromResearch(record: ResearchRecord, lead?: SourceCandi
     candidateId: lead?.candidateId ?? record.leadCandidateId ?? candidateId(record.authority, record.sourceName),
     authority: record.authority,
     sourceName: record.sourceName,
-    scope: lead?.scope ?? scopeOf(record),
+    // Evidence beats the DF-0Q hypothesis: an explicit or partial research scope
+    // overrides the lead's; otherwise the lead keeps the scope it was written with.
+    scope: researchScopeOf(record) ?? lead?.scope ?? scopeOf(record),
     capabilities: record.capabilities,
     officialUrl: firstUrl,
     accessHypothesis: record.engineering.platformFamily === 'government_bulk_archive' ? 'bulk_download'
@@ -268,7 +291,7 @@ export function dispositionConsistency(records: readonly ResearchRecord[]): read
       const promotion = checkPromotion(candidate);
       if (!promotion.ready) out.push({ key: r.key, problem: `VERIFIED_AUTOMATED but not promotable: ${promotion.missing.join('; ')}` });
       if (r.legal.automationPermission !== 'sanctioned') out.push({ key: r.key, problem: 'VERIFIED_AUTOMATED without sanctioned automation' });
-      if (!r.accessTest.performed || r.accessTest.httpStatus !== 200) out.push({ key: r.key, problem: 'VERIFIED_AUTOMATED without a successful access test' });
+      if (!accessSucceeded(r)) out.push({ key: r.key, problem: 'VERIFIED_AUTOMATED without a successful access test' });
       if (!costOf(r).startsWith('FREE')) out.push({ key: r.key, problem: `VERIFIED_AUTOMATED but cost is ${costOf(r)}` });
     }
     if (r.verdict === 'PAID_OPTIONAL' && !r.legal.sourceDataFee.toLowerCase().startsWith('paid')) {
@@ -327,4 +350,47 @@ export function applyResearch(leads: readonly SourceCandidate[], records: readon
     unresearchedLeads: leads.filter((l) => !byLead.has(l.candidateId)).map((l) => l.candidateId),
     orphanedRecords: orphaned,
   };
+}
+
+/**
+ * Transaction leads the research left with no transaction capability it could
+ * support (e.g. Maricopa's recorder: no documented API, so no capability is
+ * evidenced). The ranking only scores candidates that claim a transaction
+ * capability, so without this they would vanish from the report. They are
+ * listed with their research disposition instead — never by restoring a
+ * capability the evidence does not support.
+ */
+export type DroppedTransactionLead = {
+  readonly candidateId: string;
+  readonly sourceName: string;
+  readonly originalCapabilities: readonly string[];
+  readonly researchKey: string | null;
+  readonly disposition: ResearchDisposition | 'UNRESEARCHED';
+  readonly reason: string;
+};
+
+export function droppedTransactionLeads(
+  originalLeads: readonly SourceCandidate[],
+  applied: AppliedResearch,
+  records: readonly ResearchRecord[],
+  isTransactionCapability: (cap: string) => boolean,
+): readonly DroppedTransactionLead[] {
+  const byLead = new Map(records.filter((r) => r.leadCandidateId).map((r) => [r.leadCandidateId as string, r]));
+  const appliedById = new Map(applied.candidates.map((c) => [c.candidateId, c]));
+  const out: DroppedTransactionLead[] = [];
+  for (const lead of originalLeads) {
+    if (!lead.capabilities.some(isTransactionCapability)) continue;
+    const now = appliedById.get(lead.candidateId);
+    if (now !== undefined && now.capabilities.some(isTransactionCapability)) continue;
+    const r = byLead.get(lead.candidateId) ?? null;
+    out.push({
+      candidateId: lead.candidateId,
+      sourceName: lead.sourceName,
+      originalCapabilities: lead.capabilities.filter(isTransactionCapability),
+      researchKey: r?.key ?? null,
+      disposition: r?.verdict ?? 'UNRESEARCHED',
+      reason: r?.verdictRationale ?? 'no research record',
+    });
+  }
+  return out.sort((a, b) => (a.candidateId < b.candidateId ? -1 : a.candidateId > b.candidateId ? 1 : 0));
 }
