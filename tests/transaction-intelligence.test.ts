@@ -149,13 +149,15 @@ test('semantics: every classified registered source exists, and the registry\'s 
       assert.ok(REGISTERED_SOURCE_SEMANTICS[m.sourceId], `${m.sourceId} is unclassified`);
     }
   }
-  // eCRV's mapping claims deed and mortgage; a transfer declaration supports
-  // neither. DF-0Q reports this and does not edit the registry (no coverage change).
+  // DF-0Q reported that eCRV's mapping claimed deed and mortgage, which a
+  // transfer declaration supports neither of; DF-0Q.1 corrected the registry.
+  // No registered mapping may overclaim its semantic class again.
   const findings = registrySemanticFindings(registry.mappings);
-  assert.deepEqual(
-    findings.map((f) => [f.sourceId, [...f.overclaimed].sort()]),
-    [['mn_dor_ecrv_weekly_sales_extract', ['deed', 'mortgage']]],
-  );
+  assert.deepEqual(findings.map((f) => [f.sourceId, [...f.overclaimed].sort()]), []);
+  const ecrv = registry.mapping('mn_ecrv__all_mn_counties');
+  assert.equal(ecrv.capabilities.includes('deed'), false);
+  assert.equal(ecrv.capabilities.includes('mortgage'), false);
+  assert.equal(ecrv.capabilities.includes('sale_economics'), true);
 });
 
 // ---------------------------------------------------------------------------
@@ -316,5 +318,6 @@ test('cli: df sources transactions reports the queue and the registry finding wi
   }).toString()) as { ranked: { sourceName: string; eligibility: string }[]; registrySemanticFindings: { sourceId: string }[] };
   assert.ok(report.ranked.length >= NATIONAL_TRANSACTION_CANDIDATES.length);
   assert.ok(report.ranked.every((r) => r.eligibility !== 'PROMOTABLE'));
-  assert.deepEqual(report.registrySemanticFindings.map((f) => f.sourceId), ['mn_dor_ecrv_weekly_sales_extract']);
+  // DF-0Q.1 corrected the one finding DF-0Q reported (eCRV deed/mortgage).
+  assert.deepEqual(report.registrySemanticFindings.map((f) => f.sourceId), []);
 });
