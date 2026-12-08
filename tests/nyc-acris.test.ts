@@ -432,8 +432,8 @@ test('pipeline: acquire-only pins the exports without ingesting; the next run re
   assert.equal(acq.generation, null, 'nothing derived or activated');
   const data = (): number => p.requests.filter((u) => u.endsWith('/export.csv') || u.includes('/resource/')).length;
   const dataBefore = data();
-  assert.equal(p.requests.filter((u) => u.endsWith('/export.csv')).length, 2, 'master and control codes by export');
-  for (const t of ['legals', 'parties', 'references'] as const) {
+  assert.equal(p.requests.filter((u) => u.endsWith('/export.csv')).length, 1, 'master by export');
+  for (const t of ['legals', 'parties', 'references', 'control_codes'] as const) {
     assert.ok(p.requests.some((u) => u.includes(`/resource/${ACRIS_TABLES[t].viewId}.csv`)), `${t} by SODA2 pages`);
   }
   const ingest = await run(root, p);

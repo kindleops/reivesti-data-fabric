@@ -338,7 +338,8 @@ async function streamExport<T>(
         const body = await readSome(response, 4096);
         // Socrata reports an export it could not build in time as a 400 with a
         // JSON error body; that is a fault worth another attempt, not an answer.
-        if (status === 400 && /timeout|timed out|try again|temporar|unavailable|internal/i.test(body)) {
+        // So is `no-secondaries-for-all-datasets`: no replica could serve the export just then.
+        if (status === 400 && /timeout|timed out|try again|temporar|unavailable|internal|secondaries/i.test(body)) {
           throw new RetryableHttpError(`GET ${url} → 400 (${body.slice(0, 200)})`, null);
         }
         fail(status === 401 || status === 403 ? 'ACCESS_BLOCKED' : 'CONFIG', `GET ${url} returned ${status}`, { url, status, body: body.slice(0, 1000) });

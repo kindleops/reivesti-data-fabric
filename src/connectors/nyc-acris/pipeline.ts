@@ -58,6 +58,7 @@ import {
   ACRIS_SCHEMA_VERSION,
   ACRIS_TABLES,
   assertHeader,
+  headerForm,
   splitCsvRecord,
   type AcrisTableName,
 } from './tables.ts';
@@ -450,8 +451,10 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       if (cells === null) fail('PARSE', 'control codes: multi-line record');
       if (codeHeader) {
         codeHeader = false;
-        const drift = assertHeader(ACRIS_TABLES.control_codes, cells);
-        if (drift.length > 0) return { ...empty('QUARANTINED_SCHEMA_DRIFT', drift.join('; '), manifest, capacity), runId };
+        // Either form: the export's display names, or the paged field names plus :id.
+        if (headerForm(ACRIS_TABLES.control_codes, cells) === null) {
+          return { ...empty('QUARANTINED_SCHEMA_DRIFT', assertHeader(ACRIS_TABLES.control_codes, cells).join('; '), manifest, capacity), runId };
+        }
         continue;
       }
       codes.push((cells[1] ?? '').trim());

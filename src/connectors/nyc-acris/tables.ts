@@ -33,7 +33,8 @@ export type AcrisTableSpec = {
    * How the table is acquired. `export`: one SODA3 export. `paged`: SODA2 keyset
    * pages — for tables the portal cannot export in one piece (measured: Legals'
    * export never started within the portal's limit; Parties is twice its size;
-   * during certification References' export sent no byte in 20 minutes).
+   * during certification References' export sent no byte in 20 minutes, then
+   * References and Control Codes exports answered 400 "no secondaries").
    */
   readonly acquisition: 'export' | 'paged';
   /** The SODA2 field names, in the same order as `header` (the paged header adds `:id`). */
@@ -85,7 +86,7 @@ export const ACRIS_TABLES: Readonly<Record<AcrisTableName, AcrisTableSpec>> = {
     header: ['RECORD TYPE', 'DOC. TYPE', 'DOC. TYPE DESCRIPTION', 'CLASS CODE DESCRIPTION', 'PARTY1 TYPE',
       'PARTY2 TYPE', 'PARTY3 TYPE'],
     documentIdColumn: null, goodThroughColumn: null, restricted: false,
-    acquisition: 'export',
+    acquisition: 'paged',
     fieldNames: ['record_type', 'doc__type', 'doc__type_description', 'class_code_description', 'party1_type', 'party2_type', 'party3_type'],
     kinds: 'ttttttt',
   },
