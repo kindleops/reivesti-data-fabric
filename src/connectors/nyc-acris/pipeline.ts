@@ -221,6 +221,8 @@ export type AcrisPipelineOptions = {
   readonly replayManifest?: AcrisReleaseManifest;
   /** Lines per sort chunk; bounds heap, never changes output. */
   readonly sortChunkLines?: number;
+  /** Characters per sort chunk (default 64 Mi). */
+  readonly sortChunkChars?: number;
   readonly capacityProbe?: CapacityProbe;
   /** Injected discovery (tests). */
   readonly discovered?: AcrisRelease;
@@ -502,7 +504,10 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     const bump = (o: Record<string, number>, k: string, n = 1): void => { o[k] = (o[k] ?? 0) + n; };
     const audit = { documentsInspected: 0, partyValuesSearched: 0, foundInPublicRows: 0, explainedByPublicColumns: 0, leaks: 0, sentinelDocuments: 0, sentinelLeaks: 0 };
     const SENTINEL_EVERY = 10;
-    const sortOptions = { chunkLines: options.sortChunkLines ?? 400_000, scratchDir: join(scratch, 'sort') };
+    // Bounded by lines AND characters: Parties lines (names, addresses) are
+    // several times wider than References lines, so a line count alone would
+    // let one chunk of Parties outgrow the heap.
+    const sortOptions = { chunkLines: options.sortChunkLines ?? 400_000, chunkChars: options.sortChunkChars ?? 64 * 1024 * 1024, scratchDir: join(scratch, 'sort') };
     try {
       await time('join_normalize_write', async () => {
         for await (const group of documentGroups(sortedJoinLines(buckets, sortOptions))) {

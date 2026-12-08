@@ -27,6 +27,12 @@ export const DEFAULT_CHUNK_LINES = 50_000;
 export type SortOptions = {
   /** Lines held in memory per chunk. Bounds peak memory; never changes output. */
   readonly chunkLines?: number;
+  /**
+   * Characters held in memory per chunk, summed over its lines. When set, a
+   * chunk spills at whichever bound it reaches first, so wide lines cannot make
+   * a line-count chunk outgrow the heap. Never changes output.
+   */
+  readonly chunkChars?: number;
   /** Directory for spill files. Defaults to an OS temp directory. */
   readonly scratchDir?: string;
 };
@@ -51,6 +57,8 @@ export async function* externalSort(
 ): AsyncGenerator<string> {
   const chunkLines = options.chunkLines ?? DEFAULT_CHUNK_LINES;
   if (chunkLines < 1) fail('CONFIG', `chunkLines must be at least 1, got ${chunkLines}`);
+  const chunkChars = options.chunkChars ?? Number.POSITIVE_INFINITY;
+  if (!(chunkChars >= 1)) fail('CONFIG', `chunkChars must be at least 1, got ${chunkChars}`);
 
   // A counter, not just a timestamp. Two sorts started in the same millisecond
   // used to share a directory and clobber each other's `run-N.ndjson` spills —
@@ -62,6 +70,7 @@ export async function* externalSort(
 
   const runFiles: string[] = [];
   let chunk: { key: string; line: string }[] = [];
+  let chunkCharCount = 0;
 
   const spill = async (): Promise<void> => {
     if (chunk.length === 0) return;
@@ -72,12 +81,14 @@ export async function* externalSort(
     await writer.close();
     runFiles.push(path);
     chunk = [];
+    chunkCharCount = 0;
   };
 
   try {
     for await (const line of source) {
       chunk.push({ key: keyOf(line), line });
-      if (chunk.length >= chunkLines) await spill();
+      chunkCharCount += line.length;
+      if (chunk.length >= chunkLines || chunkCharCount >= chunkChars) await spill();
     }
 
     // The common case by far: everything fits in one chunk, so no file is ever

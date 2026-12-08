@@ -17,15 +17,16 @@ The next high-priority acquisition after this one remains **Illinois PTAX-203**
 | Publisher | NYC Department of Finance (DOF), attribution on every table's metadata |
 | Tables | Real Property Master `bnx9-e6tj`, Legals `8h5j-fqxa`, Parties `636b-3b5g`, References `pwkr-dpni`; Document Control Codes `7isb-wh4c` |
 | Terms | NYC Open Data FAQ: "Are there restrictions on how I can use Open Data? Open Data belongs to all New Yorkers. There are no restrictions on the use of Open Data." (fetched 2026-12-08, re-fetched independently) |
-| Cost | none: unauthenticated public export |
-| Automation | the portal's own machine interface, used one connection at a time with a minimum request interval and Retry-After-honouring backoff |
+| Cost | none: unauthenticated public export and unauthenticated SODA2 resource reads |
+| Automation | the portal's own machine interface: at most one request in flight per table and at most two tables at once, a minimum request interval, and backoff that honours Retry-After |
 
 ### Endpoints, and the two refused
 
 | Endpoint | Used? | Evidence (2026-12-08) |
 |---|---|---|
 | `GET /api/views/<id>.json` | **yes** — metadata | rowsUpdatedAt, columns, cached per-column counts |
-| `GET /api/v3/views/<id>/export.csv` | **yes** — bulk | full table as one streamed CSV, no token required |
+| `GET /api/v3/views/<id>/export.csv` | **yes** — Master, References, Control Codes | full table as one streamed CSV, no token required. Time to first byte grows with table size: References 34 s, Master ≈ 150 s |
+| `GET /resource/<id>.csv?$select=*,:id&$order=:id&$limit=200000[&$where=:id > '<last>']` | **yes** — Legals, Parties | SODA2 keyset paging, no token required, ≈ 21 s per 200k rows. The export of Legals never starts within the portal's ≈ 300 s gateway limit (curl: empty reply at 302 s; the connector: HTTP 400), and Parties is twice as large |
 | `GET /api/views/<id>/rows.csv?accessType=DOWNLOAD` | **no** | responds with `Deprecation` and `Sunset: Tue, 22 Dec 2026 00:00:00 GMT` (and 503 at the time) |
 | `GET /api/v3/views/<id>/query.json` | **no** | 403 `authentication_required` without an application token; the export needs none |
 
@@ -39,7 +40,14 @@ Reusable for every Socrata source (Illinois PTAX-203 next):
 - `downloadSocrataExport` — streams the export into the content-addressed
   artifact store (sha256 as the bytes pass), then reads the metadata again;
   `changedDuringRead` when rowsUpdatedAt or the schema moved.
-- `politeRequest` — one request at a time, `SOCRATA_MIN_INTERVAL_MS` between
+- `downloadSocrataPaged` — SODA2 keyset paging over the system row id
+  (`:id`, stable and unique), one page in flight, written into the artifact as
+  ONE CSV (one header, plus the `:id` column). Every page's
+  `X-SODA2-Truth-Last-Modified` header must be identical: a page served from a
+  different dataset version fails the table (`changedDuringRead`), so a paged
+  table is as much one snapshot as an export. The page ledger (rows, first and
+  last `:id`) is kept in the acquisition pin.
+- `politeRequest` — one request in flight per download, `SOCRATA_MIN_INTERVAL_MS` between
   requests, 429/5xx/network faults retried with exponential backoff that never
   waits less than `Retry-After`; 401/403/404 are answers and are never retried.
 - `socrataReleaseFingerprint` — order-independent over (view, rowsUpdatedAt,
@@ -55,6 +63,9 @@ retained bytes with the network off.
 
 - **Same publication** (same fingerprint in the ledger): `NOOP_SAME_RELEASE`,
   nothing read.
+- **Pinned as it lands**: each table's acquisition is pinned the moment its
+  artifact is stored, so an interrupted acquisition keeps the tables it
+  finished. At most two tables download at once.
 - **Incremental at table granularity**: a table whose (rowsUpdatedAt, schema)
   matches a retained, sha256-verified export is `REUSED`, not downloaded. The
   control-code table refreshes on its own schedule and is normally reused.
@@ -96,8 +107,10 @@ ACRIS is relational, so documents are assembled by sorting, not in memory:
 3. **join** — the globally ordered stream is grouped by document: one document
    (Master first, then lots, parties, references) is held at a time.
 
-Peak heap is one sort chunk plus one document; peak scratch is the gzip buckets
-plus one bucket's spills. The CSV reader is a slicing splitter (≈ 930k rows/s on
+Peak heap is one sort chunk plus one document; a chunk is bounded by lines
+(400k) and by characters (64 Mi), whichever is reached first, because Parties
+lines are several times wider than References lines. Peak scratch is the gzip
+buckets plus one bucket's spills. The CSV reader is a slicing splitter (≈ 930k rows/s on
 References) rather than the generic character loop.
 
 ## 6. Taxonomy (`taxonomy.ts`)
