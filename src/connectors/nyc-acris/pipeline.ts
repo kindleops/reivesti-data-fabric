@@ -215,6 +215,8 @@ export type AcrisPipelineOptions = {
    * NOT marked ingested; the next run reuses the pinned exports by sha256.
    */
   readonly acquireOnly?: boolean;
+  /** Tables downloaded at once (default 2: one request in flight per table). */
+  readonly acquisitionConcurrency?: number;
   /** Network-off: rebuild from a pinned release manifest's retained artifacts. */
   readonly replayManifest?: AcrisReleaseManifest;
   /** Lines per sort chunk; bounds heap, never changes output. */
@@ -252,6 +254,21 @@ function releaseManifestPath(varRoot: string, fingerprint: string): string {
  * and from per-table pins written the moment a table's sha256 is known — so a
  * run interrupted after two tables resumes without downloading them again.
  */
+/** Runs `fn` over `items` with at most `limit` in flight; rejects on the first failure after in-flight work settles. */
+async function withConcurrency<T>(items: readonly T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
+  if (!Number.isInteger(limit) || limit < 1) fail('CONFIG', `acquisition concurrency must be a positive integer, got ${limit}`);
+  let next = 0;
+  let failure: unknown = null;
+  const worker = async (): Promise<void> => {
+    while (failure === null && next < items.length) {
+      const item = items[next++] as T;
+      try { await fn(item); } catch (e) { if (failure === null) failure = e; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  if (failure !== null) throw failure;
+}
+
 async function previousAcquisitions(varRoot: string): Promise<readonly AcrisTableAcquisition[]> {
   const dir = join(varRoot, 'acquisition', ACRIS_SOURCE_ID);
   const names = (await readdir(dir).catch(() => [] as string[])).sort();
@@ -335,23 +352,24 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
   const acquired = {} as Record<AcrisTableName, AcrisTableAcquisition>;
   const exportsForConsistency: { table: AcrisTableName; before: SocrataViewMeta; after: SocrataViewMeta; changedDuringRead: boolean }[] = [];
   const prior = replay === null ? await previousAcquisitions(options.varRoot) : [];
-  for (const t of ACRIS_ALL_TABLES) {
+  const consistencyOf = {} as Record<AcrisTableName, (typeof exportsForConsistency)[number]>;
+  const acquireOne = async (t: AcrisTableName): Promise<void> => {
     const meta = release.tables[t];
     if (replay !== null) {
       const pinned = replay.tables[t];
       await options.artifactStore.verify({ storagePath: pinned.storagePath, sha256: pinned.sha256 });
       acquired[t] = { ...pinned, action: 'REPLAYED', ms: 0 };
-      exportsForConsistency.push({ table: t, before: meta, after: meta, changedDuringRead: pinned.changedDuringRead });
-      continue;
+      consistencyOf[t] = { table: t, before: meta, after: meta, changedDuringRead: pinned.changedDuringRead };
+      return;
     }
     const reusable = prior.find((a) => a.viewId === meta.viewId && a.rowsUpdatedAt === meta.rowsUpdatedAt && a.columnsDigest === meta.columnsDigest && !a.changedDuringRead);
     if (reusable !== undefined) {
       const ok = await options.artifactStore.verify({ storagePath: reusable.storagePath, sha256: reusable.sha256 }).then(() => true, () => false);
       if (ok) {
         acquired[t] = { ...reusable, action: 'REUSED', ms: 0 };
-        exportsForConsistency.push({ table: t, before: meta, after: meta, changedDuringRead: false });
+        consistencyOf[t] = { table: t, before: meta, after: meta, changedDuringRead: false };
         logger.info('acris.table_reused', { table: t, sha256: reusable.sha256 });
-        continue;
+        return;
       }
     }
     const retrievedAt = now();
@@ -381,10 +399,15 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       mode: ACRIS_TABLES[t].acquisition,
       ...(isPaged(ex) ? { truthLastModified: ex.truthLastModified, pages: ex.pages } : {}),
     };
-    exportsForConsistency.push({ table: t, before: ex.before, after: ex.after, changedDuringRead: ex.changedDuringRead });
+    consistencyOf[t] = { table: t, before: ex.before, after: ex.after, changedDuringRead: ex.changedDuringRead };
     await pinTable(options.varRoot, acquired[t]);
     logger.info('acris.table_acquired', { table: t, bytes: ex.byteLength, ms: ex.ms, changedDuringRead: ex.changedDuringRead });
-  }
+  };
+  // Tables are independent downloads; at most `acquisitionConcurrency` (default
+  // 2) run at once, so the portal sees at most that many requests in flight.
+  // Results are collected per table and read back in table order.
+  await withConcurrency(ACRIS_ALL_TABLES, options.acquisitionConcurrency ?? 2, acquireOne);
+  for (const t of ACRIS_ALL_TABLES) exportsForConsistency.push(consistencyOf[t]);
   const manifest: AcrisReleaseManifest = {
     sourceId: ACRIS_SOURCE_ID, fingerprint: release.fingerprint, referencePeriod: release.referencePeriod,
     schemaVersion: ACRIS_SCHEMA_VERSION, schemaDigest: ACRIS_SCHEMA_DIGEST, tables: acquired, metadata: release.tables,
