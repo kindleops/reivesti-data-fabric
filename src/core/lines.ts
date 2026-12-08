@@ -252,3 +252,12 @@ export async function* linesFromChunks(
   const trimmed = tail.endsWith('\r') ? tail.slice(0, -1) : tail;
   if (trimmed.length > 0) yield trimmed;
 }
+
+/**
+ * A copy of `s` that shares no storage with the string it was sliced from.
+ * V8 keeps a whole parent string alive behind every slice of it, so a short
+ * value cut from a 1 MiB read chunk and held for long pins the whole chunk.
+ */
+export function flatString(s: string): string {
+  return Buffer.from(s, 'utf8').toString('utf8');
+}

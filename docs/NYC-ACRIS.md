@@ -117,6 +117,17 @@ lines are several times wider than References lines. Peak scratch is the gzip
 buckets plus one bucket's spills. The CSV reader is a slicing splitter (≈ 930k rows/s on
 References) rather than the generic character loop.
 
+Slicing has one hazard, met twice in certification: V8 keeps a whole parent
+string alive behind every slice of it. A staged line waits in its bucket's
+1 MiB buffer, and a rarely-fed bucket (1966, `FT_4`) waits for most of a
+table; Legals arrives in `:id` order, which is random in document id, so a
+line holding a sliced document id held the 1 MiB read chunk behind it, and
+with it every chunk read since. The first certification run died at a 1 GiB
+heap a third of the way into Legals. The document id is now copied before it
+is buffered (`flatString`); Master then Legals stage at 70–106 MB of heap, and
+a regression test reproduces the pinning in miniature. The page ledger had
+the same flaw (§2).
+
 ## 6. Taxonomy (`taxonomy.ts`)
 
 All 126 published control codes are mapped **one by one** (pinned list:

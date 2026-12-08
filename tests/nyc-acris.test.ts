@@ -591,6 +591,49 @@ test('paging: a page outage longer than one request\'s retry window is waited ou
   );
 });
 
+test('staging: a line waiting in a rarely-fed bucket pins no read chunk (the DF-0R Legals staging leak)', async () => {
+  const { stageTable, createBucketSet } = await import('../src/connectors/nyc-acris/derive.ts');
+  const { setFlagsFromString } = await import('node:v8');
+  const { runInNewContext } = await import('node:vm');
+  setFlagsFromString('--expose-gc');
+  const gc = runInNewContext('gc') as () => void;
+  setFlagsFromString('--no-expose-gc');
+  const heap = (): number => { gc(); gc(); return process.memoryUsage().heapUsed; };
+  const spec = ACRIS_TABLES.legals;
+  const width = spec.fieldNames.length + 1;
+  // 80 read chunks of ~1 MB, each mostly one busy year and ONE line of a rare
+  // year: the rare bucket never reaches its 1 MiB flush, so whatever its lines
+  // hold stays held. Sliced document ids held every chunk.
+  const CHUNKS = 80; const ROWS = 2_000;
+  const row = (id: string, i: number): string => {
+    const cells = [id, 'A', '1', '100', String(i % 9000 + 1), '', 'E', 'N', 'N', 'XX', String(i), 'X'.repeat(380), '', '2026-10-31T00:00:00.000', `row-${i}`];
+    return cells.slice(0, width).map((c) => `"${c}"`).join(',');
+  };
+  async function* lines(): AsyncGenerator<string> {
+    yield [...spec.fieldNames, ':id'].map((c) => `"${c}"`).join(',');
+    for (let c = 0; c < CHUNKS; c++) {
+      const rows: string[] = [`1966${String(c).padStart(12, '0')}`].map((id) => row(id, c));
+      for (let r = 0; r < ROWS; r++) rows.push(row(`2024${String(c * ROWS + r).padStart(12, '0')}`, r));
+      const chunk = rows.join('\n');
+      // Lines as readLines yields them: slices of one large chunk string.
+      let start = 0;
+      for (;;) { const nl = chunk.indexOf('\n', start); if (nl === -1) { yield chunk.slice(start); break; } yield chunk.slice(start, nl); start = nl + 1; }
+    }
+  }
+  const buckets = await createBucketSet(join(tempRoot('df-acris-bk-'), 'b'));
+  const before = heap();
+  let peak = 0; let n = 0;
+  const stats = await stageTable('legals', lines(), (id, line) => {
+    if (++n % 20_000 === 0) peak = Math.max(peak, heap() - before);
+    return buckets.write(id, line);
+  });
+  assert.equal(stats.rows, CHUNKS * (ROWS + 1));
+  await buckets.close();
+  assert.deepEqual(buckets.keys(), ['1966', '2024']);
+  // Pinning every chunk would be ~80 MB (more as two-byte strings); unpinned, the buffers alone.
+  assert.ok(peak < 24 * 1024 * 1024, `heap grew ${(peak / 1e6).toFixed(1)} MB while staging ${CHUNKS} chunks`);
+});
+
 test('paging: a table that changes between pages is refused; the export and page forms stage to identical lines', async () => {
   const root = tempRoot('df-acris-');
   await estate(root);

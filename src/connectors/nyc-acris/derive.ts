@@ -27,7 +27,7 @@ import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fail } from '../../core/errors.ts';
 import { externalSort, type SortOptions } from '../../core/external-sort.ts';
-import { gzipLineWriter, readLines, type LineWriter } from '../../core/lines.ts';
+import { flatString, gzipLineWriter, readLines, type LineWriter } from '../../core/lines.ts';
 import {
   ACRIS_TABLES,
   type AcrisTableName,
@@ -102,7 +102,12 @@ export async function stageTable(
       quarantine('CELL_UNPARSEABLE');
       continue;
     }
-    const flushing = emit(documentId, `${documentId}\t${spec.rank}\t${JSON.stringify(canonical)}`);
+    // Copied, not sliced: `documentId` is a slice of the read chunk, and a line
+    // buffered in a rarely-fed bucket (1966, FT_4) waits for 1 MiB of company
+    // before it is flushed. Holding the slice kept every chunk alive behind it:
+    // staged in :id order (document-random), Legals exhausted a 1 GiB heap.
+    const id = flatString(documentId);
+    const flushing = emit(id, `${id}\t${spec.rank}\t${JSON.stringify(canonical)}`);
     if (flushing !== undefined) await flushing;
   }
   if (pending !== '') fail('PARSE', `${table}: the export ends inside a quoted field`);

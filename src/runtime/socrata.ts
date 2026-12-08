@@ -50,6 +50,7 @@ import type { ArchivedArtifact, StreamingArchiveInput, StreamingArtifactStore } 
 import { fail } from '../core/errors.ts';
 import { canonicalJson, sha256 } from '../core/hash.ts';
 import { splitCsvRecord } from '../core/csv.ts';
+import { flatString } from '../core/lines.ts';
 import { FABRIC_USER_AGENT } from './bulk-acquisition.ts';
 import { createRateLimiter, realSleep, type RateLimiter, type Sleep } from './retry.ts';
 
@@ -450,10 +451,6 @@ export function scanCsvPage(text: string): { header: string; body: string; rows:
   return { header, body: text.slice(bodyStart).replace(/\n*$/, ''), rows: Math.max(0, rows), lastRecord: lastStart >= 0 ? text.slice(lastStart, lastEnd) : null };
 }
 
-/** A copy of `s` that shares no storage with the string it was sliced from. */
-export function flatString(s: string): string {
-  return Buffer.from(s, 'utf8').toString('utf8');
-}
 
 export async function downloadSocrataPaged(
   before: SocrataViewMeta,
