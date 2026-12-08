@@ -49,6 +49,7 @@ import type { IncomingMessage } from 'node:http';
 import type { ArchivedArtifact, StreamingArchiveInput, StreamingArtifactStore } from '../archive/artifact-store.ts';
 import { fail } from '../core/errors.ts';
 import { canonicalJson, sha256 } from '../core/hash.ts';
+import { splitCsvRecord } from '../core/csv.ts';
 import { FABRIC_USER_AGENT } from './bulk-acquisition.ts';
 import { createRateLimiter, realSleep, type RateLimiter, type Sleep } from './retry.ts';
 
@@ -90,6 +91,8 @@ export type SocrataDeps = {
    * with this limit instead (default 20 min).
    */
   readonly exportIdleTimeoutMs?: number;
+  /** Rows per SODA2 keyset page (default 200,000). */
+  readonly pageSize?: number;
   readonly sleep?: Sleep;
   readonly userAgent?: string;
   /** Shared across every request of one acquisition, so the portal sees one polite client. */
@@ -330,8 +333,13 @@ async function streamExport<T>(
         throw new RetryableHttpError(`GET ${url} → ${status}`, retryAfterMs(String(response.headers['retry-after'] ?? '') || null));
       }
       if (status < 200 || status >= 300) {
-        response.resume();
-        fail(status === 401 || status === 403 ? 'ACCESS_BLOCKED' : 'CONFIG', `GET ${url} returned ${status}`, { url, status });
+        const body = await readSome(response, 4096);
+        // Socrata reports an export it could not build in time as a 400 with a
+        // JSON error body; that is a fault worth another attempt, not an answer.
+        if (status === 400 && /timeout|timed out|try again|temporar|unavailable|internal/i.test(body)) {
+          throw new RetryableHttpError(`GET ${url} → 400 (${body.slice(0, 200)})`, null);
+        }
+        fail(status === 401 || status === 403 ? 'ACCESS_BLOCKED' : 'CONFIG', `GET ${url} returned ${status}`, { url, status, body: body.slice(0, 1000) });
       }
       return await consume(response as AsyncIterable<Uint8Array>);
     } catch (error) {
@@ -343,6 +351,19 @@ async function streamExport<T>(
     }
   }
   fail('TRANSPORT', `GET ${url} failed after ${attempts} attempts: ${last instanceof Error ? last.message : String(last)}`);
+}
+
+async function readSome(res: IncomingMessage, max: number): Promise<string> {
+  const chunks: Buffer[] = [];
+  let n = 0;
+  try {
+    for await (const c of res as AsyncIterable<Buffer>) {
+      chunks.push(c); n += c.length;
+      if (n >= max) break;
+    }
+  } catch { /* the body is evidence, not a requirement */ }
+  res.destroy();
+  return Buffer.concat(chunks).toString('utf8').slice(0, max);
 }
 
 function openGet(url: string, userAgent: string, idleMs: number, redirects: number): Promise<IncomingMessage> {
@@ -364,6 +385,116 @@ function openGet(url: string, userAgent: string, idleMs: number, redirects: numb
     req.on('error', reject);
     req.end();
   });
+}
+
+// ---------------------------------------------------------------------------
+// Paged acquisition (tables too large for the portal to export in one piece)
+// ---------------------------------------------------------------------------
+
+/**
+ * Why paging exists, measured 2026-12-08: the SODA3 export of ACRIS Legals
+ * (22.8 M rows) never sent a first byte within the portal's limit — curl saw an
+ * empty reply at 302 s, the connector an HTTP 400 — while Master (17.1 M) took
+ * ~150 s and References (8.8 M) 34 s. A filtered SODA3 export needs an
+ * application token. SODA2 `/resource/<id>.csv` answers unauthenticated:
+ * 200,000 rows in ~21 s, no Deprecation header.
+ *
+ * Keyset pagination: `$select=*,:id&$order=:id&$limit=N`, then
+ * `$where=:id > '<last :id>'`. The server orders and compares :id itself, so the
+ * pages tile the table without overlap whatever :id looks like. Every page
+ * carries `X-SODA2-Truth-Last-Modified`; all pages must state the same value,
+ * or the table changed mid-read and the acquisition is refused. The artifact is
+ * the pages' rows concatenated under one header (the trailing `:id` column kept
+ * as the row's provenance); its sha256 is our retrieval's identity, and the
+ * page ledger (rows, bytes, sha256, last :id per page) is recorded with it.
+ */
+export type SocrataPage = { readonly index: number; readonly rows: number; readonly bytes: number; readonly sha256: string; readonly lastId: string };
+
+export type SocrataPagedExport = SocrataExport & {
+  readonly mode: 'paged';
+  readonly truthLastModified: string;
+  readonly pages: readonly SocrataPage[];
+  readonly rows: number;
+  /** A page stated a different truth timestamp than the first: the table moved mid-read. */
+  readonly truthChangedDuringRead: boolean;
+};
+
+export function resourceCsvUrl(domain: string, viewId: string, pageSize: number, afterId: string | null): string {
+  assertDomainAndView(domain, viewId);
+  const q = new URLSearchParams({ $select: '*,:id', $order: ':id', $limit: String(pageSize) });
+  if (afterId !== null) q.set('$where', `:id > '${afterId.replace(/'/g, "''")}'`);
+  return `https://${domain}/resource/${viewId}.csv?${q.toString()}`;
+}
+
+/** Splits page text into its header and body, counting records (quote-aware) and returning the last one. */
+export function scanCsvPage(text: string): { header: string; body: string; rows: number; lastRecord: string | null } {
+  let i = 0; let inQuotes = false; let start = 0; let rows = -1; let header = ''; let bodyStart = 0;
+  let lastStart = -1; let lastEnd = -1;
+  const n = text.length;
+  for (; i <= n; i++) {
+    const ch = i < n ? text.charCodeAt(i) : 10;
+    if (ch === 34) { inQuotes = !inQuotes; continue; }
+    if (ch === 10 && !inQuotes) {
+      if (i > start) {
+        rows += 1;
+        if (rows === 0) { header = text.slice(start, i); bodyStart = i + 1; }
+        else { lastStart = start; lastEnd = i; }
+      }
+      start = i + 1;
+    }
+  }
+  if (inQuotes) fail('PARSE', 'page ends inside a quoted field');
+  return { header, body: text.slice(bodyStart).replace(/\n*$/, ''), rows: Math.max(0, rows), lastRecord: lastStart >= 0 ? text.slice(lastStart, lastEnd) : null };
+}
+
+export async function downloadSocrataPaged(
+  before: SocrataViewMeta,
+  artifactStore: StreamingArtifactStore,
+  archiveInput: Omit<StreamingArchiveInput, 'originalUrl'>,
+  deps: SocrataDeps = {},
+): Promise<SocrataPagedExport> {
+  const pageSize = deps.pageSize ?? 200_000;
+  const started = Date.now();
+  const firstUrl = resourceCsvUrl(before.domain, before.viewId, pageSize, null);
+  let truth: string | null = null;
+  let truthChanged = false;
+  let header: string | null = null;
+  const pages: SocrataPage[] = [];
+  let byteLength = 0; let rows = 0;
+  const artifact = await artifactStore.archiveStream({ ...archiveInput, originalUrl: firstUrl }, async (sink) => {
+    const enc = new TextEncoder();
+    const put = async (s: string): Promise<void> => { const b = enc.encode(s); byteLength += b.byteLength; await sink.write(b); };
+    let afterId: string | null = null;
+    for (let index = 0; ; index++) {
+      const url = resourceCsvUrl(before.domain, before.viewId, pageSize, afterId);
+      const { text, pageTruth } = await politeRequest(url, async (r) => ({ text: await r.text(), pageTruth: r.headers.get('x-soda2-truth-last-modified') }), deps);
+      if (pageTruth === null) fail('PARSE', `${url}: no X-SODA2-Truth-Last-Modified header`);
+      if (truth === null) truth = pageTruth; else if (pageTruth !== truth) truthChanged = true;
+      const page = scanCsvPage(text);
+      if (header === null) {
+        header = page.header;
+        if (!header.endsWith('":id"')) fail('PARSE', `${before.viewId}: page header does not end with the :id column`);
+        await put(`${header}\n`);
+      } else if (page.header !== header) {
+        fail('PARSE', `${before.viewId}: page ${index} header differs from page 0`);
+      }
+      if (page.rows > 0) await put(`${page.body}\n`);
+      const last = page.lastRecord === null ? null : splitCsvRecord(page.lastRecord);
+      const lastId = last === null ? '' : (last[last.length - 1] ?? '');
+      pages.push({ index, rows: page.rows, bytes: text.length, sha256: sha256(text), lastId });
+      rows += page.rows;
+      if (page.rows < pageSize) break;
+      if (lastId === '' || lastId === afterId) fail('PARSE', `${before.viewId}: page ${index} did not advance the :id keyset`);
+      afterId = lastId;
+    }
+  });
+  const after = await fetchViewMetadata(before.domain, before.viewId, deps);
+  return {
+    mode: 'paged', artifact, before, after,
+    changedDuringRead: truthChanged || after.rowsUpdatedAt !== before.rowsUpdatedAt || after.columnsDigest !== before.columnsDigest,
+    truthChangedDuringRead: truthChanged, truthLastModified: truth ?? '', pages, rows,
+    byteLength, ms: Date.now() - started, url: firstUrl,
+  };
 }
 
 // ---------------------------------------------------------------------------

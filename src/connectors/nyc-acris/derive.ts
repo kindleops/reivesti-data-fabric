@@ -32,6 +32,8 @@ import {
   ACRIS_TABLES,
   type AcrisTableName,
   assertHeader,
+  canonicalCells,
+  headerForm,
   isAcrisDocumentId,
   parseAcrisDate,
   splitCsvRecord,
@@ -64,6 +66,8 @@ export async function stageTable(
   const quarantine = (reason: string): void => { stats.quarantined[reason] = (stats.quarantined[reason] ?? 0) + 1; };
   let pending = '';
   let header = true;
+  let form: 'export' | 'paged' | null = null;
+  let width = 0;
   for await (const line of lines) {
     pending = pending === '' ? line : `${pending}\n${line}`;
     if (pending.length > MAX_RECORD_CHARS) fail('PARSE', `${table}: a record exceeded ${MAX_RECORD_CHARS} characters (unterminated quote)`);
@@ -72,12 +76,13 @@ export async function stageTable(
     pending = '';
     if (header) {
       header = false;
-      const drift = assertHeader(spec, cells);
-      if (drift.length > 0) return { ...stats, headerDrift: drift };
+      form = headerForm(spec, cells);
+      if (form === null) return { ...stats, headerDrift: assertHeader(spec, cells) };
+      width = form === 'export' ? spec.header.length : spec.fieldNames.length + 1;
       continue;
     }
     stats.rows += 1;
-    if (cells.length !== spec.header.length) { quarantine('COLUMN_COUNT'); continue; }
+    if (cells.length !== width) { quarantine('COLUMN_COUNT'); continue; }
     const documentId = (cells[spec.documentIdColumn as number] as string).trim();
     if (!isAcrisDocumentId(documentId)) { quarantine('DOCUMENT_ID_MALFORMED'); continue; }
     let goodThrough: string | null;
@@ -90,7 +95,14 @@ export async function stageTable(
     const g = goodThrough ?? 'null';
     stats.goodThroughHistogram[g] = (stats.goodThroughHistogram[g] ?? 0) + 1;
     if (goodThrough !== null && (stats.maxGoodThrough === null || goodThrough > stats.maxGoodThrough)) stats.maxGoodThrough = goodThrough;
-    const flushing = emit(documentId, `${documentId}\t${spec.rank}\t${JSON.stringify(cells)}`);
+    let canonical: string[];
+    try {
+      canonical = canonicalCells(spec, cells);
+    } catch {
+      quarantine('CELL_UNPARSEABLE');
+      continue;
+    }
+    const flushing = emit(documentId, `${documentId}\t${spec.rank}\t${JSON.stringify(canonical)}`);
     if (flushing !== undefined) await flushing;
   }
   if (pending !== '') fail('PARSE', `${table}: the export ends inside a quoted field`);

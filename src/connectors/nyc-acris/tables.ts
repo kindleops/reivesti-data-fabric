@@ -29,6 +29,16 @@ export type AcrisTableSpec = {
   readonly goodThroughColumn: number | null;
   /** True when rows name people or carry their addresses: restricted plane only. */
   readonly restricted: boolean;
+  /**
+   * How the table is acquired. `export`: one SODA3 export. `paged`: SODA2 keyset
+   * pages — for tables the portal cannot export in one piece (measured: Legals'
+   * export never started within the portal's limit; Parties is twice its size).
+   */
+  readonly acquisition: 'export' | 'paged';
+  /** The SODA2 field names, in the same order as `header` (the paged header adds `:id`). */
+  readonly fieldNames: readonly string[];
+  /** Per column: d = date, n = number, t = text. Canonicalized at staging so both forms digest alike. */
+  readonly kinds: string;
 };
 
 export const ACRIS_TABLES: Readonly<Record<AcrisTableName, AcrisTableSpec>> = {
@@ -37,18 +47,27 @@ export const ACRIS_TABLES: Readonly<Record<AcrisTableName, AcrisTableSpec>> = {
     header: ['DOCUMENT ID', 'RECORD TYPE', 'CRFN', 'BOROUGH', 'DOC. TYPE', 'DOC. DATE', 'DOC. AMOUNT',
       'RECORDED / FILED', 'MODIFIED DATE', 'REEL YEAR', 'REEL NBR', 'REEL PAGE', '% TRANSFERRED', 'GOOD THROUGH DATE'],
     documentIdColumn: 0, goodThroughColumn: 13, restricted: false,
+    acquisition: 'export',
+    fieldNames: ['document_id', 'record_type', 'crfn', 'recorded_borough', 'doc_type', 'document_date', 'document_amt', 'recorded_datetime', 'modified_date', 'reel_yr', 'reel_nbr', 'reel_pg', 'percent_trans', 'good_through_date'],
+    kinds: 'tttntdnddnnnnd',
   },
   legals: {
     table: 'legals', viewId: '8h5j-fqxa', title: 'ACRIS - Real Property Legals', rank: 1,
     header: ['DOCUMENT ID', 'RECORD TYPE', 'BOROUGH', 'BLOCK', 'LOT', 'EASEMENT', 'PARTIAL LOT', 'AIR RIGHTS',
       'SUBTERRANEAN RIGHTS', 'PROPERTY TYPE', 'STREET NUMBER', 'STREET NAME', 'UNIT', 'GOOD THROUGH DATE'],
     documentIdColumn: 0, goodThroughColumn: 13, restricted: false,
+    acquisition: 'paged',
+    fieldNames: ['document_id', 'record_type', 'borough', 'block', 'lot', 'easement', 'partial_lot', 'air_rights', 'subterranean_rights', 'property_type', 'street_number', 'street_name', 'unit', 'good_through_date'],
+    kinds: 'ttnnnttttttttd',
   },
   parties: {
     table: 'parties', viewId: '636b-3b5g', title: 'ACRIS - Real Property Parties', rank: 2,
     header: ['DOCUMENT ID', 'RECORD TYPE', 'PARTY TYPE', 'NAME', 'ADDRESS 1', 'ADDRESS 2', 'COUNTRY', 'CITY',
       'STATE', 'ZIP', 'GOOD THROUGH DATE'],
     documentIdColumn: 0, goodThroughColumn: 10, restricted: true,
+    acquisition: 'paged',
+    fieldNames: ['document_id', 'record_type', 'party_type', 'name', 'address_1', 'address_2', 'country', 'city', 'state', 'zip', 'good_through_date'],
+    kinds: 'ttttttttttd',
   },
   references: {
     table: 'references', viewId: 'pwkr-dpni', title: 'ACRIS - Real Property References', rank: 3,
@@ -56,12 +75,18 @@ export const ACRIS_TABLES: Readonly<Record<AcrisTableName, AcrisTableSpec>> = {
       'REFERENCE BY REEL BOROUGH', 'REFERENCE BY REEL NBR', 'REFERENCE BY REEL PAGE', 'Not_Used_1', 'Not_Used_2',
       'GOOD THROUGH DATE'],
     documentIdColumn: 0, goodThroughColumn: 10, restricted: false,
+    acquisition: 'export',
+    fieldNames: ['document_id', 'record_type', 'reference_by_crfn_', 'reference_by_doc_id', 'reference_by_reel_year', 'reference_by_reel_borough', 'reference_by_reel_nbr', 'reference_by_reel_page', 'not_used_1', 'not_used_2', 'good_through_date'],
+    kinds: 'ttttnnnnttd',
   },
   control_codes: {
     table: 'control_codes', viewId: '7isb-wh4c', title: 'ACRIS - Document Control Codes', rank: 9,
     header: ['RECORD TYPE', 'DOC. TYPE', 'DOC. TYPE DESCRIPTION', 'CLASS CODE DESCRIPTION', 'PARTY1 TYPE',
       'PARTY2 TYPE', 'PARTY3 TYPE'],
     documentIdColumn: null, goodThroughColumn: null, restricted: false,
+    acquisition: 'export',
+    fieldNames: ['record_type', 'doc__type', 'doc__type_description', 'class_code_description', 'party1_type', 'party2_type', 'party3_type'],
+    kinds: 'ttttttt',
   },
 };
 
@@ -88,49 +113,8 @@ export const ACRIS_RECORDING_COUNTIES: readonly string[] = ['36005', '36047', '3
 // Reading an export row
 // ---------------------------------------------------------------------------
 
-/**
- * Splits one CSV record. ACRIS exports quote every non-empty text field and
- * double an embedded quote; a quoted field may hold a newline, which the caller
- * handles by passing the joined text (null = record continues on the next line).
- *
- * A hand loop rather than the generic reader because this runs ~95 million
- * times: it slices fields instead of concatenating characters.
- */
-export function splitCsvRecord(text: string): string[] | null {
-  const out: string[] = [];
-  const n = text.length;
-  let i = 0;
-  for (;;) {
-    if (i < n && text.charCodeAt(i) === 34 /* " */) {
-      let value = '';
-      let start = i + 1;
-      let j = start;
-      for (;;) {
-        const q = text.indexOf('"', j);
-        if (q === -1) return null; // open quote: continues on the next line
-        if (text.charCodeAt(q + 1) === 34) {
-          value += text.slice(start, q + 1);
-          j = q + 2;
-          start = j;
-          continue;
-        }
-        value += text.slice(start, q);
-        i = q + 1;
-        break;
-      }
-      out.push(value);
-    } else {
-      const comma = text.indexOf(',', i);
-      const end = comma === -1 ? n : comma;
-      out.push(text.slice(i, end));
-      i = end;
-    }
-    if (i >= n) return out;
-    if (text.charCodeAt(i) !== 44 /* , */) fail('PARSE', `malformed CSV near column ${out.length}: ${JSON.stringify(text.slice(Math.max(0, i - 20), i + 20))}`);
-    i += 1;
-    if (i === n) { out.push(''); return out; }
-  }
-}
+/** Splits one CSV record (re-exported from core: the Socrata transport uses the same splitter). */
+export { splitCsvRecord } from '../../core/csv.ts';
 
 const MONTHS: Readonly<Record<string, string>> = {
   Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
@@ -171,7 +155,36 @@ export function parseAcrisNumber(raw: string): number | null {
   return n;
 }
 
+/**
+ * Which acquisition form a header is: the SODA3 export (display names) or the
+ * SODA2 pages (field names + `:id`). Anything else is drift.
+ */
+export function headerForm(spec: AcrisTableSpec, cells: readonly string[]): 'export' | 'paged' | null {
+  if (cells.length === spec.header.length && cells.every((c, i) => c === spec.header[i])) return 'export';
+  if (cells.length === spec.fieldNames.length + 1 && cells[cells.length - 1] === ':id'
+    && spec.fieldNames.every((f, i) => cells[i] === f)) return 'paged';
+  return null;
+}
+
+/**
+ * One row's cells in canonical form, whichever form they came in: dates as
+ * `parseAcrisDate` writes them, numbers as `String(Number(v))`, text verbatim.
+ * The paged form's trailing `:id` is dropped. Same row → same cells → same digest.
+ */
+export function canonicalCells(spec: AcrisTableSpec, cells: readonly string[]): string[] {
+  const out: string[] = new Array(spec.kinds.length);
+  for (let i = 0; i < spec.kinds.length; i++) {
+    const v = cells[i] ?? '';
+    const k = spec.kinds[i];
+    if (k === 'd') out[i] = parseAcrisDate(v) ?? '';
+    else if (k === 'n') { const t = v.trim(); out[i] = t === '' ? '' : String(parseAcrisNumber(t)); }
+    else out[i] = v;
+  }
+  return out;
+}
+
 export function assertHeader(spec: AcrisTableSpec, cells: readonly string[]): readonly string[] {
+  if (headerForm(spec, cells) !== null) return [];
   const drift: string[] = [];
   if (cells.length !== spec.header.length) drift.push(`${spec.table}: ${cells.length} columns, pinned ${spec.header.length}`);
   for (let i = 0; i < Math.max(cells.length, spec.header.length); i++) {

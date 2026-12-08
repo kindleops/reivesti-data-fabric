@@ -159,3 +159,48 @@ export function cell(cells: readonly string[], index: number): string | null {
   const value = raw.trim();
   return value === '' ? null : value;
 }
+
+/**
+ * Splits one CSV record, fast (DF-0R). Socrata exports quote every non-empty text field and
+ * double an embedded quote; a quoted field may hold a newline, which the caller
+ * handles by passing the joined text (null = record continues on the next line).
+ *
+ * A hand loop rather than the generic reader because this runs ~95 million
+ * times: it slices fields instead of concatenating characters.
+ */
+export function splitCsvRecord(text: string): string[] | null {
+  const out: string[] = [];
+  const n = text.length;
+  let i = 0;
+  for (;;) {
+    if (i < n && text.charCodeAt(i) === 34 /* " */) {
+      let value = '';
+      let start = i + 1;
+      let j = start;
+      for (;;) {
+        const q = text.indexOf('"', j);
+        if (q === -1) return null; // open quote: continues on the next line
+        if (text.charCodeAt(q + 1) === 34) {
+          value += text.slice(start, q + 1);
+          j = q + 2;
+          start = j;
+          continue;
+        }
+        value += text.slice(start, q);
+        i = q + 1;
+        break;
+      }
+      out.push(value);
+    } else {
+      const comma = text.indexOf(',', i);
+      const end = comma === -1 ? n : comma;
+      out.push(text.slice(i, end));
+      i = end;
+    }
+    if (i >= n) return out;
+    if (text.charCodeAt(i) !== 44 /* , */) fail('PARSE', `malformed CSV near column ${out.length}: ${JSON.stringify(text.slice(Math.max(0, i - 20), i + 20))}`);
+    i += 1;
+    if (i === n) { out.push(''); return out; }
+  }
+}
+

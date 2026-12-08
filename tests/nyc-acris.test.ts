@@ -82,6 +82,8 @@ type Portal = {
   tables: Record<Table, string[][]>;
   updatedAt: Record<Table, number>;
   headers: Record<Table, readonly string[]>;
+  /** Overrides the SODA2 page header (field names + :id) for drift tests. */
+  pagedHeaders?: Partial<Record<Table, readonly string[]>>;
   requests: string[];
   /** Applied after the export is served, before the second metadata read. */
   afterExport?: (t: Table) => void;
@@ -115,6 +117,21 @@ function mockFetch(p: Portal): typeof fetch {
         })),
       }), { status: 200, headers: { 'content-type': 'application/json' } });
     }
+    const page = /\/resource\/([a-z0-9]{4}-[a-z0-9]{4})\.csv\?(.*)$/.exec(url);
+    if (page) {
+      // SODA2 keyset pages: field-name header + :id, ISO dates, truth header.
+      const t = byView[page[1] as string] as Table;
+      const params = new URLSearchParams(page[2]);
+      const limit = Number(params.get('$limit'));
+      const after = /:id > '([^']+)'/.exec(params.get('$where') ?? '')?.[1] ?? null;
+      const spec = ACRIS_TABLES[t];
+      const all = p.tables[t].map((r, i) => [...r.map((v, j) => (spec.kinds[j] === 'd' ? isoOf(v) : v)), `row-${String(i).padStart(6, '0')}`]);
+      const rows = all.filter((r) => after === null || (r[r.length - 1] as string) > after).slice(0, limit);
+      const body = csv(p.pagedHeaders?.[t] ?? [...spec.fieldNames, ':id'], rows);
+      const truth = new Date(p.updatedAt[t] * 1000).toUTCString();
+      p.afterExport?.(t);
+      return new Response(body, { status: 200, headers: { 'content-type': 'text/csv', 'x-soda2-truth-last-modified': truth } });
+    }
     const ex = /\/api\/v3\/views\/([a-z0-9]{4}-[a-z0-9]{4})\/export\.csv$/.exec(url);
     if (ex) {
       const t = byView[ex[1] as string] as Table;
@@ -126,7 +143,13 @@ function mockFetch(p: Portal): typeof fetch {
   }) as typeof fetch;
 }
 
-const fast = { sleep: async () => {}, rateLimiter: { acquire: async () => {} } };
+const fast = { sleep: async () => {}, rateLimiter: { acquire: async () => {} }, pageSize: 2 };
+/** The export's date form → SODA2's ISO form. */
+function isoOf(v: string): string {
+  const d = parseAcrisDate(v);
+  if (d === null) return '';
+  return d.length === 10 ? `${d}T00:00:00.000` : `${d}.000`;
+}
 const PROBE = { async availableBytes() { return 1e12; }, async device() { return 1; }, async isTmpfs() { return false; }, freeMemoryBytes() { return 1e12; } };
 
 /** A temporary estate whose Manhattan and Brooklyn property partitions hold the parcels the fixture names. */
@@ -290,6 +313,9 @@ test('pipeline: unattended run, snapshot verified, linkage measured, property pa
   assert.deepEqual(r.documents?.unmappedDocTypes, { ZZZZ: 1 });
   assert.deepEqual(r.documents?.byCapability, { deed: 2, lien: 1, mortgage: 1, mortgage_release: 1 });
   assert.equal(r.controlCodes?.unmappedPublished.length, 0);
+  assert.equal(r.leakAudit?.leaks, 0);
+  assert.equal(r.leakAudit?.sentinelLeaks, 0);
+  assert.ok((r.leakAudit?.partyValuesSearched ?? 0) > 0);
   // Linkage: Manhattan's lot is in the estate (3 documents name it); Brooklyn's lien lot is; Queens' condo unit is not.
   const byCounty = Object.fromEntries(r.linkage.map((l) => [l.countyFips, l]));
   assert.equal(byCounty['36061']?.lotRowsInEstate, 3);
@@ -391,7 +417,8 @@ test('pipeline: tables that are not one publication are refused, and schema drif
   assert.match(disagree.reason, /GOOD THROUGH/);
 
   const p3 = portal();
-  p3.headers.parties = [...ACRIS_TABLES.parties.header.slice(0, 3), 'FULL NAME', ...ACRIS_TABLES.parties.header.slice(4)];
+  // Parties is acquired by SODA2 pages: a renamed field there is drift.
+  p3.pagedHeaders = { parties: [...ACRIS_TABLES.parties.fieldNames.slice(0, 3), 'full_name', ...ACRIS_TABLES.parties.fieldNames.slice(4), ':id'] };
   const drift = await run(tempRoot('df-acris-'), p3);
   assert.equal(drift.outcome, 'QUARANTINED_SCHEMA_DRIFT');
 });
@@ -403,11 +430,13 @@ test('pipeline: acquire-only pins the exports without ingesting; the next run re
   const acq = await run(root, p, { acquireOnly: true });
   assert.equal(acq.outcome, 'ACQUIRED', acq.reason);
   assert.equal(acq.generation, null, 'nothing derived or activated');
-  const exportsBefore = p.requests.filter((u) => u.endsWith('/export.csv')).length;
-  assert.equal(exportsBefore, 5);
+  const data = (): number => p.requests.filter((u) => u.endsWith('/export.csv') || u.includes('/resource/')).length;
+  const dataBefore = data();
+  assert.equal(p.requests.filter((u) => u.endsWith('/export.csv')).length, 3, 'master, references and control codes by export');
+  assert.ok(p.requests.some((u) => u.includes(`/resource/${ACRIS_TABLES.legals.viewId}.csv`)), 'legals by SODA2 pages');
   const ingest = await run(root, p);
   assert.equal(ingest.outcome, 'INGESTED', 'acquire-only never marks a release ingested');
-  assert.equal(p.requests.filter((u) => u.endsWith('/export.csv')).length, exportsBefore, 'no export requested twice');
+  assert.equal(data(), dataBefore, 'no data requested twice');
   assert.ok(Object.values(ingest.release?.tables ?? {}).every((t) => t.action === 'REUSED'));
 });
 
@@ -418,7 +447,7 @@ test('pipeline: an acquisition interrupted mid-way resumes without downloading t
   const base = mockFetch(p);
   let failParties = true;
   const flaky = (async (input: string | URL | Request, init?: RequestInit) => {
-    if (failParties && String(input).includes(`${ACRIS_TABLES.parties.viewId}/export.csv`)) return new Response('', { status: 403 });
+    if (failParties && String(input).includes(`/resource/${ACRIS_TABLES.parties.viewId}.csv`)) return new Response('', { status: 403 });
     return base(input, init);
   }) as typeof fetch;
   await assert.rejects(runAcrisPipeline({
@@ -450,4 +479,29 @@ test('lines: a long-lived gzip writer retains nothing per line (the DF-0R bucket
   assert.equal(await writer.close(), 1_100_000);
   // One closure per line would be > 100 MB here; allow generous noise.
   assert.ok(late - early < 64 * 1024 * 1024, `heap grew ${(late - early) / 1e6} MB over 1M writes`);
+});
+
+test('paging: a table that changes between pages is refused; the export and page forms stage to identical lines', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  let served = 0;
+  // Legals changes after its second page (page size 2): later pages state a new truth timestamp.
+  p.afterExport = (t) => { if (t === 'legals' && ++served === 2) p.updatedAt.legals += 60; };
+  const r = await run(root, p);
+  assert.equal(r.outcome, 'REFUSED_INCONSISTENT_SNAPSHOT', r.reason);
+  assert.match(r.reason, /legals|8h5j-fqxa/);
+
+  const { stageTable } = await import('../src/connectors/nyc-acris/derive.ts');
+  const t = fixtureTables();
+  const exportCsv = csv(ACRIS_TABLES.legals.header, t.legals);
+  const pagedCsv = csv([...ACRIS_TABLES.legals.fieldNames, ':id'],
+    t.legals.map((row, i) => [...row.map((v, j) => (ACRIS_TABLES.legals.kinds[j] === 'd' ? isoOf(v) : v)), `row-${i}`]));
+  const lines = async (text: string): Promise<string[]> => {
+    const out: string[] = [];
+    async function* src() { for (const l of text.split('\n')) if (l) yield l; }
+    await stageTable('legals', src(), (_d, line) => { out.push(line); });
+    return out;
+  };
+  assert.deepEqual(await lines(pagedCsv), await lines(exportCsv));
 });

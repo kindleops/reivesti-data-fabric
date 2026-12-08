@@ -39,9 +39,12 @@ import { claimScratch } from '../../runtime/scratch.ts';
 import {
   checkSnapshotConsistency,
   downloadSocrataExport,
+  downloadSocrataPaged,
   fetchViewMetadata,
   socrataReleaseFingerprint,
   type SocrataDeps,
+  type SocrataExport,
+  type SocrataPagedExport,
   type SocrataViewMeta,
 } from '../../runtime/socrata.ts';
 import { createBucketSet, documentGroups, sortedJoinLines, stageTable, type TableStageStats } from './derive.ts';
@@ -103,6 +106,11 @@ export type AcrisTableAcquisition = {
   readonly action: 'DOWNLOADED' | 'REUSED' | 'REPLAYED';
   readonly ms: number;
   readonly changedDuringRead: boolean;
+  /** export: one SODA3 export; paged: SODA2 keyset pages (see socrata.ts). */
+  readonly mode?: 'export' | 'paged';
+  /** Paged only: the X-SODA2-Truth-Last-Modified every page stated, and the page ledger. */
+  readonly truthLastModified?: string | null;
+  readonly pages?: readonly { readonly index: number; readonly rows: number; readonly bytes: number; readonly sha256: string; readonly lastId: string }[];
 };
 
 /** The pinned, repository-safe record of one release's bytes. */
@@ -224,6 +232,10 @@ function referencePeriodOf(tables: Readonly<Record<AcrisTableName, SocrataViewMe
   return latest.slice(0, 10);
 }
 
+function isPaged(e: SocrataExport | SocrataPagedExport): e is SocrataPagedExport {
+  return (e as SocrataPagedExport).mode === 'paged';
+}
+
 export async function discoverAcris(http: SocrataDeps = {}): Promise<AcrisRelease> {
   const tables = {} as Record<AcrisTableName, SocrataViewMeta>;
   for (const t of ACRIS_ALL_TABLES) tables[t] = await fetchViewMetadata(ACRIS_DOMAIN, ACRIS_TABLES[t].viewId, http);
@@ -343,7 +355,8 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       }
     }
     const retrievedAt = now();
-    const ex = await time(`acquire.${t}`, () => downloadSocrataExport(meta, options.artifactStore, {
+    const download = ACRIS_TABLES[t].acquisition === 'paged' ? downloadSocrataPaged : downloadSocrataExport;
+    const ex = await time(`acquire.${t}`, () => download(meta, options.artifactStore, {
       sourceAuthority: 'New York City Department of Finance, Office of the City Register',
       sourceProgram: 'ACRIS on NYC Open Data',
       sourceFamily: 'recorder_open_data',
@@ -365,6 +378,8 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       table: t, viewId: meta.viewId, url: ex.url, sha256: ex.artifact.sha256, byteLength: ex.artifact.byteLength,
       storagePath: ex.artifact.storagePath, rowsUpdatedAt: ex.after.rowsUpdatedAt, columnsDigest: ex.after.columnsDigest,
       cachedRowCount: ex.after.cachedRowCount, retrievedAt, action: 'DOWNLOADED', ms: ex.ms, changedDuringRead: ex.changedDuringRead,
+      mode: ACRIS_TABLES[t].acquisition,
+      ...(isPaged(ex) ? { truthLastModified: ex.truthLastModified, pages: ex.pages } : {}),
     };
     exportsForConsistency.push({ table: t, before: ex.before, after: ex.after, changedDuringRead: ex.changedDuringRead });
     await pinTable(options.varRoot, acquired[t]);
