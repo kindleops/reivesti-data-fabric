@@ -157,6 +157,25 @@ test('matrix: INTEGRATED is exactly the registry\'s active coverage, never resea
   }
 });
 
+test('matrix: initial reconnaissance covers all 51; the further-research register is exactly the PARTIAL rows', () => {
+  const register = JSON.parse(readFileSync(join(RESEARCH_DIR, 'further-research.json'), 'utf8')) as {
+    jurisdictions: { state: string; notResearchedCategories: string[]; reason: string }[];
+  };
+  const partial = matrix.filter((r) => r.completeness !== 'COMPLETE');
+  assert.deepEqual(register.jurisdictions.map((j) => j.state).sort(), partial.map((r) => r.state).sort());
+  assert.equal(matrix.filter((r) => r.completeness === 'COMPLETE').length + partial.length, 51);
+  for (const j of register.jurisdictions) {
+    const row = partial.find((r) => r.state === j.state);
+    assert.ok(row !== undefined && j.reason.length > 0, j.state);
+    const open = MATRIX_CATEGORIES.filter((c) => row.categories[c].status === 'NOT_RESEARCHED');
+    assert.deepEqual([...j.notResearchedCategories].sort(), [...open].sort(), j.state);
+  }
+  // A COMPLETE row has no open category; NOT_RESEARCHED appears only on PARTIAL rows.
+  for (const row of matrix.filter((r) => r.completeness === 'COMPLETE')) {
+    for (const c of MATRIX_CATEGORIES) assert.notEqual(row.categories[c].status, 'NOT_RESEARCHED', `${row.state}.${c}`);
+  }
+});
+
 test('reference: research files are small, and carry no personal contact data or local paths', () => {
   for (const name of readdirSync(RESEARCH_DIR)) {
     const path = join(RESEARCH_DIR, name);

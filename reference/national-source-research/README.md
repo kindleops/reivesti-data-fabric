@@ -14,6 +14,7 @@ existing `SourceCandidate` model and scored by the existing `transactionPriority
 | `candidates.json` | 138 research records (schema below) |
 | `jurisdiction-matrix.json` | 51 rows (50 states + DC) × 8 categories, each cell with status, URL, note and `candidateKeys` |
 | `platform-findings.json` | what each research pass learned about shared platforms |
+| `further-research.json` | the 26 PARTIAL jurisdictions that require further research, with their not-researched categories and why (initial reconnaissance is complete for all 51; 25 are COMPLETE) |
 | `sentry-adjudications.json` | every rejection, downgrade, semantic correction, merge and derived evidence entry the review applied, with reasons |
 
 ## Record schema (`candidates.json`)

@@ -1,0 +1,314 @@
+{
+ "retrievedAt": "2026-12-08",
+ "summary": "Initial nationwide reconnaissance covered all 51 jurisdictions. 25 rows are COMPLETE (every category carries an evidence-backed disposition). These 26 need further research before any category marked NOT_RESEARCHED or thinly searched can be read as a finding.",
+ "jurisdictions": [
+  {
+   "state": "AK",
+   "notResearchedCategories": [
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: taxDelinquency.",
+   "majorBlockers": [
+    "No statewide parcel/assessment layer",
+    "Recorder is UI-only (pending other researcher)"
+   ]
+  },
+  {
+   "state": "AL",
+   "notResearchedCategories": [
+    "sales",
+    "lien",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: sales, lien, foreclosure.",
+   "majorBlockers": [
+    "No statewide parcel/assessment distribution",
+    "PDF-only tax inventory"
+   ]
+  },
+  {
+   "state": "AR",
+   "notResearchedCategories": [
+    "lien",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: lien, foreclosure.",
+   "majorBlockers": [
+    "COSL has no machine feed",
+    "No statewide recorder/sales data"
+   ]
+  },
+  {
+   "state": "CO",
+   "notResearchedCategories": [
+    "deed",
+    "mortgage",
+    "lien"
+   ],
+   "reason": "Not researched in this phase: deed, mortgage, lien.",
+   "majorBlockers": [
+    "20 counties not in public tier",
+    "No recorder/public-trustee open data"
+   ]
+  },
+  {
+   "state": "HI",
+   "notResearchedCategories": [
+    "foreclosure",
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: foreclosure, taxDelinquency.",
+   "majorBlockers": [
+    "Recorder (BOC) access pending other researcher"
+   ]
+  },
+  {
+   "state": "IA",
+   "notResearchedCategories": [
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: taxDelinquency.",
+   "majorBlockers": [
+    "No statewide parcel/sales open data",
+    "Statewide recorder index forbids automation"
+   ]
+  },
+  {
+   "state": "ID",
+   "notResearchedCategories": [
+    "assessment",
+    "deed",
+    "mortgage",
+    "lien",
+    "foreclosure",
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: assessment, deed, mortgage, lien, foreclosure, taxDelinquency.",
+   "majorBlockers": [
+    "Owner names withheld under Idaho Code 74-120",
+    "No open statewide parcel layer",
+    "Non-disclosure"
+   ]
+  },
+  {
+   "state": "IL",
+   "notResearchedCategories": [],
+   "reason": "Outside Cook County and PTAX-203 the searches were general; Cook recorder behind a bot challenge, licence terms unread.",
+   "majorBlockers": [
+    "No statewide parcel/assessment",
+    "Cook recorder blocked by Cloudflare; licence terms unread",
+    "Court terms prohibit commercial use"
+   ]
+  },
+  {
+   "state": "KS",
+   "notResearchedCategories": [
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: taxDelinquency.",
+   "majorBlockers": [
+    "CAMA/sales only via paid per-county request",
+    "No public statewide parcel layer"
+   ]
+  },
+  {
+   "state": "KY",
+   "notResearchedCategories": [
+    "sales"
+   ],
+   "reason": "Not researched in this phase: sales.",
+   "majorBlockers": [
+    "No statewide parcel layer",
+    "Everything county-level"
+   ]
+  },
+  {
+   "state": "LA",
+   "notResearchedCategories": [
+    "sales",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: sales, foreclosure.",
+   "majorBlockers": [
+    "Recorder access paid",
+    "No statewide parcel/assessment"
+   ]
+  },
+  {
+   "state": "MN",
+   "notResearchedCategories": [
+    "deed",
+    "mortgage",
+    "lien"
+   ],
+   "reason": "Not researched in this phase: deed, mortgage, lien.",
+   "majorBlockers": [
+    "eCRV extract access unconfirmed",
+    "Hennepin recorder prohibits automation"
+   ]
+  },
+  {
+   "state": "MO",
+   "notResearchedCategories": [],
+   "reason": "No statewide parcel source found; St. Louis city portal unreachable during the search; categories rest on general searches.",
+   "majorBlockers": [
+    "No statewide parcel",
+    "St. Louis city portal unreachable",
+    "Case.net anti-scraping"
+   ]
+  },
+  {
+   "state": "MS",
+   "notResearchedCategories": [
+    "sales",
+    "lien",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: sales, lien, foreclosure.",
+   "majorBlockers": [
+    "SOS site bot-blocked"
+   ]
+  },
+  {
+   "state": "MT",
+   "notResearchedCategories": [
+    "deed",
+    "mortgage",
+    "lien",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: deed, mortgage, lien, foreclosure.",
+   "majorBlockers": [
+    "Sales confidential by statute",
+    "No open recorder data"
+   ]
+  },
+  {
+   "state": "ND",
+   "notResearchedCategories": [
+    "foreclosure",
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: foreclosure, taxDelinquency.",
+   "majorBlockers": [
+    "Recorder network is paid subscription"
+   ]
+  },
+  {
+   "state": "NE",
+   "notResearchedCategories": [
+    "deed",
+    "mortgage",
+    "lien",
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: deed, mortgage, lien, taxDelinquency.",
+   "majorBlockers": [
+    "Statewide parcel licence ambiguous (internal use)"
+   ]
+  },
+  {
+   "state": "NM",
+   "notResearchedCategories": [],
+   "reason": "Deed, mortgage and lien thinly searched.",
+   "majorBlockers": [
+    "No statewide parcel distribution",
+    "Non-disclosure"
+   ]
+  },
+  {
+   "state": "NV",
+   "notResearchedCategories": [
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: taxDelinquency.",
+   "majorBlockers": [
+    "Clark County (72% pop.) data is paid",
+    "Statewide compilation prohibited",
+    "Washoe terms ambiguous"
+   ]
+  },
+  {
+   "state": "OR",
+   "notResearchedCategories": [],
+   "reason": "Deed, mortgage, lien and foreclosure dispositions rest on general searches only.",
+   "majorBlockers": [
+    "No public statewide taxlots",
+    "RLIS terms unverified",
+    "County data mostly paid"
+   ]
+  },
+  {
+   "state": "SC",
+   "notResearchedCategories": [
+    "sales",
+    "lien"
+   ],
+   "reason": "Not researched in this phase: sales, lien.",
+   "majorBlockers": [
+    "Everything county-level",
+    "No official page opened with eligible source"
+   ]
+  },
+  {
+   "state": "SD",
+   "notResearchedCategories": [
+    "deed",
+    "mortgage",
+    "lien",
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: deed, mortgage, lien, taxDelinquency.",
+   "majorBlockers": [
+    "No statewide open parcel or sales data found"
+   ]
+  },
+  {
+   "state": "TN",
+   "notResearchedCategories": [
+    "lien",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: lien, foreclosure.",
+   "majorBlockers": [
+    "Comptroller disallows automated/bulk downloads",
+    "tnmap CADASTRAL services token-protected"
+   ]
+  },
+  {
+   "state": "VA",
+   "notResearchedCategories": [
+    "deed",
+    "mortgage",
+    "lien",
+    "taxDelinquency"
+   ],
+   "reason": "Not researched in this phase: deed, mortgage, lien, taxDelinquency.",
+   "majorBlockers": [
+    "Parcel attributes heterogeneous",
+    "Court data automation prohibited"
+   ]
+  },
+  {
+   "state": "WV",
+   "notResearchedCategories": [
+    "sales",
+    "lien",
+    "foreclosure"
+   ],
+   "reason": "Not researched in this phase: sales, lien, foreclosure.",
+   "majorBlockers": [
+    "SAO data only via UI"
+   ]
+  },
+  {
+   "state": "WY",
+   "notResearchedCategories": [],
+   "reason": "Deed, mortgage, lien, foreclosure and tax delinquency not specifically searched beyond general Wyoming queries.",
+   "majorBlockers": [
+    "Statewide data account-gated or without terms",
+    "Non-disclosure"
+   ]
+  }
+ ]
+}

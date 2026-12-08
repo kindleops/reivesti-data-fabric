@@ -4,8 +4,11 @@
 transaction-priority score and 27 leads, but could not reach the internet, so
 every external claim was a hypothesis. **DF-0Q.1 verified them live** from an
 Anthropic cloud container on 2026-12-08: every lead now carries researched
-evidence, 138 research records cover all 50 states and DC, and 21 pass the
-existing promotion gate as verified free automated sources.
+evidence, 138 research records span all 50 states and DC, and 21 pass the
+existing promotion gate as verified free automated sources. The **initial
+nationwide reconnaissance is complete** (51 of 51 jurisdictions dispositioned);
+**25 jurisdictions are COMPLETE and 26 require further research**
+(`reference/national-source-research/further-research.json`; roadmap §8.1).
 
 **No source was activated, nothing was ingested, no coverage claim and no
 canonical count changed** (260 automated-core parcel jurisdictions; 22,754,931

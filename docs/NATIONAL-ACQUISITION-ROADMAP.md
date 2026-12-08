@@ -296,8 +296,50 @@ integrated (registry fact: active automated core).
 | WV | **VA** | **VA** | NR | — | — | NR | NR | MO | PARTIAL | `wv-statewide-surface-tax-parcels` |
 | WY | VP | VP | — | — | — | — | — | — | PARTIAL | `wy-osli-parcels2025` |
 
-25 rows are COMPLETE (all eight categories carry an evidence-backed disposition);
-26 are PARTIAL, mostly because deed, mortgage, lien and foreclosure received only
-general searches, and because the shared web-search allowance ran out near the
-end of the Midwest pass. Each cell names its records (`candidateKeys`) and URL in
-`jurisdiction-matrix.json`.
+Each cell names its records (`candidateKeys`) and URL in `jurisdiction-matrix.json`.
+
+### 8.1 Reconnaissance status: initial pass complete, 26 jurisdictions need further research
+
+The **initial nationwide reconnaissance is complete for all 51 jurisdictions**:
+every row exists and every category carries a status. That is not the same as a
+finished survey. **25 rows are COMPLETE** — all eight categories carry an
+evidence-backed disposition, including `NONE_FOUND_IN_SEARCH` after an actual
+search. **26 rows are PARTIAL and require further research** before their open or
+thinly searched categories can be read as findings. The register below is also
+machine-readable (`reference/national-source-research/further-research.json`),
+and a test holds it equal to the matrix's PARTIAL rows.
+
+| State | Not researched in this phase | Why further research is needed |
+|---|---|---|
+| AK | taxDelinquency | Not researched in this phase: taxDelinquency. |
+| AL | sales, lien, foreclosure | Not researched in this phase: sales, lien, foreclosure. |
+| AR | lien, foreclosure | Not researched in this phase: lien, foreclosure. |
+| CO | deed, mortgage, lien | Not researched in this phase: deed, mortgage, lien. |
+| HI | foreclosure, taxDelinquency | Not researched in this phase: foreclosure, taxDelinquency. |
+| IA | taxDelinquency | Not researched in this phase: taxDelinquency. |
+| ID | assessment, deed, mortgage, lien, foreclosure, taxDelinquency | Not researched in this phase: assessment, deed, mortgage, lien, foreclosure, taxDelinquency. |
+| IL | — (all categories dispositioned, some thinly) | Outside Cook County and PTAX-203 the searches were general; Cook recorder behind a bot challenge, licence terms unread. |
+| KS | taxDelinquency | Not researched in this phase: taxDelinquency. |
+| KY | sales | Not researched in this phase: sales. |
+| LA | sales, foreclosure | Not researched in this phase: sales, foreclosure. |
+| MN | deed, mortgage, lien | Not researched in this phase: deed, mortgage, lien. |
+| MO | — (all categories dispositioned, some thinly) | No statewide parcel source found; St. Louis city portal unreachable during the search; categories rest on general searches. |
+| MS | sales, lien, foreclosure | Not researched in this phase: sales, lien, foreclosure. |
+| MT | deed, mortgage, lien, foreclosure | Not researched in this phase: deed, mortgage, lien, foreclosure. |
+| ND | foreclosure, taxDelinquency | Not researched in this phase: foreclosure, taxDelinquency. |
+| NE | deed, mortgage, lien, taxDelinquency | Not researched in this phase: deed, mortgage, lien, taxDelinquency. |
+| NM | — (all categories dispositioned, some thinly) | Deed, mortgage and lien thinly searched. |
+| NV | taxDelinquency | Not researched in this phase: taxDelinquency. |
+| OR | — (all categories dispositioned, some thinly) | Deed, mortgage, lien and foreclosure dispositions rest on general searches only. |
+| SC | sales, lien | Not researched in this phase: sales, lien. |
+| SD | deed, mortgage, lien, taxDelinquency | Not researched in this phase: deed, mortgage, lien, taxDelinquency. |
+| TN | lien, foreclosure | Not researched in this phase: lien, foreclosure. |
+| VA | deed, mortgage, lien, taxDelinquency | Not researched in this phase: deed, mortgage, lien, taxDelinquency. |
+| WV | sales, lien, foreclosure | Not researched in this phase: sales, lien, foreclosure. |
+| WY | — (all categories dispositioned, some thinly) | Deed, mortgage, lien, foreclosure and tax delinquency not specifically searched beyond general Wyoming queries. |
+
+Causes, in order: deed, mortgage, lien and foreclosure received only general
+searches in several Western and Plains states; the shared web-search allowance ran
+out near the end of the Midwest pass; and some publishers were unreachable or
+behind bot challenges during the search. None of these is evidence that a source
+does not exist.
