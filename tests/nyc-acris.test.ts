@@ -519,6 +519,49 @@ test('paging: the page ledger retains no page text (the DF-0R acquisition leak)'
   assert.ok(end - start < 16 * 1024 * 1024, `heap retained ${(end - start) / 1e6} MB across ${PAGES} pages`);
 });
 
+test('paging: a page outage longer than one request\'s retry window is waited out, not a lost table (the DF-0R Legals 503)', async () => {
+  const { downloadSocrataPaged } = await import('../src/runtime/socrata.ts');
+  const PAGE = 2;
+  let pageCalls = 0; let outage = 0;
+  const slept: number[] = [];
+  const fetchImpl = (async (input: string | URL) => {
+    const url = String(input);
+    if (url.includes('/api/views/')) {
+      return new Response(JSON.stringify({ id: 'pwkr-dpni', name: 'x', rowsUpdatedAt: 1, columns: [{ fieldName: 'a', name: 'A', dataTypeName: 'text' }] }), { status: 200 });
+    }
+    pageCalls += 1;
+    // The second page answers 503 eight times running: past the six attempts a single request gets.
+    if (url.includes('%24where') && outage < 8) { outage += 1; return new Response('busy', { status: 503 }); }
+    const rows = url.includes('%24where') ? 1 : PAGE;
+    let text = '"a",":id"\n';
+    for (let i = 0; i < rows; i++) text += `"v","row-${url.includes('%24where') ? 'b' : 'a'}${i}"\n`;
+    return new Response(text, { status: 200, headers: { 'x-soda2-truth-last-modified': 'T' } });
+  }) as typeof fetch;
+  const chunks: Uint8Array[] = [];
+  const store = {
+    archiveStream: async (_input: unknown, fn: (sink: { write(b: Uint8Array): Promise<void> }) => Promise<void>) => {
+      await fn({ write: async (b: Uint8Array) => { chunks.push(b); } });
+      return { sha256: 'x', byteLength: 0, storagePath: 'x' };
+    },
+  };
+  const before = { domain: 'data.cityofnewyork.us', viewId: 'pwkr-dpni' } as never;
+  const ex = await downloadSocrataPaged(before, store as never, {} as never, {
+    fetchImpl, sleep: async (ms: number) => { slept.push(ms); }, rateLimiter: { acquire: async () => {} }, pageSize: PAGE,
+  } as never);
+  assert.equal(ex.rows, PAGE + 1);
+  assert.equal(pageCalls, 2 + 8);
+  assert.equal(slept.length, 8);
+  // Exponential, capped at two minutes: the eight waits cover ~6 minutes of outage.
+  assert.deepEqual(slept, [2_000, 4_000, 8_000, 16_000, 32_000, 64_000, 120_000, 120_000]);
+  assert.equal(Buffer.concat(chunks).toString('utf8').split('\n').filter((l) => l !== '').length, 1 + PAGE + 1);
+  // A caller's explicit bound still wins: three attempts give up on the same outage.
+  outage = 0;
+  await assert.rejects(
+    downloadSocrataPaged(before, store as never, {} as never, { fetchImpl, sleep: async () => {}, rateLimiter: { acquire: async () => {} }, pageSize: PAGE, maxAttempts: 3 } as never),
+    /failed after 3 attempts/,
+  );
+});
+
 test('paging: a table that changes between pages is refused; the export and page forms stage to identical lines', async () => {
   const root = tempRoot('df-acris-');
   await estate(root);

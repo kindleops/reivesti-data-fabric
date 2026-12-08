@@ -46,7 +46,11 @@ Reusable for every Socrata source (Illinois PTAX-203 next):
   `X-SODA2-Truth-Last-Modified` header must be identical: a page served from a
   different dataset version fails the table (`changedDuringRead`), so a paged
   table is as much one snapshot as an export. The page ledger (rows, first and
-  last `:id`) is kept in the acquisition pin.
+  last `:id`) is kept in the acquisition pin. A page gets ten attempts (backoff
+  2 s doubling to a 120 s cap, ≈ 8 minutes) rather than a single request's six
+  (≈ 1 minute): during certification one Legals page met 503s for longer than a
+  minute, about 85% of the way through an hour-long table, and the same page
+  answered normally when asked again.
 - `politeRequest` — one request in flight per download, `SOCRATA_MIN_INTERVAL_MS` between
   requests, 429/5xx/network faults retried with exponential backoff that never
   waits less than `Retry-After`; 401/403/404 are answers and are never retried.

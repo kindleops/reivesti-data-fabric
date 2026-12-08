@@ -107,6 +107,8 @@ export const SOCRATA_MIN_INTERVAL_MS = 1_000;
 const DEFAULT_ATTEMPTS = 6;
 const DEFAULT_BASE_DELAY_MS = 2_000;
 const DEFAULT_MAX_DELAY_MS = 120_000;
+/** Attempts per page of a paged download: backoff 2+4+…+120 s ≈ 8 minutes before a table is abandoned. */
+const PAGE_ATTEMPTS = 10;
 
 export function viewMetadataUrl(domain: string, viewId: string): string {
   assertDomainAndView(domain, viewId);
@@ -459,6 +461,11 @@ export async function downloadSocrataPaged(
   deps: SocrataDeps = {},
 ): Promise<SocrataPagedExport> {
   const pageSize = deps.pageSize ?? 200_000;
+  // A paged table is ~100 requests over an hour; one portal outage longer than
+  // the single-request window (6 attempts, ~1 min of backoff) cost DF-0R a
+  // whole Legals download. Pages get ~8 minutes of patience instead; Retry-After
+  // is still honoured, and the caller may override either bound.
+  const pageDeps: SocrataDeps = { ...deps, maxAttempts: deps.maxAttempts ?? PAGE_ATTEMPTS, maxDelayMs: deps.maxDelayMs ?? DEFAULT_MAX_DELAY_MS };
   const started = Date.now();
   const firstUrl = resourceCsvUrl(before.domain, before.viewId, pageSize, null);
   let truth: string | null = null;
@@ -472,7 +479,7 @@ export async function downloadSocrataPaged(
     let afterId: string | null = null;
     for (let index = 0; ; index++) {
       const url = resourceCsvUrl(before.domain, before.viewId, pageSize, afterId);
-      const { text, pageTruth } = await politeRequest(url, async (r) => ({ text: await r.text(), pageTruth: r.headers.get('x-soda2-truth-last-modified') }), deps);
+      const { text, pageTruth } = await politeRequest(url, async (r) => ({ text: await r.text(), pageTruth: r.headers.get('x-soda2-truth-last-modified') }), pageDeps);
       if (pageTruth === null) fail('PARSE', `${url}: no X-SODA2-Truth-Last-Modified header`);
       if (truth === null) truth = pageTruth; else if (pageTruth !== truth) truthChanged = true;
       const page = scanCsvPage(text);
