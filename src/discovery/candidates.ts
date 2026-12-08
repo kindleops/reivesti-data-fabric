@@ -287,7 +287,11 @@ const NON_AUTOMATED_ACQUISITION: ReadonlySet<AcquisitionClass> = new Set<Acquisi
 ]);
 
 export function knownNonAutomated(candidate: SourceCandidate): boolean {
+  // FREE_MANUAL_DELIVERY says in the cost field that an operator receives the
+  // file by arrangement: a manual acquisition whatever the acquisition field
+  // claims, exactly as the registry's acquisition gate reads it (policy.ts).
   return candidate.automationHypothesis === 'manual_only'
+    || candidate.costHypothesis === 'FREE_MANUAL_DELIVERY'
     || (candidate.acquisitionHypothesis !== undefined && NON_AUTOMATED_ACQUISITION.has(candidate.acquisitionHypothesis));
 }
 

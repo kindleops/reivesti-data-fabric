@@ -1,0 +1,364 @@
+{
+ "retrievedAt": "2026-12-08",
+ "findings": [
+  {
+   "platform": "ArcGIS REST (state GIS hubs)",
+   "finding": "Statewide parcel services found and access-tested for OH (OGRIP, 6.31M), IN (IGIO, 3.68M), NE (OCIO, 1.15M incl. CAMA values + last sale), ND (GIS Hub, CC0, parcels + owner/value tax roll). Michigan's statewide layer is internal-only. No public statewide layer found for IA, KS, MO, SD, IL.",
+   "evidenceUrls": [
+    "https://services2.arcgis.com/MlJ0G8iWUyC7jAmu/arcgis/rest/services/OhioStatewidePacels_full_view/FeatureServer",
+    "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer",
+    "https://giscat.ne.gov/enterprise/rest/services/StatewideParcelsExternal/MapServer/0",
+    "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Parcels/FeatureServer",
+    "https://www.michigan.gov/dtmb/services/maps/mgf-data-hub/boundaries-and-mgf/boundary-faqs"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "Ohio county auditor bulk downloads",
+   "finding": "Ohio auditors publish free bulk CAMA/sales/tax files (Franklin monthly directory listing back to 2014; Hamilton monthly XLSX exports incl. unpaid/delinquent accounts). OGRIP CAMADataSite field points to each county's CAMA site - a template for county-by-county Ohio sales coverage.",
+   "evidenceUrls": [
+    "https://auditor.franklincountyohio.gov/Auditor/FTP",
+    "https://hcauditor.org/revalue.asp"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "Socrata",
+   "finding": "Cook County open data (Assessor) works via SODA; Kansas PVD has a Socrata portal with no public datasets; KCMO parcels stale.",
+   "evidenceUrls": [
+    "https://datacatalog.cookcountyil.gov/api/views/uzyt-m557.json",
+    "https://ksopendata.ksrevenue.gov/api/views.json?limit=50"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "CKAN",
+   "finding": "Milwaukee (data.milwaukee.gov) publishes assessor sales, MPROP and delinquent RE tax under CC-BY with datastore API.",
+   "evidenceUrls": [
+    "https://data.milwaukee.gov/api/3/action/package_show?id=property-sales-data"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "State court case systems",
+   "finding": "Automation prohibited or paid: MO Case.net (anti-scraper), IN MyCase (no robots), MN MCRO (no commercial exploitation), Cook Circuit Clerk (no commercial use), NE JUSTICE ($2/record; $1,000/mo bulk), WI WCCA REST ($12,500/yr). IA and SD are interactive-only.",
+   "evidenceUrls": [
+    "https://www.courts.mo.gov/casenet/base/welcome.do",
+    "https://www.in.gov/courts/policies/tou-mycase",
+    "https://publicaccess.courts.state.mn.us/Home/Terms",
+    "https://www.wicourts.gov/courts/resources/docs/RESTagreementpaid.pdf"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "Statewide recorder networks",
+   "finding": "Iowa Land Records (free account, robots prohibited) and ND NDRIN ($30/month) are the only statewide recorder indexes found; elsewhere county-by-county.",
+   "evidenceUrls": [
+    "https://iowalandrecords.org/terms-of-service/",
+    "https://ndrinweb3.hplains.state.nd.us/recordernew/secure/web/newUser.jsp"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "Transfer declarations",
+   "finding": "MN eCRV: public search UI + weekly XML extract for designated extract users (no public terms) -> still BLOCKED_ON_ACCESS. WI RETR: historical download exists only inside session-bound TAP app. KS PVD: paid per-county extracts. NE Form 521 state sales file: no public download found. IL PTAX-203 / IN SDF delegated to other researcher.",
+   "evidenceUrls": [
+    "https://www.revenue.state.mn.us/ecrv-technical-updates",
+    "https://www.revenue.wi.gov/Pages/RETR/home.aspx",
+    "https://www.ksrevenue.gov/pdf/pvd75.pdf"
+   ],
+   "sourceFile": "r-midwest.json"
+  },
+  {
+   "platform": "arcgis_rest (state GIS FeatureServer/MapServer)",
+   "verifiedDeployments": [
+    "CT OPM https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer",
+    "NJ OGIS https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer",
+    "MassGIS https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer",
+    "ME GeoLibrary https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Parcels_Organized_Towns/FeatureServer",
+    "VT VCGI https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Cadastral_VTPARCELS_poly_standardized_parcels_SP_v1/FeatureServer",
+    "DE FirstMap https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_StateParcels/FeatureServer",
+    "MD iMAP https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer",
+    "DC GIS https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer",
+    "NH DRA/GRANIT https://nhgeodata.unh.edu/nhgeodata/rest/services/CAD/ParcelMosaic/MapServer",
+    "RI RIDEM https://risegis.ri.gov/hosting/rest/services/RIDEM/Tax_Parcels/MapServer"
+   ],
+   "notes": "Every jurisdiction in the region exposes parcels via ArcGIS REST; returnCountOnly and layer metadata worked without auth. Licensing varies: CC0 (CT), CC BY 4.0 (DC), attribution (ME, NJ), open-geodata policy with resale ban (VT), disclaimer-only (DE, MD), unread (MA, NH, RI).",
+   "sourceFile": "r-northeast.json"
+  },
+  {
+   "platform": "socrata_soda",
+   "verifiedDeployments": [
+    "data.ny.gov 7vem-aaz7, v7ua-z23v",
+    "data.cityofnewyork.us 9rz4-mjek",
+    "data.ct.gov ibe8-9i3q, xfev-8smz, 5mzw-sjtu",
+    "opendata.maryland.gov ed4q-f8tm, w3bc-8mnv",
+    "data.vermont.gov (property transfer tax summaries)"
+   ],
+   "notes": "Catalog API api.us.socrata.com/api/catalog/v1 useful for discovery; data.delaware.gov and data.pa.gov had no property datasets in search.",
+   "sourceFile": "r-northeast.json"
+  },
+  {
+   "platform": "ckan",
+   "verifiedDeployments": [
+    "data.boston.gov property-assessment (PDDL) via package_search"
+   ],
+   "notes": "City-level only; catalog.data.gov CKAN API returned an error object (no 'result') in this session.",
+   "sourceFile": "r-northeast.json"
+  },
+  {
+   "platform": "carto_sql",
+   "verifiedDeployments": [
+    "phl.carto.com opa_properties_public, real_estate_tax_balances"
+   ],
+   "notes": "Philadelphia only.",
+   "sourceFile": "r-northeast.json"
+  },
+  {
+   "platform": "arcgis_rest",
+   "states": [
+    "NC"
+   ],
+   "finding": "NC OneMap (ArcGIS Hub, orgId mSDBiLWaIfH92NqI) exposes Hub search API (/api/search/v1) and item licenseInfo pointing to Terms page with 'free and unrestricted use policy'; parcel FeatureServer open without token despite '/secure/' path.",
+   "evidenceUrl": "https://www.nconemap.gov/api/search/v1/collections/all/items?q=parcels&limit=20",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "arcgis_rest",
+   "states": [
+    "VA"
+   ],
+   "finding": "VGIN publishes statewide parcels on vginmaps.vdem.virginia.gov FeatureServer (maxRecordCount 2000, export formats sqlite/filegdb/shapefile/csv/geojson) and CC0 FGDB items on ArcGIS Online.",
+   "evidenceUrl": "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer?f=json",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "arcgis_rest",
+   "states": [
+    "AR"
+   ],
+   "finding": "Arkansas GIS Office Planning_Cadastre FeatureServer (19 layers) incl. CAMA-joined parcels; maxRecordCount only 200.",
+   "evidenceUrl": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/layers?f=json",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "arcgis_rest + government_bulk_archive",
+   "states": [
+    "MS"
+   ],
+   "finding": "MARIS gis.mississippi.edu Cadastral folder has yearly statewide parcel MapServers (2023, 2024) and IIS-hosted zips with Last-Modified headers usable as release fingerprints.",
+   "evidenceUrl": "https://gis.mississippi.edu/server/rest/services/Cadastral?f=json",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "government_bulk_archive + arcgis_rest",
+   "states": [
+    "WV"
+   ],
+   "finding": "WV State Data Clearinghouse open IIS directory listing (data.wvgis.wvu.edu/pub/Clearinghouse) with yearly WVGISTC_<year> parcel folders; MapServer services.wvgis.wvu.edu WV_Parcels.",
+   "evidenceUrl": "https://data.wvgis.wvu.edu/pub/Clearinghouse/planningLanduseCadastres/Parcels/",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "arcgis_rest (token)",
+   "states": [
+    "TN"
+   ],
+   "finding": "tnmap.tn.gov public folders exclude parcels; CADASTRAL folder returns 'Token Required' (499).",
+   "evidenceUrl": "https://tnmap.tn.gov/arcgis/rest/services/CADASTRAL?f=json",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "arcgis_hub",
+   "states": [
+    "KY"
+   ],
+   "finding": "opengisdata.ky.gov Hub search for 'parcels' returned only a county PVA viewer app (kygeonet.ky.gov/pva/webster) - kygeonet hosts per-county PVA parcel viewers, no statewide layer.",
+   "evidenceUrl": "https://opengisdata.ky.gov/api/search/v1/collections/all/items?q=parcels&limit=20",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "vendor (RealAuction)",
+   "states": [
+    "FL"
+   ],
+   "finding": "County clerk tax-deed/foreclosure auctions on *.realtaxdeed.com / *.realforeclose.com; vendor hosts return 403 to non-browser clients (even robots.txt).",
+   "evidenceUrl": "https://alachuacounty.us/Depts/Clerk/TaxDeeds",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "none (bot protection)",
+   "states": [
+    "MS"
+   ],
+   "finding": "sos.ms.gov behind Cloudflare; automated requests blocked (403).",
+   "evidenceUrl": "https://www.sos.ms.gov/tax-forfeited-inventory",
+   "sourceFile": "r-southeast.json"
+  },
+  {
+   "platform": "arcgis_hub_search_api",
+   "finding": "Esri Hub sites expose /api/search/v1/collections/all/items?q=... returning item ids and REST URLs; worked for Denver, Honolulu, Maricopa, Pima, LA County, Anchorage. Fast discovery path for county open data.",
+   "evidenceUrl": "https://opendata-geospatialdenver.hub.arcgis.com/api/search/v1/collections/all/items?q=sales",
+   "sourceFile": "r-west1.json"
+  },
+  {
+   "platform": "arcgis_item_licenseInfo",
+   "finding": "Licence/terms must be read from www.arcgis.com/sharing/rest/content/items/<id>?f=json (licenseInfo) or the Hub site page item data; hub HTML pages render empty to fetchers. LA County terms (commercial licence) were only readable via the page item's /data JSON.",
+   "evidenceUrl": "https://www.arcgis.com/sharing/rest/content/items/799d631faeae4703949b0061cef7a611/data?f=json",
+   "sourceFile": "r-west1.json"
+  },
+  {
+   "platform": "state_agency_compilations_restricted",
+   "finding": "Publicly queryable state parcel compilations whose terms forbid sharing: NV DCNR ('cannot be downloaded or shared outside DCNR') and ID IDWR. Separately, California DWR's statewide layer originates with LightBox (a commercial vendor) and no third-party reuse licence was established: reuse rights UNKNOWN, not a stated no-share term.",
+   "evidenceUrl": "https://arcgis.water.nv.gov/arcgis/rest/services/BaseLayers/County_Parcels_in_Nevada/MapServer/0/iteminfo?f=pjson",
+   "sourceFile": "r-west1.json"
+  },
+  {
+   "platform": "socrata_domain_migration",
+   "finding": "data.sfgov.org now redirects (meta refresh) to data.sf.gov; Socrata clients must follow to new domain.",
+   "evidenceUrl": "https://data.sf.gov/api/views/wv5m-vpq2.json",
+   "sourceFile": "r-west1.json"
+  },
+  {
+   "platform": "cloudflare_protected_recorders",
+   "finding": "recorder.maricopa.gov returned a Cloudflare 'Just a moment...' 403 to curl; recorder.pima.gov docs returned 403/connection failure and asr.pima.gov 520 — official documented APIs/subscriptions must be used, not page fetching.",
+   "evidenceUrl": "https://recorder.maricopa.gov/",
+   "sourceFile": "r-west1.json"
+  },
+  {
+   "platform": "government_bulk_archive_iis",
+   "finding": "Montana ftpgeoinfo.msl.mt.gov is an IIS directory listing with per-county and Statewide folders; HTTP Last-Modified/ETag usable as release fingerprint.",
+   "evidenceUrl": "https://ftpgeoinfo.msl.mt.gov/Data/Spatial/MSDI/Cadastral/Parcels/Statewide/",
+   "sourceFile": "r-west1.json"
+  },
+  {
+   "platform": "TxGIO DataHub API (api.tnris.org)",
+   "finding": "Documented JSON API: /api/v1/collections/<id> (licence, publication_date) and /api/v1/resources/?collection_id=<id> (per-county zip URLs + filesize). Files on data.geographic.texas.gov CloudFront returned 403 to this proxy; MapServer query op unsupported.",
+   "url": "https://api.tnris.org/api/v1/collections/1d33dafb-6e9c-40ac-887d-f4577909ed9b",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "ArcGIS Online hosted feature services (UGRC, WaTech, Oregon Metro)",
+   "finding": "Open Query/Extract with returnCountOnly; maxRecordCount 2000; editingInfo.dataLastEditDate usable as release fingerprint.",
+   "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Utah_LIR/FeatureServer/0",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "Token-gated state ArcGIS servers",
+   "finding": "Oregon ODF StatewideTaxLots and NM OSE County_Parcels_2025 return 499 Token Required - statewide compilations exist but are not public.",
+   "url": "https://gis.ose.nm.gov/server_s/rest/services/Parcels/County_Parcels_2025/MapServer?f=json",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "GovOS publicsearch.us",
+   "finding": "Dallas County Clerk moved foreclosure notices (filed on/after 2026-02-24) to dallas.tx.publicsearch.us search UI; terms not read.",
+   "url": "https://www.dallascounty.org/government/county-clerk/recording/foreclosures.php",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "Realauction (realforeclose.com)",
+   "finding": "King County WA tax foreclosure auctions on king.wa.realforeclose.com.",
+   "url": "https://cd.kingcounty.gov/en/dept/executive-services/buildings-property/treasury-operations/tax-foreclosures/auctions",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "tinstar.io",
+   "finding": "Tulsa County Sheriff foreclosure sale list hosted on tinstar.io/reports.",
+   "url": "https://tcso.org/resources/property-auctions",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "Click-through ASP.NET download (King County Assessor)",
+   "finding": "Assessor data download behind RCW 42.56.070(9) acknowledgement postback; not bypassed.",
+   "url": "https://info.kingcounty.gov/assessor/DataDownload/default.aspx",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "Socrata href stubs (data.oregon.gov)",
+   "finding": "ORMAP entry 4wpq-zwd9 is an href asset with no data; points users to county assessors.",
+   "url": "https://data.oregon.gov/api/views/4wpq-zwd9.json",
+   "retrievedAt": "2026-12-08",
+   "sourceFile": "r-west2.json"
+  },
+  {
+   "platform": "socrata_soda",
+   "verifiedDeployments": [
+    "data.cityofnewyork.us (ACRIS bnx9-e6tj, 8h5j-fqxa, 636b-3b5g, pwkr-dpni, 7isb-wh4c)",
+    "datacatalog.cookcountyil.gov (Cook County Recorder 4f2q-h3b7, myuk-usmm - stale)"
+   ],
+   "notes": "NYC ACRIS SODA resource endpoints intermittently returned HTTP 503 'service-unavailable' or exceeded 30s on the 17M-47M-row tables; /api/views metadata and small tables were reliable. Plan bulk CSV export + app token + retries. Socrata discovery API search for 'lis pendens' returned no open-data recorder datasets.",
+   "sourceFile": "t1-recorded.json"
+  },
+  {
+   "platform": "ckan_datastore",
+   "verifiedDeployments": [
+    "data.wprdc.org (Allegheny County Tax Liens; robots.txt explicitly welcomes /api/ and /datastore/dump/ use)"
+   ],
+   "notes": "WPRDC exposes ETL provenance (last_etl_update, source_checksum) in package extras - usable as release fingerprint.",
+   "sourceFile": "t1-recorded.json"
+  },
+  {
+   "platform": "carto_sql",
+   "verifiedDeployments": [
+    "phl.carto.com (Philadelphia RTT_SUMMARY)"
+   ],
+   "notes": "CARTO SQL allows server-side GROUP BY/count for cheap metadata probes; portal exports in 2-year display_date windows.",
+   "sourceFile": "t1-recorded.json"
+  },
+  {
+   "platform": "recorder_portals_ui",
+   "verifiedDeployments": [],
+   "notes": "GSCCCA, Iowa Land Records (ESS) and eHawaii terms contain near-identical 'unauthorized use of any robot, spider or other automated device' or 'no automated means' clauses; Virginia SRA has a statutory redistribution bar (Va. Code 17.1-294(D)); Maricopa main site is behind a Cloudflare managed challenge; Alaska robots.txt disallows the recorder search path.",
+   "sourceFile": "t1-recorded.json"
+  },
+  {
+   "platform": "socrata_soda",
+   "finding": "Socrata discovery API api.us.socrata.com does NOT index data.illinois.gov (0 results for PTAX/mydec); the domain-local https://data.illinois.gov/api/catalog/v1?q=PTAX returned 13 assets. Use domain-local catalog endpoints for discovery.",
+   "evidenceUrl": "https://data.illinois.gov/api/catalog/v1?q=PTAX&limit=40",
+   "sourceFile": "t2-sales.json"
+  },
+  {
+   "platform": "socrata_soda",
+   "finding": "data.illinois.gov migrated from CKAN to Socrata: CKAN package_show?id=mydec-data-files returns 404 'No service found for this URL'; IDOR page confirms migration.",
+   "evidenceUrl": "https://data.illinois.gov/api/3/action/package_show?id=mydec-data-files",
+   "sourceFile": "t2-sales.json"
+  },
+  {
+   "platform": "socrata_soda",
+   "finding": "Several official sales datasets have licence null (Cook County wvhk-k5uv, NYC usep-8jbt/w2pb-icbu); CT, IL, MD declare Public Domain. Licence must be captured per dataset.",
+   "evidenceUrl": "https://datacatalog.cookcountyil.gov/api/views/wvhk-k5uv.json",
+   "sourceFile": "t2-sales.json"
+  },
+  {
+   "platform": "carto_sql",
+   "finding": "Philadelphia CARTO SQL API supports aggregate queries (GROUP BY/FILTER) cheaply for fingerprinting; the S3 bulk CSV linked from OpenDataPhilly returned 403 to HEAD and ranged GET.",
+   "evidenceUrl": "https://phl.carto.com/api/v2/sql",
+   "sourceFile": "t2-sales.json"
+  },
+  {
+   "platform": "arcgis_rest",
+   "finding": "DC ITSPE FeatureServer service name embeds a date (ITSPE_08172026) while data is refreshed (EXTRACTDAT 2026-12-04); resolve the service URL from the stable ArcGIS item id each run.",
+   "evidenceUrl": "https://www.arcgis.com/sharing/rest/content/items/7d5e6cabd2304e779c719a4d5515af77?f=json",
+   "sourceFile": "t2-sales.json"
+  },
+  {
+   "platform": "government_bulk_archive",
+   "finding": "nyc.gov (Akamai) returns 403 to curl HEAD on DOF xlsx; tax.vermont.gov (CloudFront) returns 403 to both curl and WebFetch. Bot-protection on government file hosts may block automated retrieval even where files are public.",
+   "evidenceUrl": "https://www.nyc.gov/assets/finance/downloads/pdf/rolling_sales/rollingsales_manhattan.xlsx",
+   "sourceFile": "t2-sales.json"
+  },
+  {
+   "platform": "ckan_datastore",
+   "finding": "WPRDC CKAN exposes ETL fingerprints in package extras (last_etl_update, source_hashes_by_resource_id) usable for release detection.",
+   "evidenceUrl": "https://data.wprdc.org/api/3/action/package_show?id=real-estate-sales",
+   "sourceFile": "t2-sales.json"
+  }
+ ]
+}

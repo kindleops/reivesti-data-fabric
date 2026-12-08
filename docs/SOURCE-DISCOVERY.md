@@ -122,7 +122,8 @@ df sources candidates              researched candidates and their status
 df sources inspect <id|name>       one candidate with all its evidence
 df sources verify  <id|name>       what it still needs to be promotable
 df sources rank                    zero-cost priority ranking
-df sources transactions            transaction-priority research queue (DF-0Q)
+df sources transactions            transaction-priority research queue (DF-0Q; DF-0Q.1 evidence folded in)
+df sources research                DF-0Q.1 live research: dispositions, consistency checks, 51-jurisdiction matrix
 df sources platforms               shared platform families
 df sources coverage <jurisdiction> capability coverage for one place
 df sources gaps                    gaps by capability and state

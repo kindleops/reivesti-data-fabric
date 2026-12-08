@@ -1,0 +1,3881 @@
+{
+ "retrievedAt": "2026-12-08",
+ "rows": [
+  {
+   "state": "AK",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Anchorage Property Information; Mat-Su Cadastral_Parcels (pending terms)",
+     "url": "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/PropertyInformation_Hosted/FeatureServer/0",
+     "note": "Sentry review: ak-anchorage-property-information is VERIFICATION_PENDING. No official open statewide parcel layer found; borough-level only (Anchorage, Mat-Su, FNSB). AK has no state property tax; unorganized borough largely untaxed.",
+     "candidateKeys": [
+      "ak-anchorage-property-information"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Anchorage CAMA-merged parcels; FNSB Certified CAMA CSV",
+     "url": "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/PropertyInformation_Hosted/FeatureServer/0",
+     "note": "Sentry review: ak-anchorage-property-information is VERIFICATION_PENDING. Daily Anchorage; annual FNSB.",
+     "candidateKeys": [
+      "ak-anchorage-property-information"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No sale price field in Anchorage/Mat-Su layers (deed date/book-page refs only). Alaska is generally a non-disclosure state (not verified this session).",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "MANUAL_ONLY",
+     "source": "Alaska DNR Recorder's Office (statewide, 34 recording districts)",
+     "url": "https://dnr.alaska.gov/ssd/recoff/",
+     "note": "Pointer only — deep-verified by another researcher. Page lists Name/Date/Document Number/Document Type searches.",
+     "candidateKeys": [
+      "ak-dnr-recorders-office"
+     ]
+    },
+    "mortgage": {
+     "status": "MANUAL_ONLY",
+     "source": "Alaska DNR Recorder's Office",
+     "url": "https://dnr.alaska.gov/ssd/recoff/",
+     "note": "Pointer only; same recorder index.",
+     "candidateKeys": [
+      "ak-dnr-recorders-office"
+     ]
+    },
+    "lien": {
+     "status": "MANUAL_ONLY",
+     "source": "Alaska DNR Recorder's Office",
+     "url": "https://dnr.alaska.gov/ssd/recoff/",
+     "note": "Pointer only.",
+     "candidateKeys": [
+      "ak-dnr-recorders-office"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "Alaska DNR Recorder's Office",
+     "url": "https://dnr.alaska.gov/ssd/recoff/",
+     "note": "AK is a deed-of-trust state; notices of default recorded — pointer only, not verified.",
+     "candidateKeys": [
+      "ak-dnr-recorders-office"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ak-anchorage-property-information",
+   "majorBlockers": [
+    "No statewide parcel/assessment layer",
+    "Recorder is UI-only (pending other researcher)"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Fields Deed_Book/Deed_Page give deed references for Anchorage."
+  },
+  {
+   "state": "AL",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Searched ADOR/state GIS; only county systems and commercial aggregators surfaced.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide assessment roll distribution found; counties maintain CAMA.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Probate judges record deeds county-by-county; no statewide recorder system found.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same as deed.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "ADOR State Inventory tax-delinquent transcripts (weekly PDFs)",
+     "url": "https://www.revenue.alabama.gov/property-tax/tax-delinquent-property-and-land-sales/",
+     "note": "Free weekly per-county PDFs; terms not read.",
+     "candidateKeys": [
+      "al-dor-state-inventory-tax-delinquent-transcripts"
+     ]
+    }
+   },
+   "strongestCandidateKey": "al-dor-state-inventory-tax-delinquent-transcripts",
+   "majorBlockers": [
+    "No statewide parcel/assessment distribution",
+    "PDF-only tax inventory"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. ADOR also runs EBuy sealed-bid site for sheriff sale property (search snippet only)."
+  },
+  {
+   "state": "AR",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "AGISO PARCEL_POLYGON_CAMP",
+     "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/6",
+     "note": "2,149,446 polygons; semi-annual; partial county coverage.",
+     "candidateKeys": [
+      "ar-gis-office-parcel-polygon-camp"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "AGISO PARCEL_POLYGON_CAMP (CAMA value fields)",
+     "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/6",
+     "note": "assessvalue/impvalue/landvalue/totalvalue.",
+     "candidateKeys": [
+      "ar-gis-office-parcel-polygon-camp"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "AACD ratio-study reports only; no transaction-level sales file found.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Statewide-recorder search found only secondary statements that AR has no statewide deed database (circuit clerk = ex officio recorder per county).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same as deed.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "COSL Public Auction Catalog",
+     "url": "https://www.cosl.org/catalog.aspx",
+     "note": "Statewide state-certified tax-delinquent lands; HTML/PDF only.",
+     "candidateKeys": [
+      "ar-cosl-tax-delinquent-auction-catalog"
+     ]
+    }
+   },
+   "strongestCandidateKey": "ar-gis-office-parcel-polygon-camp",
+   "majorBlockers": [
+    "COSL has no machine feed",
+    "No statewide recorder/sales data"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "AZ",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maricopa Assessor Parcels shapefile; Pima Parcels - Regional",
+     "url": "https://data-maricopa.opendata.arcgis.com/datasets/c937f17330f64e64abd41976fc8bb17f/about",
+     "note": "Status from az-maricopa-assessor-data-downloads (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. No open statewide layer verified (AZGeo NG911 parcel layer and ADWR per-county service found in search, not tested; ADWR excludes Maricopa).",
+     "candidateKeys": [
+      "az-maricopa-assessor-data-downloads",
+      "az-maricopa-assessor-sales-affidavits",
+      "az-pima-parcels-regional"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maricopa Secured Master (free, twice monthly); Pima parcel FCV/LIMNET",
+     "url": "https://data-maricopa.opendata.arcgis.com/datasets/936bbba512bf4c368618cc6e79e64668/about",
+     "note": "Sentry review: az-maricopa-assessor-data-downloads is VERIFICATION_PENDING. ",
+     "candidateKeys": [
+      "az-maricopa-assessor-data-downloads"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maricopa Assessor Sales Affidavits (Affidavit of Property Value)",
+     "url": "https://data-maricopa.opendata.arcgis.com/datasets/f3484c72a938497286adc4e5de7e9963/about",
+     "note": "Sentry review: az-maricopa-assessor-sales-affidavits is VERIFICATION_PENDING. Transfer declaration only; ADOR does not publish a statewide affidavit file (per search, not fetched).",
+     "candidateKeys": [
+      "az-maricopa-assessor-sales-affidavits"
+     ]
+    },
+    "deed": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maricopa County Recorder API (pointer); Pima County Recorder bulk subscription",
+     "url": "https://recorder.maricopa.gov/",
+     "note": "Maricopa recorder deep-verified by another researcher (site returned Cloudflare 403 to curl). Pima recorder bulk agreement/fees (annual fee, API in agreement) seen only in search snippets — pages returned 403/520.",
+     "candidateKeys": [
+      "az-maricopa-recorder-documents"
+     ]
+    },
+    "mortgage": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maricopa County Recorder (pointer)",
+     "url": "https://recorder.maricopa.gov/",
+     "note": "Pointer only.",
+     "candidateKeys": [
+      "az-maricopa-recorder-documents"
+     ]
+    },
+    "lien": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maricopa County Recorder (pointer)",
+     "url": "https://recorder.maricopa.gov/",
+     "note": "Pointer only.",
+     "candidateKeys": [
+      "az-maricopa-recorder-documents"
+     ]
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No county open dataset of Notices of Trustee Sale found; A.R.S. 33-809 mailing-request mechanism only. Recorder index (pointer) may carry NTS document type.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "PAID_OPTIONAL",
+     "source": "Maricopa Treasurer Tax Sale Advertising List ($25/order)",
+     "url": "https://treasurer.maricopa.gov/PDFs/ResearchMaterial.pdf",
+     "note": "",
+     "candidateKeys": [
+      "az-maricopa-treasurer-tax-sale-advertising-list"
+     ]
+    }
+   },
+   "strongestCandidateKey": "az-maricopa-assessor-data-downloads",
+   "majorBlockers": [
+    "No open statewide parcel layer",
+    "Recorder data via vendor-protected sites/paid subscriptions"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed-of-trust state."
+  },
+  {
+   "state": "CA",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "LA County LACounty_Parcel; SF roll geometry",
+     "url": "https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0",
+     "note": "Sentry review: ca-la-county-parcels is VERIFICATION_PENDING. No official open statewide parcel layer: DWR's 58-county layer is LightBox-originated with unknown reuse terms (VERIFICATION_PENDING).",
+     "candidateKeys": [
+      "ca-la-county-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "LA County Assessor Parcel Data Roll 2026 (commercial licence); SF Historical Secured Roll (PDDL)",
+     "url": "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Assessor%20Parcel%20Data%20Roll%202026/FeatureServer/0",
+     "note": "Open rolls omit owner names.",
+     "candidateKeys": [
+      "ca-la-county-assessor-parcel-roll"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "CA has no sales-price disclosure on rolls; LA RecordingDate and SF current_sales_date give dates only.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "MANUAL_ONLY",
+     "source": "LA County Registrar-Recorder/County Clerk",
+     "url": "https://lavote.gov/home/recorder/real-estate-records/viewing-real-estate-records",
+     "note": "Verbatim: 'This office does not provide online access to our real estate records or indexes via the internet.' Other counties' recorder search UIs not researched.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "MANUAL_ONLY",
+     "source": "LA County RR/CC",
+     "url": "https://lavote.gov/home/recorder/real-estate-records/viewing-real-estate-records",
+     "note": "Same.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "MANUAL_ONLY",
+     "source": "LA County RR/CC",
+     "url": "https://lavote.gov/home/recorder/real-estate-records/viewing-real-estate-records",
+     "note": "Same.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "CA AG Reported Residential Foreclosure Sales to Eligible Bidders",
+     "url": "https://oag.ca.gov/residential-foreclosure-sales",
+     "note": "Post-sale 2924m reports only, APN redacted; no county open dataset of NODs/NTS found.",
+     "candidateKeys": [
+      "ca-oag-foreclosure-sales-eligible-bidders"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "LA County Treasurer and Tax Collector tax-defaulted property auctions",
+     "url": "https://ttc.lacounty.gov/auction-general-information/",
+     "note": "TTC site links GovEase auction pages and PDF listings (e.g. EP_Listing_Public_2019B); 2026A terms PDF URL from search returned 404. Not machine-readable; MANUAL/PDF.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ca-la-county-assessor-parcel-roll",
+   "majorBlockers": [
+    "No statewide parcels/assessment",
+    "Recorders largely offline/UI-only",
+    "No price disclosure"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed-of-trust state."
+  },
+  {
+   "state": "CO",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "OIT Colorado Public Parcels (44 counties)",
+     "url": "https://gis.colorado.gov/Public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/MapServer/0",
+     "note": "",
+     "candidateKeys": [
+      "co-oit-colorado-public-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "OIT Public Parcels (apprValTot/asedValTot); Denver Parcels",
+     "url": "https://gis.colorado.gov/Public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/MapServer/0",
+     "note": "",
+     "candidateKeys": [
+      "co-oit-colorado-public-parcels"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Denver Real Property Sales and Transfers (2010-); OIT saleDate/salePrice echo",
+     "url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_real_property_sales_and_transfers/FeatureServer/51",
+     "note": "Sentry review: co-denver-real-property-sales-transfers is VERIFICATION_PENDING. Colorado is a non-disclosure-by-law state for TD-1000 but county assessors publish sale prices.",
+     "candidateKeys": [
+      "co-denver-real-property-sales-transfers"
+     ]
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget. Denver sales table carries RECEPTION_NUM/INSTRUMENT (WD, QC, SW...) as references, but no clerk & recorder open index found.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Public trustee offices (county) publish search UIs/lists; Division of Housing quarterly reports are aggregate PDFs (search only, not fetched).",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Larimer/Jefferson treasurer tax lien sale lists (Excel/spreadsheet, seasonal)",
+     "url": "https://larimer.gov/treasurer/liens/sale",
+     "note": "",
+     "candidateKeys": [
+      "co-larimer-tax-lien-advertising-list"
+     ]
+    }
+   },
+   "strongestCandidateKey": "co-oit-colorado-public-parcels",
+   "majorBlockers": [
+    "20 counties not in public tier",
+    "No recorder/public-trustee open data"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "CT",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "Connecticut CAMA and Parcel Layer (OPM)",
+     "url": "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer",
+     "note": "CC0; 1.32M features",
+     "candidateKeys": [
+      "ct-opm-cama-parcel-layer"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "Connecticut CAMA and Parcel Layer (OPM)",
+     "url": "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer",
+     "note": "assessed/appraised values per parcel",
+     "candidateKeys": [
+      "ct-opm-cama-parcel-layer"
+     ]
+    },
+    "sales": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "OPM CAMA layer Sale_Price/Sale_Date (assessor sale observation); CT Real Estate Sales 2001-2024 (5mzw-sjtu) pointer only",
+     "url": "https://data.ct.gov/resource/5mzw-sjtu.json",
+     "note": "Real Estate Sales being deep-verified by another researcher",
+     "candidateKeys": [
+      "ct-opm-real-estate-sales"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Deeds recorded by 169 town clerks; no statewide machine index found",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "town land records only",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": "SOTS UCC Lien Filings (xfev-8smz)",
+     "url": "https://data.ct.gov/resource/xfev-8smz.json",
+     "note": "Sentry review rejected ct-sots-ucc-lien-filings: Personal-property UCC liens filed with the Secretary of the State; the publisher's own description says real-property liens are in town land records. Not a property lien source. (researcher wrote VERIFIED_AUTOMATED). debtor-level SOTS liens (mostly UCC personal property, some IRS/DOL/municipal); real-property liens are in town land records",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": "https://jud.ct.gov/foreclosure/attorney_qs.htm",
+     "note": "Judicial case look-up is interactive (from search; not fetched). CHFA 'Monthly Foreclosures in CT' (jfkq-xawu) is aggregate and stale (2022).",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "municipal tax collectors; no statewide dataset found",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ct-opm-cama-parcel-layer",
+   "majorBlockers": [
+    "No statewide deed/mortgage index (town clerks, mixed vendors)"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "DC",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "Tax Lots (DC GIS, CC BY 4.0)",
+     "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer/39",
+     "note": "",
+     "candidateKeys": [
+      "dc-otr-cama-property-sales"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "CAMA Residential/Condo/Commercial (OCFO/OTR) + ITS Public Extract (pointer; being deep-verified)",
+     "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer/25",
+     "note": "",
+     "candidateKeys": [
+      "dc-otr-cama-property-sales"
+     ]
+    },
+    "sales": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "Tax System Property Sales (CAMA)",
+     "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer/57",
+     "note": "daily, 424k sale rows",
+     "candidateKeys": [
+      "dc-otr-cama-property-sales"
+     ]
+    },
+    "deed": {
+     "status": "MANUAL_ONLY",
+     "source": "Recorder of Deeds Online Public Records",
+     "url": "https://otr.cfo.dc.gov/page/recorder-deeds",
+     "note": "'Search and look at public records and document images going back to August 1921. (Note: This link goes to a private website, not run by the D.C. Government.)'",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "MANUAL_ONLY",
+     "source": "Recorder of Deeds Online Public Records",
+     "url": "https://otr.cfo.dc.gov/page/recorder-deeds",
+     "note": "same vendor portal; per-document download fees per search (not verified)",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "MANUAL_ONLY",
+     "source": "Recorder of Deeds Online Public Records",
+     "url": "https://otr.cfo.dc.gov/page/recorder-deeds",
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "no machine-readable foreclosure notice dataset found",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "OTR Annual Tax Lien Sale List (PDF)",
+     "url": "https://otr.cfo.dc.gov/page/real-property-tax-lien-sale-and-resources",
+     "note": "",
+     "candidateKeys": [
+      "dc-otr-tax-lien-sale-list"
+     ]
+    }
+   },
+   "strongestCandidateKey": "dc-otr-cama-property-sales",
+   "majorBlockers": [
+    "ROD on private vendor portal"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "DE",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Delaware State Parcels 2.0 (FirstMap)",
+     "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_StateParcels/FeatureServer",
+     "note": "Status from de-firstmap-state-parcels (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. geometry+PIN only",
+     "candidateKeys": [
+      "de-firstmap-state-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Kent County Parcels 2.0 (county assessment fields)",
+     "url": "https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/FeatureServer",
+     "note": "no statewide assessment dataset; New Castle county layer has owner/address only; Sussex not found",
+     "candidateKeys": [
+      "de-kent-county-parcels"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "no statewide sales/transfer dataset found on data.delaware.gov or FirstMap",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county Recorders of Deeds; Kent/Sussex Landmark Web subscription levels per search (not fetched)",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county recorders",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": "https://courts.delaware.gov/superior/rightfulowner/sale_a_b1.aspx",
+     "note": "Superior Court 'Project Rightful Owner' lists past New Castle sheriff-sale excess proceeds (HTML, owner-name keyed) - manual/historical only",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county monition sales; no machine list found",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "de-firstmap-state-parcels",
+   "majorBlockers": [
+    "Assessment and recorder data county-level",
+    "Recorder access subscription-based in at least Kent County (search only)"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "FL",
+   "categories": {
+    "parcel": {
+     "status": "INTEGRATED",
+     "source": "Florida Statewide Cadastral (DOR parcel shapefiles); Florida DOR Name–Address–Legal (NAL) real property roll",
+     "url": null,
+     "note": "Context only; not re-researched.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "fl_dor_nal",
+      "fl_statewide_cadastral"
+     ]
+    },
+    "assessment": {
+     "status": "INTEGRATED",
+     "source": "Florida DOR Name–Address–Legal (NAL) real property roll",
+     "url": null,
+     "note": "Context only.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "fl_dor_nal"
+     ]
+    },
+    "sales": {
+     "status": "INTEGRATED",
+     "source": "Florida DOR Sale Data File (SDF)",
+     "url": null,
+     "note": "Context only.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "fl_dor_sdf"
+     ]
+    },
+    "deed": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "MyFloridaCounty.com Official Records router",
+     "url": "https://www.myfloridacounty.com/official_records/index.html",
+     "note": "robots.txt Disallow: /; routes to county clerk systems.",
+     "candidateKeys": [
+      "fl-myfloridacounty-official-records"
+     ]
+    },
+    "mortgage": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "MyFloridaCounty.com Official Records router",
+     "url": "https://www.myfloridacounty.com/official_records/index.html",
+     "note": "Same as deed; per-clerk sources not researched.",
+     "candidateKeys": [
+      "fl-myfloridacounty-official-records"
+     ]
+    },
+    "lien": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "MyFloridaCounty.com Official Records router",
+     "url": "https://www.myfloridacounty.com/official_records/index.html",
+     "note": "Same as deed.",
+     "candidateKeys": [
+      "fl-myfloridacounty-official-records"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "Clerk foreclosure sales on *.realforeclose.com",
+     "url": "https://alachuacounty.us/Depts/Clerk/TaxDeeds",
+     "note": "Vendor hosts return 403 to non-browser clients.",
+     "candidateKeys": [
+      "fl-realauction-clerk-tax-deed-foreclosure-sales"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "Clerk tax deed sales on *.realtaxdeed.com; tax certificate sales by county tax collectors (F.S. 197.432)",
+     "url": "https://alachuacounty.us/Depts/Clerk/TaxDeeds",
+     "note": "No statewide delinquent list found.",
+     "candidateKeys": [
+      "fl-realauction-clerk-tax-deed-foreclosure-sales"
+     ]
+    }
+   },
+   "strongestCandidateKey": "fl-realauction-clerk-tax-deed-foreclosure-sales",
+   "majorBlockers": [
+    "Recorder data only per-clerk; statewide router disallows robots",
+    "Auction vendor blocks automation"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed/mortgage/lien dispositions refer to the statewide router only; individual clerk bulk/official-records offerings not researched."
+  },
+  {
+   "state": "GA",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "DOR receives county GIS via FTP with digest; no public statewide distribution found; GIO hub search returned nothing GA-specific.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "DOR digest summaries only (not parcel-level) per search.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "PT-61 filed via GSCCCA - pointer to GSCCCA researcher.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "GSCCCA statewide real estate index (pointer)",
+     "url": "https://account.gsccca.org/RegularCharges.asp",
+     "note": "Status from ga-gsccca-statewide-indexes (PROHIBITED_AUTOMATION); researcher wrote PAID_OPTIONAL. Deep verification by another researcher.",
+     "candidateKeys": [
+      "ga-gsccca-statewide-indexes"
+     ]
+    },
+    "mortgage": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "GSCCCA (pointer)",
+     "url": "https://account.gsccca.org/RegularCharges.asp",
+     "note": "Status from ga-gsccca-statewide-indexes (PROHIBITED_AUTOMATION); researcher wrote PAID_OPTIONAL. Pointer only.",
+     "candidateKeys": [
+      "ga-gsccca-statewide-indexes"
+     ]
+    },
+    "lien": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "GSCCCA lien index (pointer)",
+     "url": "https://account.gsccca.org/RegularCharges.asp",
+     "note": "Status from ga-gsccca-statewide-indexes (PROHIBITED_AUTOMATION); researcher wrote PAID_OPTIONAL. Pointer only.",
+     "candidateKeys": [
+      "ga-gsccca-statewide-indexes"
+     ]
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide foreclosure source found.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "County tax commissioners only (e.g. DeKalb CSV, search snippet - not verified).",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ga-gsccca-statewide-indexes",
+   "majorBlockers": [
+    "No public statewide parcel layer",
+    "GSCCCA paid"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "HI",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Hawaii Statewide TMKs (OP Statewide GIS)",
+     "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/25",
+     "note": "Sentry review: hi-op-statewide-tmk-parcels is VERIFICATION_PENDING. ",
+     "candidateKeys": [
+      "hi-op-statewide-tmk-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Honolulu RPA CadastralTables (weekly)",
+     "url": "https://services.arcgis.com/tNJpAOha4mODLkXz/arcgis/rest/services/CadastralTables/FeatureServer/9",
+     "note": "Sentry review: hi-honolulu-rpa-cadastral-tables is VERIFICATION_PENDING. Oahu only; Maui extract page found in search only; Hawaii/Kauai not researched.",
+     "candidateKeys": [
+      "hi-honolulu-rpa-cadastral-tables"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No open sales table found in Honolulu CadastralTables.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "PAID_OPTIONAL",
+     "source": "Bureau of Conveyances (single statewide recording system)",
+     "url": "https://dlnr.hawaii.gov/boc/",
+     "note": "Status from hi-bureau-of-conveyances (PAID_OPTIONAL); researcher wrote MANUAL_ONLY. Pointer only — deep-verified by another researcher. Page: 'Hawaii is one of two states in the nation with a single statewide recording system.'",
+     "candidateKeys": [
+      "hi-bureau-of-conveyances"
+     ]
+    },
+    "mortgage": {
+     "status": "PAID_OPTIONAL",
+     "source": "Bureau of Conveyances",
+     "url": "https://dlnr.hawaii.gov/boc/",
+     "note": "Status from hi-bureau-of-conveyances (PAID_OPTIONAL); researcher wrote MANUAL_ONLY. Pointer only.",
+     "candidateKeys": [
+      "hi-bureau-of-conveyances"
+     ]
+    },
+    "lien": {
+     "status": "PAID_OPTIONAL",
+     "source": "Bureau of Conveyances",
+     "url": "https://dlnr.hawaii.gov/boc/",
+     "note": "Status from hi-bureau-of-conveyances (PAID_OPTIONAL); researcher wrote MANUAL_ONLY. Pointer only.",
+     "candidateKeys": [
+      "hi-bureau-of-conveyances"
+     ]
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "hi-op-statewide-tmk-parcels",
+   "majorBlockers": [
+    "Recorder (BOC) access pending other researcher"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "IA",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide parcel layer on geodata.iowa.gov (hub search 'parcel' returned none); 2017 HSEMD compilation is dated; county portals (e.g., Linn) exist but not verified.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide assessment distribution found; county assessors (Beacon/Vanguard) not researched individually.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Declaration of Value data flows to Iowa DOR; no public bulk download found.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "Iowa Land Records (99 counties)",
+     "url": "https://iowalandrecords.org/terms-of-service/",
+     "note": "Free account; robots prohibited.",
+     "candidateKeys": [
+      "ia-iowa-land-records"
+     ]
+    },
+    "mortgage": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "Iowa Land Records",
+     "url": "https://iowalandrecords.org/terms-of-service/",
+     "note": "Document types not individually evidenced.",
+     "candidateKeys": [
+      "ia-iowa-land-records"
+     ]
+    },
+    "lien": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "Iowa Land Records",
+     "url": "https://iowalandrecords.org/terms-of-service/",
+     "note": "As above.",
+     "candidateKeys": [
+      "ia-iowa-land-records"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "Iowa Courts Online",
+     "url": "https://jbconnect.iowacourts.gov/support/solutions/articles/15000060739-iowa-courts-online-overview",
+     "note": "Free docket search UI.",
+     "candidateKeys": [
+      "ia-iowa-courts-online"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched (search budget).",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ia-iowa-land-records",
+   "majorBlockers": [
+    "No statewide parcel/sales open data",
+    "Statewide recorder index forbids automation"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "ID",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Ada County Assessor GIS downloads",
+     "url": "https://adacountyassessor.org/public/parcelspublic.zip",
+     "note": "Sentry review: id-ada-assessor-gis-downloads is VERIFICATION_PENDING. IDWR statewide compilation is PROHIBITED (no sharing outside IDWR); Tax Commission does not hold parcel data; ITS/IGO Idaho Parcel layer in progress (not found as open download).",
+     "candidateKeys": [
+      "id-ada-assessor-gis-downloads"
+     ]
+    },
+    "assessment": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Idaho treats property transfer sale info as confidential (search snippets re 63-307A/9-340D; not verified).",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "id-ada-assessor-gis-downloads",
+   "majorBlockers": [
+    "Owner names withheld under Idaho Code 74-120",
+    "No open statewide parcel layer",
+    "Non-disclosure"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed/mortgage/lien/foreclosure/tax-delinquency had only a cursory search."
+  },
+  {
+   "state": "IL",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Cook County Assessor - Parcel Universe (Current) pabr-t5kh",
+     "url": "https://datacatalog.cookcountyil.gov/api/views/pabr-t5kh.json",
+     "note": "Sentry review: il-cook-assessor-open-data is VERIFICATION_PENDING. County only; no official statewide IL parcel layer found (ISGS clearinghouse searched).",
+     "candidateKeys": [
+      "il-cook-assessor-open-data"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Cook County Assessor - Assessed Values uzyt-m557",
+     "url": "https://datacatalog.cookcountyil.gov/api/views/uzyt-m557.json",
+     "note": "Sentry review: il-cook-assessor-open-data is VERIFICATION_PENDING. 1999-present, 50.7M rows.",
+     "candidateKeys": [
+      "il-cook-assessor-open-data"
+     ]
+    },
+    "sales": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "IDOR PTAX-203 / Cook Assessor Parcel Sales wvhk-k5uv",
+     "url": "https://tax.illinois.gov/localgovernments/property/mydecdatafiles.html",
+     "note": "Status from il-idor-mydec-ptax-203 (VERIFIED_AUTOMATED); researcher wrote VERIFICATION_PENDING. Pointer only - deep-verified by another researcher; wvhk-k5uv listed as updated 2026-12-01 in Socrata catalog.",
+     "candidateKeys": [
+      "il-idor-mydec-ptax-203",
+      "il-cook-assessor-parcel-sales"
+     ]
+    },
+    "deed": {
+     "status": "UNKNOWN",
+     "source": "Cook County Clerk Recordings",
+     "url": "https://cookcountyclerkil.gov/recordings",
+     "note": "Cloudflare 403; transfer data licence page unread.",
+     "candidateKeys": [
+      "il-cook-clerk-recordings"
+     ]
+    },
+    "mortgage": {
+     "status": "UNKNOWN",
+     "source": "Cook County Clerk Recordings",
+     "url": "https://cookcountyclerkil.gov/recordings",
+     "note": "As deed.",
+     "candidateKeys": [
+      "il-cook-clerk-recordings"
+     ]
+    },
+    "lien": {
+     "status": "UNKNOWN",
+     "source": "Cook County Clerk Recordings",
+     "url": "https://cookcountyclerkil.gov/recordings",
+     "note": "As deed.",
+     "candidateKeys": [
+      "il-cook-clerk-recordings"
+     ]
+    },
+    "foreclosure": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "Clerk of the Circuit Court of Cook County",
+     "url": "https://www.cookcountyclerkofcourt.org/terms-and-conditions",
+     "note": "No commercial use/transfer.",
+     "candidateKeys": [
+      "il-cook-circuit-clerk-cases"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "PAID_OPTIONAL",
+     "source": "Cook County Treasurer delinquency lists",
+     "url": "https://www.cookcountytreasurer.com/annualtaxsale.aspx",
+     "note": "$250 lists; portal tax-sale datasets stale (2016).",
+     "candidateKeys": [
+      "il-cook-treasurer-delinquency-lists"
+     ]
+    }
+   },
+   "strongestCandidateKey": "il-cook-assessor-open-data",
+   "majorBlockers": [
+    "No statewide parcel/assessment",
+    "Cook recorder blocked by Cloudflare; licence terms unread",
+    "Court terms prohibit commercial use"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "Coverage is Cook County only outside PTAX-203. NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "IN",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "IGIO Parcel Boundaries of Indiana 2025",
+     "url": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer",
+     "note": "Status from in-igio-parcel-boundaries-2025 (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. 3.68M parcels, no owner/value.",
+     "candidateKeys": [
+      "in-igio-parcel-boundaries-2025"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "DLGF Gateway Property Files",
+     "url": "https://gateway.ifionline.org/public/download.aspx",
+     "note": "Form-based download; terms not found.",
+     "candidateKeys": [
+      "in-dlgf-gateway-property-files"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "DLGF Sales Disclosure Form (SDF) data",
+     "url": "https://www.in.gov/dlgf/assessments/sales-disclosure-form-information",
+     "note": "Pointer only - deep-verified by another researcher.",
+     "candidateKeys": [
+      "in-dlgf-sales-disclosure-stats-indiana"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only). Doxpop is a private aggregator (secondary).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "MyCase",
+     "url": "https://www.in.gov/courts/policies/tou-mycase",
+     "note": "Robots prohibited; Rule 9(F) bulk application possible.",
+     "candidateKeys": [
+      "in-mycase-courts"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "County tax sale notices on in.gov/counties",
+     "url": "https://www.in.gov/counties/grant/files/Grant-County-2026-Tax-Sale-Advertisement.pdf",
+     "note": "PDF per county (statutory web notice).",
+     "candidateKeys": [
+      "in-county-tax-sale-notices"
+     ]
+    }
+   },
+   "strongestCandidateKey": "in-igio-parcel-boundaries-2025",
+   "majorBlockers": [
+    "Recorder data county-level only",
+    "Court bulk requires application"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "KS",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "DASC hub search for 'parcel' returned only an ORKA status map; no public statewide parcel service found.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "PAID_OPTIONAL",
+     "source": "KDOR PVD CAMA records request (PVD-75)",
+     "url": "https://www.ksrevenue.gov/pdf/pvd75.pdf",
+     "note": "$200-250/county.",
+     "candidateKeys": [
+      "ks-pvd-cama-records-request"
+     ]
+    },
+    "sales": {
+     "status": "PAID_OPTIONAL",
+     "source": "KDOR PVD sales-only extract",
+     "url": "https://www.ksrevenue.gov/pdf/pvd75.pdf",
+     "note": "$100/county; PVD Socrata portal exposes no public datasets.",
+     "candidateKeys": [
+      "ks-pvd-cama-records-request"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "UNKNOWN",
+     "source": "Kansas District Court Public Access Portal",
+     "url": "https://16jd.kscourts.gov/eCourt/District-Court-Records/Public-Access-Portal-User-Agreement",
+     "note": "User agreement page returned 403.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched (search budget).",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ks-pvd-cama-records-request",
+   "majorBlockers": [
+    "CAMA/sales only via paid per-county request",
+    "No public statewide parcel layer"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "KY",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide parcel layer found on KyGovMaps/opengisdata.ky.gov; kygeonet hosts some county PVA viewers.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "County PVAs.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "MANUAL_ONLY",
+     "source": "County clerk recorded-instrument portals mandated by KRS 65.032",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54154",
+     "note": "Per-county portals; cost-recovery fees allowed.",
+     "candidateKeys": [
+      "ky-krs-65-032-county-clerk-recorded-instrument-portals"
+     ]
+    },
+    "mortgage": {
+     "status": "MANUAL_ONLY",
+     "source": "County clerk portals (KRS 65.032)",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54154",
+     "note": "Mortgages 1994+ (1966+ by 2026-06-30).",
+     "candidateKeys": [
+      "ky-krs-65-032-county-clerk-recorded-instrument-portals"
+     ]
+    },
+    "lien": {
+     "status": "MANUAL_ONLY",
+     "source": "County clerk portals (KRS 65.032) incl. judgment/tax/HOA liens; certificates of delinquency via clerks",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54154",
+     "note": "",
+     "candidateKeys": [
+      "ky-krs-65-032-county-clerk-recorded-instrument-portals"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "Lis pendens notices in county clerk portals (KRS 65.032)",
+     "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54154",
+     "note": "CourtNet 2.0 subscription per search snippets (not verified).",
+     "candidateKeys": [
+      "ky-krs-65-032-county-clerk-recorded-instrument-portals"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "County clerk delinquent lists",
+     "url": "https://revenue.ky.gov/Property/Pages/Delinquent-Property-Tax.aspx",
+     "note": "Newspaper + clerk website 30 days before sale.",
+     "candidateKeys": [
+      "ky-county-clerk-certificates-of-delinquency"
+     ]
+    }
+   },
+   "strongestCandidateKey": "ky-county-clerk-certificates-of-delinquency",
+   "majorBlockers": [
+    "No statewide parcel layer",
+    "Everything county-level"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "LA",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No official statewide parcel source; parish assessors (e.g. EBR open data per search).",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Louisiana Tax Commission not surfaced with parcel-level data.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "PAID_OPTIONAL",
+     "source": "LCRAA statewide clerk portal",
+     "url": "https://legis.la.gov/Legis/Law.aspx?d=78062",
+     "note": "Paid user fees / parish subscriptions.",
+     "candidateKeys": [
+      "la-lcraa-statewide-clerk-portal"
+     ]
+    },
+    "mortgage": {
+     "status": "PAID_OPTIONAL",
+     "source": "LCRAA statewide clerk portal",
+     "url": "https://www.lpclerk.com/fees",
+     "note": "Conveyance and mortgage records.",
+     "candidateKeys": [
+      "la-lcraa-statewide-clerk-portal"
+     ]
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Not separately evidenced (LCRAA doc types beyond conveyance/mortgage not seen).",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "Parish tax collectors/sheriffs; State Land Office keeps no list",
+     "url": "https://doa.louisiana.gov/media/dmrpcyjf/sale-01_memo_procedures_application.pdf",
+     "note": "Post-1973 adjudications parish-administered.",
+     "candidateKeys": [
+      "la-state-land-office-tax-adjudicated"
+     ]
+    }
+   },
+   "strongestCandidateKey": "la-lcraa-statewide-clerk-portal",
+   "majorBlockers": [
+    "Recorder access paid",
+    "No statewide parcel/assessment"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "MA",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MassGIS Property Tax Parcels",
+     "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer",
+     "note": "terms page 403",
+     "candidateKeys": [
+      "ma-massgis-l3-property-tax-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MassGIS L3 parcels assessor fields",
+     "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer",
+     "note": "Boston Analyze Boston (CKAN, PDDL) property-assessment is VERIFIED-grade at city level",
+     "candidateKeys": [
+      "ma-massgis-l3-property-tax-parcels"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MassGIS LS_DATE/LS_PRICE/LS_BOOK/LS_PAGE",
+     "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer",
+     "note": "assessor last-sale observation",
+     "candidateKeys": [
+      "ma-massgis-l3-property-tax-parcels"
+     ]
+    },
+    "deed": {
+     "status": "UNKNOWN",
+     "source": "masslandrecords.com (Secretary of the Commonwealth registries portal)",
+     "url": "https://www.masslandrecords.com/",
+     "note": "page is JS-loaded; could not read content; interactive search per secondary sources",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "UNKNOWN",
+     "source": "masslandrecords.com",
+     "url": "https://www.masslandrecords.com/",
+     "note": "same",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "UNKNOWN",
+     "source": "masslandrecords.com",
+     "url": "https://www.masslandrecords.com/",
+     "note": "same",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "tax takings recorded at registries; municipal",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ma-massgis-l3-property-tax-parcels",
+   "majorBlockers": [
+    "mass.gov returns 403 to automated fetch",
+    "registries portal not machine readable"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "MD",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maryland Parcel Boundaries (MD iMAP)",
+     "url": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer",
+     "note": "Sentry review: md-imap-parcel-boundaries is VERIFICATION_PENDING. ",
+     "candidateKeys": [
+      "md-imap-parcel-boundaries"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MD iMAP parcel attributes from SDAT; SDAT Real Property (ed4q-f8tm) pointer - being deep-verified",
+     "url": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer",
+     "note": "Status from md-imap-parcel-boundaries (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "md-imap-parcel-boundaries"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MD iMAP TRADATE/CONSIDR1 (last transfer from SDAT)",
+     "url": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer",
+     "note": "Status from md-imap-parcel-boundaries (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. semantics to be confirmed by SDAT deep verification",
+     "candidateKeys": [
+      "md-imap-parcel-boundaries"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "MDLandRec (state archives) is account-based interactive; not fetched this session",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "District Court civil judgment bulk data sold by subscription per search (not fetched; would be PAID_OPTIONAL)",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": "OFR Foreclosure Notice Data by County (aggregate only)",
+     "url": "https://opendata.maryland.gov/resource/w3bc-8mnv.json",
+     "note": "Sentry review rejected md-ofr-foreclosure-notice-aggregates: Monthly county totals; the publisher states it 'does not constitute foreclosure case records'. Not a property-level foreclosure source. (researcher wrote VERIFIED_AUTOMATED). aggregate counts, not property-level; Case Search reportedly CAPTCHA-protected (page 403)",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county tax sales (county treasurers)",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "md-imap-parcel-boundaries",
+   "majorBlockers": [
+    "Judiciary Case Search CAPTCHA (per search; page 403)",
+    "No property-level foreclosure feed"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "ME",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maine Parcels Organized Towns (GeoLibrary) + Unorganized Territory (MRS)",
+     "url": "https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Parcels_Organized_Towns/FeatureServer",
+     "note": "Status from me-geolibrary-parcels-organized-towns (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. voluntary town submissions",
+     "candidateKeys": [
+      "me-geolibrary-parcels-organized-towns"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Maine Parcels Organized Towns ADB table",
+     "url": "https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Parcels_Organized_Towns/FeatureServer/9",
+     "note": "Status from me-geolibrary-parcels-organized-towns (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. partial/uneven currency",
+     "candidateKeys": [
+      "me-geolibrary-parcels-organized-towns"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "ADB LS_DATE/LS_PRICE (assessor sale observation)",
+     "url": "https://services1.arcgis.com/RbMX0mRVOFNTdLzd/arcgis/rest/services/Maine_Parcels_Organized_Towns/FeatureServer/9",
+     "note": "Status from me-geolibrary-parcels-organized-towns (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. MRS Real Estate Transfer Tax Declaration public lookup exists per search but maine.gov pages returned 403; unverified",
+     "candidateKeys": [
+      "me-geolibrary-parcels-organized-towns"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "16 county registries of deeds; no state machine index found",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "municipal tax lien certificates recorded at registries",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "me-geolibrary-parcels-organized-towns",
+   "majorBlockers": [
+    "maine.gov MRS pages blocked (403) to automated fetch",
+    "registry data county-level"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "MI",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Detroit Parcels (Current)",
+     "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/parcel_file_current/FeatureServer/0",
+     "note": "State parcel layer is internal-only per DTMB FAQ: 'There is a statewide parcel layer, but it is for internal use only and is not available in Open Data.'",
+     "candidateKeys": [
+      "mi-detroit-parcels-current"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Detroit Parcels (Current) assessed/taxable values",
+     "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/parcel_file_current/FeatureServer/0",
+     "note": "Detroit only.",
+     "candidateKeys": [
+      "mi-detroit-parcels-current"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Detroit Property Sales",
+     "url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/assessor_property_sales_view/FeatureServer/0",
+     "note": "546k sales since 2018; terms gap.",
+     "candidateKeys": [
+      "mi-detroit-property-sales"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only). Michigan Treasury lists county ROD offices only.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Wayne County Treasurer forfeited/foreclosed lists exist (search) but pages returned 403/404; unverified.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Wayne County Treasurer forfeited property list page 403; not verified.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "mi-detroit-property-sales",
+   "majorBlockers": [
+    "Statewide parcel layer internal-only",
+    "Detroit open-data terms not located",
+    "Wayne County pages blocked"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "MN",
+   "categories": {
+    "parcel": {
+     "status": "INTEGRATED",
+     "source": "Hennepin County Parcels; Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
+     "url": null,
+     "note": "Caller context: already integrated; not re-verified this session.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "mn_hennepin_county_parcels",
+      "mn_statewide_parcels"
+     ]
+    },
+    "assessment": {
+     "status": "INTEGRATED",
+     "source": "Hennepin County Parcels; Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
+     "url": null,
+     "note": "Caller context: integrated parcels carry county values for opt-in counties; not re-verified.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "mn_hennepin_county_parcels",
+      "mn_statewide_parcels"
+     ]
+    },
+    "sales": {
+     "status": "INTEGRATED",
+     "source": "Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
+     "url": "https://www.revenue.state.mn.us/ecrv-technical-updates",
+     "note": "Active coverage is the MnGeo parcel-roll sale echo (mn_statewide_parcels). Minnesota eCRV (transfer declarations) is a separate source, blocked on access.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "mn_statewide_parcels"
+     ]
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": "Hennepin County recorder (RecordEASE)",
+     "url": null,
+     "note": "Taken from earlier-phase context, not re-verified in DF-0Q.1 (researcher wrote PROHIBITED_AUTOMATION). Caller context (Hennepin only); statewide recorder search not run (search budget).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": "Hennepin County recorder (RecordEASE)",
+     "url": null,
+     "note": "Taken from earlier-phase context, not re-verified in DF-0Q.1 (researcher wrote PROHIBITED_AUTOMATION). Caller context.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": "Hennepin County recorder (RecordEASE)",
+     "url": null,
+     "note": "Taken from earlier-phase context, not re-verified in DF-0Q.1 (researcher wrote PROHIBITED_AUTOMATION). Caller context.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "MCRO",
+     "url": "https://publicaccess.courts.state.mn.us/Home/Terms",
+     "note": "Commercial exploitation prohibited; most MN foreclosures non-judicial (sheriff sale by advertisement).",
+     "candidateKeys": [
+      "mn-mcro-courts"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Hennepin tax-forfeited land inventory and delinquent search are UI-based; no bulk file found.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "mn-dor-ecrv-weekly-sales-extract",
+   "majorBlockers": [
+    "eCRV extract access unconfirmed",
+    "Hennepin recorder prohibits automation"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "MO",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "MSDIS hosts no statewide parcels in search; KCMO portal parcels stale (2023-12); St. Louis City site unreachable.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "UNKNOWN",
+     "source": "City of St. Louis Assessor open data",
+     "url": "https://dynamic.stlouis-mo.gov/opendata/downloads.cfm",
+     "note": "Site down (503/reset).",
+     "candidateKeys": [
+      "mo-stlouis-city-assessor-open-data"
+     ]
+    },
+    "sales": {
+     "status": "UNKNOWN",
+     "source": "City of St. Louis Parcel Sales (Access DB)",
+     "url": "https://dynamic.stlouis-mo.gov/opendata/downloads.cfm",
+     "note": "Site down; snippets say last updated 2024-07-25.",
+     "candidateKeys": [
+      "mo-stlouis-city-assessor-open-data"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "Case.net",
+     "url": "https://www.courts.mo.gov/casenet/base/welcome.do",
+     "note": "Anti-scraper notice.",
+     "candidateKeys": [
+      "mo-casenet"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Jackson County land tax sale page 403; Circuit Court DLT site is search UI; St. Louis sheriff land-tax lists not opened.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "mo-stlouis-city-assessor-open-data",
+   "majorBlockers": [
+    "No statewide parcel",
+    "St. Louis city portal unreachable",
+    "Case.net anti-scraping"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "MS",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MARIS/MDEQ MS Statewide Parcels 2024",
+     "url": "https://maris.mississippi.edu/html/DATA/data_Cadastral/CadastralFramework.html",
+     "note": "Sentry review: ms-maris-mdeq-statewide-parcels is VERIFICATION_PENDING. Annual, 1-yr lag; 82 counties.",
+     "candidateKeys": [
+      "ms-maris-mdeq-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MARIS/MDEQ MS Statewide Parcels 2024 (LANDVAL/IMPVAL/TOTVAL)",
+     "url": "https://maris.mississippi.edu/html/DATA/data_Cadastral/CadastralFramework.html",
+     "note": "Sentry review: ms-maris-mdeq-statewide-parcels is VERIFICATION_PENDING. ",
+     "candidateKeys": [
+      "ms-maris-mdeq-statewide-parcels"
+     ]
+    },
+    "sales": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session. Parcel layer has DEEDDATE/DEEDREF only.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Search found only secondary statements that chancery clerks keep land records county-by-county.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same as deed.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "UNKNOWN",
+     "source": "SOS Tax-Forfeited Inventory",
+     "url": "https://www.sos.ms.gov/tax-forfeited-inventory",
+     "note": "Cloudflare 403; not verifiable.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ms-maris-mdeq-statewide-parcels",
+   "majorBlockers": [
+    "SOS site bot-blocked"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "MT",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MSDI Montana Cadastral (statewide, monthly)",
+     "url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_cadastral_map_v1/MapServer/1",
+     "note": "Status from mt-msl-msdi-cadastral-parcels-cama (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "mt-msl-msdi-cadastral-parcels-cama"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "DOR Orion CAMA statewide extract (StatewideCama.zip)",
+     "url": "https://ftpgeoinfo.msl.mt.gov/Data/Spatial/MSDI/Cadastral/Parcels/Statewide/",
+     "note": "Sentry review: mt-msl-msdi-cadastral-parcels-cama is VERIFICATION_PENDING. ",
+     "candidateKeys": [
+      "mt-msl-msdi-cadastral-parcels-cama"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "MCA 15-7-308: Realty Transfer Certificate 'not a public record and must be held confidential by the county clerk and recorder and the department' (archive.legmt.gov, fetched).",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Yellowstone County Treasurer delinquent parcel list (seasonal)",
+     "url": "https://www.yellowstonecountymt.gov/treasurer/TaxSales.asp",
+     "note": "",
+     "candidateKeys": [
+      "mt-yellowstone-delinquent-parcel-list"
+     ]
+    }
+   },
+   "strongestCandidateKey": "mt-msl-msdi-cadastral-parcels-cama",
+   "majorBlockers": [
+    "Sales confidential by statute",
+    "No open recorder data"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "NC",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NC OneMap NC1Map_Parcels",
+     "url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1",
+     "note": "5.94M features; free and unrestricted use.",
+     "candidateKeys": [
+      "nc-onemap-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NC OneMap NC1Map_Parcels (landval/improvval/parval)",
+     "url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1",
+     "note": "",
+     "candidateKeys": [
+      "nc-onemap-statewide-parcels"
+     ]
+    },
+    "sales": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NC OneMap NC1Map_Parcels saledate (assessor sale observation, no price)",
+     "url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/FeatureServer/1",
+     "note": "Date only; sale_economics not available.",
+     "candidateKeys": [
+      "nc-onemap-statewide-parcels"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Statewide-recorder search returned nothing for NC; registers of deeds are county-level.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same as deed.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "PAID_OPTIONAL",
+     "source": "NCAOC Civil Tax Liens extracts",
+     "url": "https://www.nccourts.gov/services/remote-public-access-program/rpa-extract-access",
+     "note": "$2,355 historical + $365/month; lien type unconfirmed.",
+     "candidateKeys": [
+      "nc-aoc-civil-tax-lien-extract"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "eCourts Portal special proceedings",
+     "url": "https://www.nccourts.gov/documents/publications/ecourts-portal-information-and-faqs",
+     "note": "Anonymous UI only.",
+     "candidateKeys": [
+      "nc-ecourts-portal"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "G.S. 105-369 county lien advertisements only.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "nc-onemap-statewide-parcels",
+   "majorBlockers": [
+    "Recorder data county-level",
+    "Court extracts paid"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "ND",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NDGISHUB Parcels",
+     "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Parcels/FeatureServer/0",
+     "note": "CC0.",
+     "candidateKeys": [
+      "nd-gishub-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NDGISHUB Parcels_TaxRoll table",
+     "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Parcels/FeatureServer/1",
+     "note": "Owner + values; refresh varies by county.",
+     "candidateKeys": [
+      "nd-gishub-statewide-parcels"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No sales fields in tax roll; no state sales file found (searched only via parcel program materials).",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "PAID_OPTIONAL",
+     "source": "NDRIN",
+     "url": "https://ndrinweb3.hplains.state.nd.us/recordernew/secure/web/newUser.jsp",
+     "note": "$30/month; 3 counties absent.",
+     "candidateKeys": [
+      "nd-ndrin-recorders"
+     ]
+    },
+    "mortgage": {
+     "status": "PAID_OPTIONAL",
+     "source": "NDRIN",
+     "url": "https://ndrinweb3.hplains.state.nd.us/recordernew/secure/web/newUser.jsp",
+     "note": "Doc types not individually evidenced.",
+     "candidateKeys": [
+      "nd-ndrin-recorders"
+     ]
+    },
+    "lien": {
+     "status": "PAID_OPTIONAL",
+     "source": "NDRIN",
+     "url": "https://ndrinweb3.hplains.state.nd.us/recordernew/secure/web/newUser.jsp",
+     "note": "As above.",
+     "candidateKeys": [
+      "nd-ndrin-recorders"
+     ]
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "ND courts portal not researched.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "nd-gishub-statewide-parcels",
+   "majorBlockers": [
+    "Recorder network is paid subscription"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "NE",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "OCIO Statewide Parcels Current",
+     "url": "https://giscat.ne.gov/enterprise/rest/services/StatewideParcelsExternal/MapServer/0",
+     "note": "93 counties, 1.15M parcels; 'official, internal use' wording.",
+     "candidateKeys": [
+      "ne-ocio-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "OCIO Statewide Parcels Current (Total_Assessed_Value etc.)",
+     "url": "https://giscat.ne.gov/enterprise/rest/services/StatewideParcelsExternal/MapServer/0",
+     "note": "CAMA values per parcel.",
+     "candidateKeys": [
+      "ne-ocio-statewide-parcels"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "OCIO Statewide Parcels Current (Sales_Date/Sales_Value/Sale_Useability)",
+     "url": "https://giscat.ne.gov/enterprise/rest/services/StatewideParcelsExternal/MapServer/0",
+     "note": "Last-sale echo only; state Form 521 sales file has no public download found.",
+     "candidateKeys": [
+      "ne-ocio-statewide-parcels"
+     ]
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Statewide ROD search not run (search budget).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "PAID_OPTIONAL",
+     "source": "Nebraska JUSTICE",
+     "url": "https://nebraskajudicial.gov/administration/news/nebraska-supreme-court-introduces-new-fee-structure-improve-online-services",
+     "note": "$2/record; bulk $1,000/month.",
+     "candidateKeys": [
+      "ne-justice-courts"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ne-ocio-statewide-parcels",
+   "majorBlockers": [
+    "Statewide parcel licence ambiguous (internal use)"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "NH",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "NH Parcel Mosaic (DRA via GRANIT)",
+     "url": "https://nhgeodata.unh.edu/nhgeodata/rest/services/CAD/ParcelMosaic/MapServer",
+     "note": "copyright NHDRA, Axiomatic",
+     "candidateKeys": [
+      "nh-dra-parcel-mosaic"
+     ]
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": "https://nhgeodata.unh.edu/nhgeodata/rest/services/CAD/ParcelMosaic/MapServer/3",
+     "note": "Parcel Mosaic CAMA table has land-use codes but no values; no statewide assessment dataset found",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "DRA PA-34 transfer data: revenue.nh.gov pages returned 403; unverified",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "10 county registries (nhdeeds.org returned 403)",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "nh-dra-parcel-mosaic",
+   "majorBlockers": [
+    "revenue.nh.gov blocks automated fetch (403)",
+    "vendor copyright on parcel mosaic"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "NJ",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Parcels and MOD-IV Composite of NJ (NJOGIS)",
+     "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer",
+     "note": "Status from nj-ogis-parcels-modiv-composite (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "nj-ogis-parcels-modiv-composite"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MOD-IV attributes in composite",
+     "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer",
+     "note": "Status from nj-ogis-parcels-modiv-composite (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "nj-ogis-parcels-modiv-composite"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "MOD-IV DEED_DATE/SALE_PRICE/SALES_CODE in composite; NJ SR-1A pointer (being deep-verified)",
+     "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer",
+     "note": "Status from nj-ogis-parcels-modiv-composite (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "nj-ogis-parcels-modiv-composite"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "21 county clerks",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "municipal tax sale certificates",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": "https://www.njcourts.gov/self-help/legal-reference-materials/foreclosure-faqs",
+     "note": "'The Sheriff must advertise the sale of the property for a minimum of four weeks before holding the sale.' County sheriff lists vary; no statewide machine feed",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "municipal tax collectors",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "nj-ogis-parcels-modiv-composite",
+   "majorBlockers": [
+    "foreclosure/sheriff sale data county-by-county"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "NM",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Bernalillo PDS Base Map (unincorporated parcels)",
+     "url": "https://pdsmaps.bernco.gov/website/Downloads/DownloadGISData/CountyBaseMap.htm",
+     "note": "TRD: 'do not distribute or publish real property parcel data for counties'; OSE County_Parcels_2025 token-required",
+     "candidateKeys": [
+      "nm-bernalillo-pds-basemap-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county assessors only; no bulk official source found",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "NM non-disclosure (transfer declarations confidential - not verified)",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county clerks; not specifically searched beyond general queries",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No foreclosure-specific search was performed for New Mexico in this phase. judicial state; court records not researched",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "NM TRD PTD delinquent property auction PDFs",
+     "url": "https://www.tax.newmexico.gov/businesses/property-tax-overview/delinquent-property-tax-auctions",
+     "note": "statewide authority, PDF only",
+     "candidateKeys": [
+      "nm-trd-ptd-delinquent-auctions"
+     ]
+    }
+   },
+   "strongestCandidateKey": "nm-trd-ptd-delinquent-auctions",
+   "majorBlockers": [
+    "No statewide parcel distribution",
+    "Non-disclosure"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed/mortgage/lien thinly searched."
+  },
+  {
+   "state": "NV",
+   "categories": {
+    "parcel": {
+     "status": "PAID_OPTIONAL",
+     "source": "Clark County GISMO Assessor's Parcel Data ($2,500 county)",
+     "url": "https://www.clarkcountynv.gov/government/departments/geographic_info_systems/services/data-for-purchase",
+     "note": "DCNR statewide compilation PROHIBITED; NDOT 2018 statewide layer found in search (not tested). Washoe GIS parcels not located (hub private).",
+     "candidateKeys": [
+      "nv-clark-assessor-data-files"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Washoe GSA_QuickInfo (free nightly; terms ambiguous)",
+     "url": "https://www.washoecounty.gov/assessor/online_data/DataDownloads.php",
+     "note": "Clark assessor files are paid.",
+     "candidateKeys": [
+      "nv-washoe-assessor-gsa-quickinfo"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Washoe Sales_dtl.txt; Clark AOSales (paid)",
+     "url": "https://www.washoecounty.gov/assessor/online_data/DataDownloads.php",
+     "note": "",
+     "candidateKeys": [
+      "nv-washoe-assessor-gsa-quickinfo"
+     ]
+    },
+    "deed": {
+     "status": "PAID_OPTIONAL",
+     "source": "Clark County Recorder FTP bulk index/images (fee schedule seen only in search snippet)",
+     "url": "https://www.clarkcountynv.gov/Recorder",
+     "note": "Unverified pricing; recorder publishes only aggregate Notice of Trustee Sale counts in performance PDFs.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No county open dataset of NODs/NTS; Clark recorder performance reports give counts only (search snippet).",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No targeted search run in time budget.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "nv-washoe-assessor-gsa-quickinfo",
+   "majorBlockers": [
+    "Clark County (72% pop.) data is paid",
+    "Statewide compilation prohibited",
+    "Washoe terms ambiguous"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Clark recorder bulk fee not verified on an official page."
+  },
+  {
+   "state": "NY",
+   "categories": {
+    "parcel": {
+     "status": "INTEGRATED",
+     "source": "NYS Tax Parcel Centroid Points",
+     "url": null,
+     "note": "not re-researched",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "ny_statewide_parcels"
+     ]
+    },
+    "assessment": {
+     "status": "INTEGRATED",
+     "source": "NYS Tax Parcel Centroid Points",
+     "url": "https://data.ny.gov/resource/7vem-aaz7.json",
+     "note": "non-NYC; NYC DOF PVAD (8y4t-faws) exists on NYC Open Data",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "ny_statewide_parcels"
+     ]
+    },
+    "sales": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NYS RP-5217 / NYC rolling sales (pointer; being deep-verified)",
+     "url": "https://data.cityofnewyork.us/api/views/usep-8jbt.json",
+     "note": "",
+     "candidateKeys": [
+      "ny-nyc-dof-rolling-annualized-sales",
+      "ny-orpts-salesweb-rp5217"
+     ]
+    },
+    "deed": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NYC ACRIS (pointer; being deep-verified)",
+     "url": "https://data.cityofnewyork.us/api/views/bnx9-e6tj.json",
+     "note": "NYC only; upstate county clerks",
+     "candidateKeys": [
+      "nyc-acris-real-property"
+     ]
+    },
+    "mortgage": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NYC ACRIS (pointer)",
+     "url": "https://data.cityofnewyork.us/api/views/bnx9-e6tj.json",
+     "note": "NYC only",
+     "candidateKeys": [
+      "nyc-acris-real-property"
+     ]
+    },
+    "lien": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "NYC ACRIS (federal and tax liens, tax-lien sale certificates, liens of common charges)",
+     "url": "https://data.cityofnewyork.us/api/views/bnx9-e6tj.json",
+     "note": "Bronx, Kings, New York and Queens only (ACRIS records no Staten Island documents). NYS DTF tax warrants were rejected as a property lien source (debtor-keyed, personal data). Sentry review rejected ny-dtf-tax-warrants: Debtor-level state tax warrants keyed by person (names/addresses), not by parcel; property-level lien capability unproven and the record is personal data (restricted plane). (researcher wrote VERIFIED_AUTOMATED). debtor-level",
+     "candidateKeys": [
+      "nyc-acris-real-property"
+     ]
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "court e-filing systems interactive; no open dataset found on data.ny.gov",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "NYC DOF Tax Lien Sale Lists (9rz4-mjek)",
+     "url": "https://data.cityofnewyork.us/resource/9rz4-mjek.json",
+     "note": "NYC only; upstate county lists not found",
+     "candidateKeys": [
+      "nyc-dof-tax-lien-sale-lists"
+     ]
+    }
+   },
+   "strongestCandidateKey": "ny-orpts-local-assessment-rolls",
+   "majorBlockers": [
+    "No statewide foreclosure or upstate deed index"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "OH",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "OGRIP Ohio Statewide Parcels",
+     "url": "https://services2.arcgis.com/MlJ0G8iWUyC7jAmu/arcgis/rest/services/OhioStatewidePacels_full_view/FeatureServer/0",
+     "note": "Sentry review: oh-ogrip-statewide-parcels is VERIFICATION_PENDING. 88 counties, 6.31M parcels; no owner/value.",
+     "candidateKeys": [
+      "oh-ogrip-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Franklin County Auditor Outside User Files",
+     "url": "https://auditor.franklincountyohio.gov/Auditor/FTP",
+     "note": "Sentry review: oh-franklin-auditor-outside-user-files is VERIFICATION_PENDING. County-level (Franklin); Hamilton exports VERIFICATION_PENDING.",
+     "candidateKeys": [
+      "oh-franklin-auditor-outside-user-files"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Franklin County Auditor Sales/Transfer files",
+     "url": "https://auditor.franklincountyohio.gov/Auditor/FTP",
+     "note": "Sentry review: oh-franklin-auditor-outside-user-files is VERIFICATION_PENDING. Also Hamilton Historic Sales Export and Cuyahoga Parcel Sales (both VERIFICATION_PENDING). No Ohio statewide sales file found.",
+     "candidateKeys": [
+      "oh-franklin-auditor-outside-user-files"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "UNKNOWN",
+     "source": "County sheriff sale sites (*.sheriffsaleauction.ohio.gov)",
+     "url": "https://franklin.sheriffsaleauction.ohio.gov/",
+     "note": "403 to automated client.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Hamilton County Auditor Current Unpaid Accounts file",
+     "url": "https://hcauditor.org/tax_delinquent.asp",
+     "note": "Monthly XLSX; terms not located. Cuyahoga delinquent layer stale (2024).",
+     "candidateKeys": [
+      "oh-hamilton-auditor-exports"
+     ]
+    }
+   },
+   "strongestCandidateKey": "oh-ogrip-statewide-parcels",
+   "majorBlockers": [
+    "Values/sales are county-by-county",
+    "Sheriff sale portals block automated clients"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "OK",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No official open parcel download found (OKMaps, Oklahoma/Tulsa county); vendors only",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "assessor search UIs only",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "MANUAL_ONLY",
+     "source": "Oklahoma County Clerk okcc.online",
+     "url": "https://oklahomacounty.org/Offices/County-Clerk",
+     "note": "free unofficial images; OKCountyRecords.com (KellPro, 403) covers many counties",
+     "candidateKeys": [
+      "ok-oklahoma-county-clerk-okcc"
+     ]
+    },
+    "mortgage": {
+     "status": "MANUAL_ONLY",
+     "source": "Oklahoma County Clerk okcc.online",
+     "url": "https://oklahomacounty.org/Offices/County-Clerk",
+     "note": "",
+     "candidateKeys": [
+      "ok-oklahoma-county-clerk-okcc"
+     ]
+    },
+    "lien": {
+     "status": "MANUAL_ONLY",
+     "source": "Oklahoma County Clerk okcc.online",
+     "url": "https://oklahomacounty.org/Offices/County-Clerk",
+     "note": "tax liens listed among instruments",
+     "candidateKeys": [
+      "ok-oklahoma-county-clerk-okcc"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "Tulsa County Sheriff foreclosure sales list (tinstar.io)",
+     "url": "https://tcso.org/resources/property-auctions",
+     "note": "weekly",
+     "candidateKeys": [
+      "ok-tulsa-sheriff-foreclosure-sales"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "Oklahoma County Treasurer resale listing",
+     "url": "https://docs.oklahomacounty.org/treasurer/ResaleActiveList.asp",
+     "note": "",
+     "candidateKeys": [
+      "ok-oklahoma-county-treasurer-resale"
+     ]
+    }
+   },
+   "strongestCandidateKey": "ok-oklahoma-county-clerk-okcc",
+   "majorBlockers": [
+    "No official open parcel/assessor bulk",
+    "Records via UI/vendor"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "OR",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Oregon Metro RLIS Taxlots (Public)",
+     "url": "https://services2.arcgis.com/McQ0OlIABe29rJJy/ArcGIS/rest/services/Taxlots_with_Right_of_Way_Public/FeatureServer",
+     "note": "3 metro counties; statewide ORMAP not public (token / contact county)",
+     "candidateKeys": [
+      "or-metro-rlis-taxlots-public"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "RLIS Taxlots (TOTALVAL/ASSESSVAL); Multnomah DART files (paid)",
+     "url": "https://services2.arcgis.com/McQ0OlIABe29rJJy/ArcGIS/rest/services/Taxlots_with_Right_of_Way_Public/FeatureServer?f=json",
+     "note": "RLIS terms unread",
+     "candidateKeys": [
+      "or-metro-rlis-taxlots-public",
+      "or-multnomah-dart-data-files"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "RLIS Taxlots SALEDATE/SALEPRICE",
+     "url": "https://services2.arcgis.com/McQ0OlIABe29rJJy/ArcGIS/rest/services/Taxlots_with_Right_of_Way_Public/FeatureServer?f=json",
+     "note": "Multnomah monthly sales file $75 (PAID_OPTIONAL)",
+     "candidateKeys": [
+      "or-metro-rlis-taxlots-public"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No official machine source found; county recorders UI",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "nonjudicial trustee notices; no official dataset found",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "PAID_OPTIONAL",
+     "source": "Multnomah DART Delinquent report ($75)",
+     "url": "https://multco.us/file/available_reports_and_application/download",
+     "note": "",
+     "candidateKeys": [
+      "or-multnomah-dart-data-files"
+     ]
+    }
+   },
+   "strongestCandidateKey": "or-metro-rlis-taxlots-public",
+   "majorBlockers": [
+    "No public statewide taxlots",
+    "RLIS terms unverified",
+    "County data mostly paid"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed/mortgage/lien/foreclosure dispositions rest on general searches only (light coverage)."
+  },
+  {
+   "state": "PA",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Philadelphia OPA (city); no statewide parcel layer found (PASDA hosts county parcels - Penn State clearinghouse)",
+     "url": "https://phl.carto.com/api/v2/sql",
+     "note": "Status from pa-philadelphia-dor-rtt-summary (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. county-by-county elsewhere",
+     "candidateKeys": [
+      "pa-philadelphia-dor-rtt-summary",
+      "phl-opa-properties-public",
+      "phl-revenue-real-estate-tax-balances"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Philadelphia OPA properties",
+     "url": "https://phl.carto.com/api/v2/sql",
+     "note": "Status from pa-philadelphia-dor-rtt-summary (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. Allegheny via WPRDC (pointer)",
+     "candidateKeys": [
+      "pa-philadelphia-dor-rtt-summary",
+      "phl-opa-properties-public",
+      "phl-revenue-real-estate-tax-balances"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Philadelphia RTT (pointer; being deep-verified); OPA sale_date/sale_price",
+     "url": "https://opendataphilly.org/datasets/real-estate-transfers/",
+     "note": "Status from pa-philadelphia-dor-rtt-summary (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "pa-philadelphia-dor-rtt-summary",
+      "phl-opa-properties-public"
+     ]
+    },
+    "deed": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Philadelphia RTT document index (pointer)",
+     "url": "https://opendataphilly.org/datasets/real-estate-transfers/",
+     "note": "Status from pa-philadelphia-dor-rtt-summary (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. Philadelphia only",
+     "candidateKeys": [
+      "pa-philadelphia-dor-rtt-summary"
+     ]
+    },
+    "mortgage": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Philadelphia Department of Records real estate transfers (RTT) index",
+     "url": "https://opendataphilly.org/datasets/real-estate-transfers/",
+     "note": "Philadelphia only. The index carries mortgages; licence/commercial-use terms are unresolved (see the record). county recorders",
+     "candidateKeys": [
+      "pa-philadelphia-dor-rtt-summary"
+     ]
+    },
+    "lien": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "Allegheny WPRDC liens (pointer; being deep-verified)",
+     "url": "https://data.wprdc.org/api/3/action/package_show?id=allegheny-county-tax-liens-filed-and-satisfied",
+     "note": "Allegheny only",
+     "candidateKeys": [
+      "pa-allegheny-tax-liens-wprdc"
+     ]
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county sheriffs",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "Allegheny County delinquent real-estate taxes and tax liens (WPRDC)",
+     "url": "https://data.wprdc.org/api/3/action/package_show?id=delinquent-real-estate-taxes",
+     "note": "Allegheny County only. Philadelphia real-estate tax balances (phl-revenue-real-estate-tax-balances) remain a separate VERIFICATION_PENDING lead.",
+     "candidateKeys": [
+      "pa-allegheny-delinquent-real-estate-taxes",
+      "pa-allegheny-tax-liens-wprdc"
+     ]
+    }
+   },
+   "strongestCandidateKey": "phl-opa-properties-public",
+   "majorBlockers": [
+    "No statewide parcel/assessment; 67 counties with heterogeneous ArcGIS/vendor systems"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "RI",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "RIDEM Assessors Tax Parcels",
+     "url": "https://risegis.ri.gov/hosting/rest/services/RIDEM/Tax_Parcels/MapServer",
+     "note": "37 towns, geometry only",
+     "candidateKeys": [
+      "ri-ridem-tax-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "municipal assessors (vendor sites); no statewide dataset",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "39 municipal land evidence records",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "ri-ridem-tax-parcels",
+   "majorBlockers": [
+    "All property records municipal (39 towns)"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Searches for RI deed/lien/foreclosure/tax-delinquency were limited to ArcGIS catalog + one web search."
+  },
+  {
+   "state": "SC",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No SC RFA/SCDNR statewide parcel layer found; SCDNR says contact the county.",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "County assessors.",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "County Registers of Deeds; no statewide system found.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "SC Judicial Public Index is per-county (search snippets); not opened.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "County delinquent tax offices only (S.C. Code 12-51).",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": null,
+   "majorBlockers": [
+    "Everything county-level",
+    "No official page opened with eligible source"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. No candidate recorded; all dispositions are from searches."
+  },
+  {
+   "state": "SD",
+   "categories": {
+    "parcel": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No official statewide parcel distribution found (ArcGIS Online search; DOR aggregates internally per vendor story - secondary).",
+     "candidateKeys": []
+    },
+    "assessment": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Not found; DOR Property Tax Transparency Portal offers static aggregate tables per search snippet (unverified).",
+     "candidateKeys": []
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "DOR sales-ratio program collects certificates of value; no public per-sale download found.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Statewide ROD search not run (search budget).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "UJS eCourts",
+     "url": "https://ujs.sd.gov/cases-and-records/court-records-search/",
+     "note": "Registered interactive search.",
+     "candidateKeys": [
+      "sd-ujs-ecourts"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Not researched.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "sd-ujs-ecourts",
+   "majorBlockers": [
+    "No statewide open parcel or sales data found"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "TN",
+   "categories": {
+    "parcel": {
+     "status": "MANUAL_ONLY",
+     "source": "Comptroller DPA county parcel shapefiles",
+     "url": "https://comptroller.tn.gov/office-functions/pa/gisredistricting/redistricting-and-land-use-maps/parcel-data.html",
+     "note": "86 counties; manual request form; no bulk/automated.",
+     "candidateKeys": [
+      "tn-comptroller-county-parcel-shapefiles"
+     ]
+    },
+    "assessment": {
+     "status": "MANUAL_ONLY",
+     "source": "Comptroller DPA Assessment_Data tables (with parcel downloads); TPAD search",
+     "url": "https://comptroller.tn.gov/office-functions/pa/gisredistricting/redistricting-and-land-use-maps/parcel-data.html",
+     "note": "TPAD returned 403 to fetch.",
+     "candidateKeys": [
+      "tn-comptroller-county-parcel-shapefiles"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Ratio study reports + TPAD search only; no bulk sales file found.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Search: county registers of deeds only; TN SOS 'Recorded Documents' covers UCC/corporate, not deeds (search snippets).",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same as deed.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "County trustees/clerk and master; publication discretionary (CTAS, search snippet).",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "tn-comptroller-county-parcel-shapefiles",
+   "majorBlockers": [
+    "Comptroller disallows automated/bulk downloads",
+    "tnmap CADASTRAL services token-protected"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "TX",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "TxGIO StratMap Land Parcels",
+     "url": "https://geographic.texas.gov/stratmap/land-parcels.html",
+     "note": "CC0, free, 254 county zips via DataHub API; zip fetch 403 from this env",
+     "candidateKeys": [
+      "tx-txgio-stratmap-land-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "TxGIO StratMap (land/imp/mkt values); HCAD PDATA",
+     "url": "https://hcad.org/hcad-online-services/pdata/",
+     "note": "Appraisal values in StratMap; HCAD full roll text files (cost/terms unstated)",
+     "candidateKeys": [
+      "tx-hcad-pdata"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "HCAD deeds.txt (date of sale, clerk ref, no price)",
+     "url": "https://hcad.org/assets/uploads/pdf/pdataCodebook.pdf",
+     "note": "Non-disclosure state: no official sale prices; only sale-date observations",
+     "candidateKeys": [
+      "tx-hcad-pdata"
+     ]
+    },
+    "deed": {
+     "status": "PAID_OPTIONAL",
+     "source": "Harris County Clerk Bulk Data Sales",
+     "url": "https://cclerk.hctx.net/PublicRecords.aspx",
+     "note": "Dallas uses publicsearch.us UI (manual)",
+     "candidateKeys": [
+      "tx-harris-clerk-bulk-data"
+     ]
+    },
+    "mortgage": {
+     "status": "PAID_OPTIONAL",
+     "source": "Harris County Clerk Bulk Data Sales",
+     "url": "https://cclerk.hctx.net/PublicRecords.aspx",
+     "note": "doc types in bulk feed not itemised",
+     "candidateKeys": [
+      "tx-harris-clerk-bulk-data"
+     ]
+    },
+    "lien": {
+     "status": "PAID_OPTIONAL",
+     "source": "Harris County Clerk Bulk Data Sales",
+     "url": "https://cclerk.hctx.net/PublicRecords.aspx",
+     "note": "doc types not itemised",
+     "candidateKeys": [
+      "tx-harris-clerk-bulk-data"
+     ]
+    },
+    "foreclosure": {
+     "status": "MANUAL_ONLY",
+     "source": "Dallas County Clerk Notice of Sale PDFs / publicsearch.us; Harris Clerk trustee notices search",
+     "url": "https://www.dallascounty.org/government/county-clerk/recording/foreclosures.php",
+     "note": "No machine-readable official dataset found; Dallas: 'does not produce a list'",
+     "candidateKeys": [
+      "tx-dallas-clerk-foreclosure-notices"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Dallas County Tax Office TRW file (weekly)",
+     "url": "https://www.dallascounty.org/departments/tax/tax-roll.php",
+     "note": "Sentry review: tx-dallas-county-trw-tax-roll is VERIFICATION_PENDING. 330 MB weekly zip HEAD 200; Harris tax-sale listing is UI only",
+     "candidateKeys": [
+      "tx-dallas-county-trw-tax-roll"
+     ]
+    }
+   },
+   "strongestCandidateKey": "tx-txgio-stratmap-land-parcels",
+   "majorBlockers": [
+    "Non-disclosure (no sale prices)",
+    "Recorder data county-by-county and paid/UI",
+    "TxGIO zip 403 from this environment"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Travis/Collin/Tarrant delinquent roll files reported by search but not verified."
+  },
+  {
+   "state": "UT",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "UGRC Parcels_Utah_LIR",
+     "url": "https://gis.utah.gov/data/cadastre/parcels",
+     "note": "289,858 LIR features; basic parcels for all counties",
+     "candidateKeys": [
+      "ut-ugrc-lir-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "UGRC LIR attributes",
+     "url": "https://gis.utah.gov/data/cadastre/parcels",
+     "note": "market values, prop class, bldg sqft; no owners",
+     "candidateKeys": [
+      "ut-ugrc-lir-parcels"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Utah non-disclosure; no official sale price source found",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "PAID_OPTIONAL",
+     "source": "Salt Lake County Recorder Data Services",
+     "url": "https://www.saltlakecounty.gov/recorder/data-services/",
+     "note": "free search UI; detail via paid data units",
+     "candidateKeys": [
+      "ut-slco-recorder-data-services"
+     ]
+    },
+    "mortgage": {
+     "status": "PAID_OPTIONAL",
+     "source": "Salt Lake County Recorder Data Services",
+     "url": "https://www.saltlakecounty.gov/recorder/data-services/",
+     "note": "doc types not itemised",
+     "candidateKeys": [
+      "ut-slco-recorder-data-services"
+     ]
+    },
+    "lien": {
+     "status": "PAID_OPTIONAL",
+     "source": "Salt Lake County Recorder Data Services",
+     "url": "https://www.saltlakecounty.gov/recorder/data-services/",
+     "note": "doc types not itemised",
+     "candidateKeys": [
+      "ut-slco-recorder-data-services"
+     ]
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": "https://le.utah.gov/xcode/Title57/Chapter1/C57-1-S25_2020051220200512.html",
+     "note": "Trustee sale notices are newspaper publication + recorder posting (statute search only; page not opened)",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "Salt Lake County tax sale list",
+     "url": "https://www.saltlakecounty.gov/property-tax/property-tax-sale/",
+     "note": "annual, web list",
+     "candidateKeys": [
+      "ut-slco-tax-sale-list"
+     ]
+    }
+   },
+   "strongestCandidateKey": "ut-ugrc-lir-parcels",
+   "majorBlockers": [
+    "Non-disclosure",
+    "Recorder data paid"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "VA",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "VGIN Virginia Parcels (CC0)",
+     "url": "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0",
+     "note": "4.17M features; geometry + ids only.",
+     "candidateKeys": [
+      "va-vgin-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "VGIN Local Schema Tables (CC0)",
+     "url": "https://www.arcgis.com/sharing/rest/content/items/523d89ebf23d4d84957f9fe5b9158bd9?f=json",
+     "note": "Locality-specific attributes; content unverified.",
+     "candidateKeys": [
+      "va-vgin-parcel-local-schema-tables"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Dept. of Taxation ratio studies only (localities file transactions with TAX; no public download found). VA SRA under separate deep verification.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Pointer only: Virginia SRA (Secure Remote Access) is being deep-verified by another researcher.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "Pointer only: Virginia SRA being deep-verified by another researcher.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "PROHIBITED_AUTOMATION",
+     "source": "OCIS 2.0 court case information",
+     "url": "https://eapps.courts.state.va.us/help/robo/ocis/OCIS_Terms_and_Conditions/OCIS_Terms_and_Conditions.htm",
+     "note": "Robots/automated scripting prohibited; VA foreclosure mostly non-judicial anyway.",
+     "candidateKeys": [
+      "va-ocis-court-case-information"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "va-vgin-statewide-parcels",
+   "majorBlockers": [
+    "Parcel attributes heterogeneous",
+    "Court data automation prohibited"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. taxDelinquency disposition based on absence in parcel/court searches only (weak)."
+  },
+  {
+   "state": "VT",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "VCGI Statewide Standardized Parcel Data",
+     "url": "https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Cadastral_VTPARCELS_poly_standardized_parcels_SP_v1/FeatureServer",
+     "note": "Status from vt-vcgi-standardized-parcels-grand-list (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "vt-vcgi-standardized-parcels-grand-list"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Grand List joined to VCGI parcels",
+     "url": "https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Cadastral_VTPARCELS_poly_standardized_parcels_SP_v1/FeatureServer",
+     "note": "Status from vt-vcgi-standardized-parcels-grand-list (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "vt-vcgi-standardized-parcels-grand-list"
+     ]
+    },
+    "sales": {
+     "status": "UNKNOWN",
+     "source": "VT Property Transfer Tax data (pointer; being deep-verified)",
+     "url": "https://services1.arcgis.com/BkFxaEFNwHqX3tAw/arcgis/rest/services/FS_VCGI_OPENDATA_Cadastral_PTTR_point_WM_v1_view/FeatureServer",
+     "note": "Status from vt-tax-property-transfer-tax (UNKNOWN); researcher wrote VERIFIED_AUTOMATED. ",
+     "candidateKeys": [
+      "vt-tax-property-transfer-tax"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "town clerks",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "town tax sales",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "vt-vcgi-standardized-parcels-grand-list",
+   "majorBlockers": [
+    "Recorded instruments held by ~250 town clerks"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "WA",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "WaTech Current Parcels",
+     "url": "https://services.arcgis.com/jsIt88o09Q0r1j8h/ArcGIS/rest/services/Current_Parcels/FeatureServer",
+     "note": "Status from wa-watech-statewide-parcels (VERIFICATION_PENDING); researcher wrote VERIFIED_AUTOMATED. 3,321,859 parcels, 39 counties",
+     "candidateKeys": [
+      "wa-watech-statewide-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "WaTech Current Parcels (VALUE_LAND/VALUE_BLDG); King County Assessor download (pending)",
+     "url": "https://info.kingcounty.gov/assessor/DataDownload/default.aspx",
+     "note": "Sentry review: wa-king-assessor-data-download is VERIFICATION_PENDING. King files behind RCW 42.56.070(9) click-through",
+     "candidateKeys": [
+      "wa-king-assessor-data-download",
+      "wa-king-assessor-rpsale"
+     ]
+    },
+    "sales": {
+     "status": "UNKNOWN",
+     "source": "WA DOR REET affidavit data (deep-verified by another researcher); King County Assessor sales file (unverified)",
+     "url": "https://dor.wa.gov/taxes-rates/other-taxes/real-estate-excise-tax",
+     "note": "Status from wa-dor-reet-affidavit-data (UNKNOWN); researcher wrote VERIFICATION_PENDING. pointer only",
+     "candidateKeys": [
+      "wa-dor-reet-affidavit-data",
+      "wa-king-assessor-rpsale"
+     ]
+    },
+    "deed": {
+     "status": "MANUAL_ONLY",
+     "source": "King County Recorder Landmark search",
+     "url": "https://cd.kingcounty.gov/en/dept/executive-services/certificates-permits-licenses/records-licensing/recorders-office/records-search",
+     "note": "free UI incl. consideration search",
+     "candidateKeys": [
+      "wa-king-recorder-landmark"
+     ]
+    },
+    "mortgage": {
+     "status": "MANUAL_ONLY",
+     "source": "King County Recorder Landmark search",
+     "url": "https://cd.kingcounty.gov/en/dept/executive-services/certificates-permits-licenses/records-licensing/recorders-office/records-search",
+     "note": "doc types not itemised",
+     "candidateKeys": [
+      "wa-king-recorder-landmark"
+     ]
+    },
+    "lien": {
+     "status": "MANUAL_ONLY",
+     "source": "King County Recorder Landmark search",
+     "url": "https://cd.kingcounty.gov/en/dept/executive-services/certificates-permits-licenses/records-licensing/recorders-office/records-search",
+     "note": "doc types not itemised",
+     "candidateKeys": [
+      "wa-king-recorder-landmark"
+     ]
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "King County says no county department has lender-foreclosure info; trustee notices recorded (UI)",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "King County tax foreclosure list / Realauction",
+     "url": "https://cd.kingcounty.gov/en/dept/executive-services/buildings-property/treasury-operations/tax-foreclosures/auctions",
+     "note": "annual",
+     "candidateKeys": [
+      "wa-king-tax-foreclosure"
+     ]
+    }
+   },
+   "strongestCandidateKey": "wa-watech-statewide-parcels",
+   "majorBlockers": [
+    "RCW 42.56.070(9) commercial-use restriction on lists of individuals",
+    "Recorder UI only"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists"
+  },
+  {
+   "state": "WI",
+   "categories": {
+    "parcel": {
+     "status": "INTEGRATED",
+     "source": "Wisconsin Statewide Parcel Map",
+     "url": null,
+     "note": "Caller context: integrated; not re-verified.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "wi_statewide_parcels"
+     ]
+    },
+    "assessment": {
+     "status": "INTEGRATED",
+     "source": "Wisconsin Statewide Parcel Map",
+     "url": "https://data.milwaukee.gov/dataset/mprop",
+     "note": "V12 per caller context; MPROP CC-BY daily.",
+     "candidateKeys": [],
+     "registrySourceIds": [
+      "wi_statewide_parcels"
+     ]
+    },
+    "sales": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Milwaukee Property Sales Data (CKAN, CC-BY)",
+     "url": "https://data.milwaukee.gov/dataset/property-sales-data",
+     "note": "Sentry review: wi-milwaukee-assessor-sales-mprop is VERIFICATION_PENDING. City only; statewide RETR is manual-only (session-bound TAP app incl. 'Download historical RETR data').",
+     "candidateKeys": [
+      "wi-milwaukee-assessor-sales-mprop"
+     ]
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only). Counties use Tapestry/Laredo/LandShark vendor platforms.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "No statewide recorder system found; county-by-county recorders (search covered statewide portals only).",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "PAID_OPTIONAL",
+     "source": "WCCA REST (judgments)",
+     "url": "https://www.wicourts.gov/courts/resources/docs/RESTagreementpaid.pdf",
+     "note": "Court judgment liens only; $12,500/yr.",
+     "candidateKeys": [
+      "wi-wcca-rest"
+     ]
+    },
+    "foreclosure": {
+     "status": "PAID_OPTIONAL",
+     "source": "WCCA REST interface",
+     "url": "https://www.wicourts.gov/courts/resources/docs/RESTagreementpaid.pdf",
+     "note": "$12,500/yr subscription confirmed.",
+     "candidateKeys": [
+      "wi-wcca-rest"
+     ]
+    },
+    "taxDelinquency": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Milwaukee Delinquent Real Estate Tax Accounts",
+     "url": "https://data.milwaukee.gov/dataset/delinquent-real-estate-tax-accounts",
+     "note": "Sentry review: wi-milwaukee-delinquent-re-tax is VERIFICATION_PENDING. City only, monthly, CC-BY.",
+     "candidateKeys": [
+      "wi-milwaukee-delinquent-re-tax"
+     ]
+    }
+   },
+   "strongestCandidateKey": "wi-milwaukee-assessor-sales-mprop",
+   "majorBlockers": [
+    "RETR session-bound",
+    "WCCA paid licence",
+    "Recorder county vendor platforms"
+   ],
+   "completeness": "COMPLETE",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists."
+  },
+  {
+   "state": "WV",
+   "categories": {
+    "parcel": {
+     "status": "VERIFIED_AUTOMATED",
+     "source": "WV statewide surface tax parcel file (Property Tax Division / WVGISTC)",
+     "url": "https://data.wvgis.wvu.edu/pub/Clearinghouse/planningLanduseCadastres/Parcels/WVGISTC_2026/",
+     "note": "Free by SB 588; annual.",
+     "candidateKeys": [
+      "wv-statewide-surface-tax-parcels"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "Same file (IAS attributes); value fields not seen in map service",
+     "url": "https://mapwv.gov/parcel/template/helpPanel.html",
+     "note": "The verified statewide parcel record claims parcel and ownership only; assessed values in the geodatabase were not checked. Status from wv-statewide-surface-tax-parcels (VERIFIED_AUTOMATED); researcher wrote VERIFICATION_PENDING. Check gdb for appraisal values.",
+     "candidateKeys": [
+      "wv-statewide-surface-tax-parcels"
+     ]
+    },
+    "sales": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Search found only secondary statements that county clerks hold deeds; no statewide system.",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "Same as deed.",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NOT_RESEARCHED",
+     "source": null,
+     "url": null,
+     "note": "No dedicated search performed for this category in this session.",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "MANUAL_ONLY",
+     "source": "WV State Auditor County Collections (Certified to State, Land Sales Listings)",
+     "url": "https://www.wvsao.gov/CountyCollections/",
+     "note": "Statewide search UI.",
+     "candidateKeys": [
+      "wv-sao-county-collections-certified-lands"
+     ]
+    }
+   },
+   "strongestCandidateKey": "wv-statewide-surface-tax-parcels",
+   "majorBlockers": [
+    "SAO data only via UI"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. "
+  },
+  {
+   "state": "WY",
+   "categories": {
+    "parcel": {
+     "status": "VERIFICATION_PENDING",
+     "source": "WY OSLI Parcels2025 map service",
+     "url": "https://gis2.statelands.wyo.gov/arcgis/rest/services/oslisde/Parcels2025/MapServer",
+     "note": "373,048 parcels; terms unknown",
+     "candidateKeys": [
+      "wy-osli-parcels2025"
+     ]
+    },
+    "assessment": {
+     "status": "VERIFICATION_PENDING",
+     "source": "WY DOR CAMA Data Download (account) / OSLI Parcels2025 values",
+     "url": "https://wyo-prop-div.wyo.gov/assessment-data-download",
+     "note": "",
+     "candidateKeys": [
+      "wy-dor-cama-data-download"
+     ]
+    },
+    "sales": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "WY non-disclosure (not verified here)",
+     "candidateKeys": []
+    },
+    "deed": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "county clerks; no statewide index",
+     "candidateKeys": []
+    },
+    "mortgage": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "lien": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "foreclosure": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "",
+     "candidateKeys": []
+    },
+    "taxDelinquency": {
+     "status": "NONE_FOUND_IN_SEARCH",
+     "source": null,
+     "url": null,
+     "note": "OSLI layer has DEFAULTTAX field (meaning unverified)",
+     "candidateKeys": []
+    }
+   },
+   "strongestCandidateKey": "wy-osli-parcels2025",
+   "majorBlockers": [
+    "Statewide data account-gated or without terms",
+    "Non-disclosure"
+   ],
+   "completeness": "PARTIAL",
+   "notes": "NONE_FOUND_IN_SEARCH means no eligible source found in this search, NOT that none exists. Deed/mortgage/lien/foreclosure/taxDelinquency not specifically searched beyond general WY queries."
+  }
+ ]
+}

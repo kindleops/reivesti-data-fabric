@@ -677,7 +677,12 @@ export const MAPPINGS: readonly SourceJurisdictionMapping[] = [
     mappingId: 'mn_ecrv__all_mn_counties',
     sourceId: MN_ECRV_SOURCE_ID,
     scope: { kind: 'all_counties_in_states', stateCodes: ['MN'] },
-    capabilities: ['transfer', 'deed', 'mortgage', 'parcel', 'contact_enrichment'],
+    // DF-0Q.1: was ['transfer', 'deed', 'mortgage', …]. An eCRV is a transfer
+    // declaration filed with the Department of Revenue: it states the deed TYPE
+    // (deedTypeCde) and the declared financing TYPE (financeType), not a recorded
+    // deed or mortgage (docs/MN-ECRV.md; transaction-semantics.ts). What it does
+    // carry beyond the transfer is declared consideration: sale_economics.
+    capabilities: ['transfer', 'sale_economics', 'parcel', 'contact_enrichment'],
     coverageStart: '2015-10-12',
     coverageEnd: null,
     status: 'blocked_on_access',
