@@ -5,11 +5,12 @@
  *
  * Samples every Nth restricted party row's name and address values of 12+
  * characters and searches every file tracked at HEAD for them,
- * case-insensitively and whitespace-normalized. Reports counts only; a match is
- * classified by whether its file already carried the string at `baseRef` (a
- * place or vocabulary string, not a person) or this branch introduced it. No
- * sampled value is printed: introduced matches are reported by file path and
- * field kind alone.
+ * case-insensitively and whitespace-normalized. Reports counts only. A match is
+ * classified as: already in the file at `baseRef`; a PUBLIC ENTITY — the
+ * sampled value is exactly one of the public agency or place names below
+ * (a city agency recorded as a party, a borough written as an address line);
+ * or unclassified. Unclassified introduced matches must be zero. No sampled
+ * value is printed: matches are reported by file path and field kind alone.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -22,6 +23,15 @@ if (!varRoot || !repoRoot) { process.stderr.write('usage: node tools/acris-git-a
 const every = Number(everyArg ?? 97);
 const baseRef = baseArg ?? 'origin/main';
 const norm = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim();
+/**
+ * Public agencies and places that are also recorded as ACRIS party values.
+ * Exact (normalized) equality only: a value that merely contains one is not
+ * classified. Reviewed; never a person.
+ */
+const PUBLIC_ENTITIES: ReadonlySet<string> = new Set([
+  'department of finance', 'nyc department of finance', 'new york city department of finance',
+  'new york city', 'new york state', 'staten island',
+]);
 
 // 1. Sample.
 const store = createInstrumentStore(varRoot, NYC_ACRIS_SOURCE_ID);
@@ -52,7 +62,7 @@ for (const s of sampled.keys()) {
   if (list === undefined) { list = []; byFirstWord.set(w, list); }
   list.push(s);
 }
-const git = (...args: string[]): string => execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', maxBuffer: 1 << 30 });
+const git = (...args: string[]): string => execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'] });
 const files = git('ls-files', '-z').split('\0').filter((f) => f !== '');
 const matchesIn = (text: string): Set<string> => {
   const t = norm(text);
@@ -68,7 +78,7 @@ const matchesIn = (text: string): Set<string> => {
 
 let filesWithMatches = 0;
 const distinct = new Set<string>();
-const introduced: { file: string; kinds: string[] }[] = [];
+const introduced: { file: string; kinds: string[]; publicEntity: boolean }[] = [];
 let alreadyInBase = 0;
 for (const f of files) {
   let text: string;
@@ -82,7 +92,7 @@ for (const f of files) {
   for (const s of found) {
     distinct.add(s);
     if (baseFound.has(s)) alreadyInBase += 1;
-    else introduced.push({ file: f, kinds: [...(sampled.get(s) ?? [])].sort() });
+    else introduced.push({ file: f, kinds: [...(sampled.get(s) ?? [])].sort(), publicEntity: PUBLIC_ENTITIES.has(s) });
   }
 }
 
@@ -95,5 +105,8 @@ process.stdout.write(`${JSON.stringify({
   distinctMatchedStrings: distinct.size,
   matchesAlreadyInBase: alreadyInBase,
   matchesIntroducedByBranch: introduced.length,
+  introducedPublicEntityMatches: introduced.filter((x) => x.publicEntity).length,
+  introducedUnclassifiedMatches: introduced.filter((x) => !x.publicEntity).length,
+  publicEntities: [...PUBLIC_ENTITIES].sort(),
   introducedBy: introduced,
 }, null, 1)}\n`);

@@ -6,7 +6,7 @@
  * Reads the CURRENT generation of every county back from disk — not the
  * pipeline's own counters — and reports aggregates only: families by decade,
  * capability totals, amount-semantics conformance, satisfaction → mortgage
- * resolution, lots linked to existing New York properties, and a public-plane
+ * resolution (re-checked against the plane's own families), lots linked to existing New York properties, and a public-plane
  * scan for party-shaped fields. No row content is printed.
  */
 import { countyPartition } from '../src/canonical/partitions.ts';
@@ -47,7 +47,7 @@ for (const m of manifests) {
   }
 }
 
-// Satisfactions → the mortgage they name.
+// Satisfactions → the mortgage they name, as recorded (the pointer kind).
 let releaseRefs = 0; let releaseRefsByDocId = 0; let releaseRefsResolved = 0; let releaseRefsByCrfnOrReelOnly = 0;
 for (const m of manifests) {
   for await (const line of store.readTable(m.scopeId, 'references')) {
@@ -59,6 +59,33 @@ for (const m of manifests) {
       if (mortgageIds.has(r.toDocumentId)) releaseRefsResolved += 1;
     } else if (r.toCrfn !== null || r.toReel !== null) releaseRefsByCrfnOrReelOnly += 1;
   }
+}
+
+// Resolution, checked against the plane: one row per reference; every
+// RESOLVED satisfaction's target family is what the plane says it is.
+const resolution = { rows: 0, byMethodState: {} as Record<string, number>, satisfies: { rows: 0, resolved: 0, resolvedToMortgage: 0, targetFamilyConfirmedByPlane: 0, targetFamilyContradicted: 0, ambiguous: 0, notFound: 0, noTarget: 0 } };
+let resolutionRowsEqualReferenceRows = true;
+for (const m of manifests) {
+  let n = 0;
+  for await (const line of store.readTable(m.scopeId, 'reference_resolutions')) {
+    n += 1;
+    const r = JSON.parse(line) as { referenceType: string; method: string; state: string; toDocumentId: string | null; toFamily: string | null };
+    resolution.byMethodState[`${r.method}:${r.state}`] = (resolution.byMethodState[`${r.method}:${r.state}`] ?? 0) + 1;
+    if (r.referenceType !== 'SATISFIES') continue;
+    const s = resolution.satisfies;
+    s.rows += 1;
+    if (r.state === 'AMBIGUOUS') s.ambiguous += 1;
+    else if (r.state === 'NOT_FOUND') s.notFound += 1;
+    else if (r.state === 'NO_TARGET') s.noTarget += 1;
+    else if (r.state === 'RESOLVED') {
+      s.resolved += 1;
+      if (r.toFamily === 'MORTGAGE') s.resolvedToMortgage += 1;
+      const planeFamily = r.toDocumentId === null ? undefined : familyOf.get(r.toDocumentId);
+      if (planeFamily !== undefined) { if (planeFamily === r.toFamily) s.targetFamilyConfirmedByPlane += 1; else s.targetFamilyContradicted += 1; }
+    }
+  }
+  resolution.rows += n;
+  if (n !== m.tables.references.rows) resolutionRowsEqualReferenceRows = false;
 }
 
 // Lots on existing New York properties, by family of the document.
@@ -100,7 +127,8 @@ process.stdout.write(`${JSON.stringify({
   byFamilyDecade,
   amountSemanticViolations: semanticViolations,
   forbiddenPublicKeys: forbiddenKeys,
-  satisfactions: { references: releaseRefs, byDocumentId: releaseRefsByDocId, resolvedToMortgageInPlane: releaseRefsResolved, byCrfnOrReelOnly: releaseRefsByCrfnOrReelOnly },
+  satisfactions: { references: releaseRefs, byDocumentId: releaseRefsByDocId, byDocumentIdToMortgageInPlane: releaseRefsResolved, byCrfnOrReelOnly: releaseRefsByCrfnOrReelOnly },
+  referenceResolution: { ...resolution, resolutionRowsEqualReferenceRows },
   lots: { rows: lotRows, onExistingNyProperty: lotRowsLinked },
   estateProperties: estateTotal,
   propertiesWithHistory: Object.fromEntries(Object.entries(linkedProperties).map(([k, v]) => [k, v.size])),

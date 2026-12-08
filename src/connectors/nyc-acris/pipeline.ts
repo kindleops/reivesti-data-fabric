@@ -38,6 +38,7 @@ import { createPartitionStore } from '../../runtime/partition-store.ts';
 import { claimScratch } from '../../runtime/scratch.ts';
 import {
   checkSnapshotConsistency,
+  countSocrataRows,
   downloadSocrataExport,
   downloadSocrataPaged,
   fetchViewMetadata,
@@ -45,10 +46,19 @@ import {
   type SocrataDeps,
   type SocrataExport,
   type SocrataPagedExport,
+  type SocrataRowCount,
   type SocrataViewMeta,
 } from '../../runtime/socrata.ts';
 import { createBucketSet, documentGroups, sortedJoinLines, stageTable, type TableStageStats } from './derive.ts';
-import { ACRIS_NORMALIZATION_VERSION, ACRIS_SOURCE_ID, normalizeAcrisDocument } from './normalize.ts';
+import {
+  ACRIS_NORMALIZATION_VERSION,
+  ACRIS_SOURCE_ID,
+  copiedPublicText,
+  documentResolutionKeys,
+  normalizeAcrisDocument,
+  referenceResolutionKey,
+  type AcrisReferenceResolution,
+} from './normalize.ts';
 import {
   ACRIS_ALL_TABLES,
   ACRIS_DOMAIN,
@@ -82,8 +92,15 @@ export const ACRIS_FOOTPRINT = {
   bucketBytesPerExportByte: 0.35,
   /** One bucket's spills, worst case: the largest prefix bucket is < 6% of all rows. */
   sortSpillFraction: 0.06,
-  outputBytesPerMasterRow: 200,
+  /**
+   * Measured at certification: 4,017,004,881 B of public plane for 17,143,212
+   * Master rows (234 B) before reference resolutions; +≈30 B for those.
+   */
+  outputBytesPerMasterRow: 280,
+  /** Measured: 1,628,844,571 B / 46,772,868 Parties rows = 34.8 B. */
   restrictedBytesPerPartyRow: 45,
+  /** Resolution keys (≈2.6 short lines per Master row, gzip-1) plus one bucket's spills. */
+  resolveScratchBytesPerMasterRow: 60,
 };
 
 export type AcrisRelease = {
@@ -101,7 +118,15 @@ export type AcrisTableAcquisition = {
   readonly storagePath: string;
   readonly rowsUpdatedAt: string;
   readonly columnsDigest: string;
+  /** The metadata's cached count: advisory, it lags (sizes the preflight only). */
   readonly cachedRowCount: number | null;
+  /**
+   * The publisher's count(*) for the state that was read: same rowsUpdatedAt
+   * and schema before and after the count, and — for a paged table — the same
+   * truth timestamp the pages carried. Null when the table moved before it
+   * could be counted. Reconciliation is against this, never the cache.
+   */
+  readonly publisherRowCount?: SocrataRowCount | null;
   readonly retrievedAt: string;
   /** REUSED: an unchanged table's retained export, not downloaded again. */
   readonly action: 'DOWNLOADED' | 'REUSED' | 'REPLAYED';
@@ -149,7 +174,7 @@ export type AcrisChangeSummary = {
 
 export type AcrisRunReport = {
   readonly runId: string;
-  readonly outcome: 'INGESTED' | 'NOOP_SAME_RELEASE' | 'DISCOVERED' | 'ACQUIRED' | 'REFUSED_INCONSISTENT_SNAPSHOT' | 'QUARANTINED_SCHEMA_DRIFT';
+  readonly outcome: 'INGESTED' | 'NOOP_SAME_RELEASE' | 'DISCOVERED' | 'ACQUIRED' | 'REFUSED_INCONSISTENT_SNAPSHOT' | 'REFUSED_UNRECONCILED' | 'QUARANTINED_SCHEMA_DRIFT';
   readonly reason: string;
   readonly release: AcrisReleaseManifest | null;
   readonly consistency: {
@@ -159,7 +184,18 @@ export type AcrisRunReport = {
     readonly maxGoodThroughByTable: Readonly<Record<string, string | null>>;
   } | null;
   readonly stage: Readonly<Record<string, Omit<TableStageStats, 'goodThroughHistogram'> & { goodThroughDistinct: number }>> | null;
-  readonly reconciliation: Readonly<Record<string, { readonly publisherCount: number | null; readonly exportRows: number; readonly difference: number | null }>> | null;
+  /**
+   * Rows read per table against the publisher's count(*) for the same state.
+   * Every relational table must reconcile exactly (difference 0), or the run
+   * is refused. The metadata's cached count is reported beside it, unused.
+   */
+  readonly reconciliation: Readonly<Record<string, {
+    readonly publisherCount: number | null;
+    readonly countTruthLastModified: string | null;
+    readonly cachedRowCount: number | null;
+    readonly exportRows: number;
+    readonly difference: number | null;
+  }>> | null;
   readonly documents: {
     readonly groups: number;
     readonly emitted: number;
@@ -174,21 +210,39 @@ export type AcrisRunReport = {
     readonly orphanChildRows: number;
   } | null;
   /**
-   * Restricted-data audit over every emitted document. Stage one: a party value
-   * (name, address line) found in the document's PUBLIC rows. Each such hit
-   * must be explained by the document's own public source columns (a lot's
-   * street address that equals an owner's mailing line). Unexplained hits are
-   * leaks and must be zero. Sentinel: every Nth document is re-normalized with
-   * every party value replaced, and its public rows must be byte-identical.
+   * Restricted-data audit over every emitted document, two independent tests.
+   *
+   * Sentinel (the proof): EVERY document with parties is normalized a second
+   * time with every party column (name, address lines, city, state, zip,
+   * country) replaced, and its public rows must be byte-identical. A public
+   * field that depended on a party value in any way would differ.
+   *
+   * Search: each party value of 4+ characters is looked for in the document's
+   * COPIED public fields (see ACRIS_PUBLIC_FIELD_ORIGIN). A hit must be
+   * explained by the document's own public source columns (a lot's street
+   * that is also an owner's mailing line); unexplained hits are leaks. Derived
+   * fields (codes, dates, ids, digests) are not text a value could be copied
+   * into; a short value that happens to occur inside one ("2019" in a date,
+   * a vocabulary word) is counted as coincidental, visibly, not hidden.
+   *
+   * Both `leaks` and `sentinelLeaks` must be zero.
    */
   readonly leakAudit: {
     readonly documentsInspected: number;
     readonly partyValuesSearched: number;
-    readonly foundInPublicRows: number;
+    readonly foundInCopiedFields: number;
     readonly explainedByPublicColumns: number;
     readonly leaks: number;
+    readonly coincidentalInDerivedFields: number;
     readonly sentinelDocuments: number;
     readonly sentinelLeaks: number;
+  } | null;
+  /** Reference resolution: counts by method and state; satisfactions by target family. */
+  readonly referenceResolution: {
+    readonly references: number;
+    readonly byMethod: Readonly<Record<string, Readonly<Record<string, number>>>>;
+    readonly byType: Readonly<Record<string, Readonly<Record<string, number>>>>;
+    readonly satisfiesResolvedByTargetFamily: Readonly<Record<string, number>>;
   } | null;
   readonly controlCodes: { readonly published: number; readonly mapped: number; readonly unmappedPublished: readonly string[] } | null;
   readonly generation: string | null;
@@ -286,6 +340,18 @@ async function previousAcquisitions(varRoot: string): Promise<readonly AcrisTabl
   return out;
 }
 
+/** Deterministic over the release, the five artifacts and every version that shapes the output. */
+export function acrisRunId(fingerprint: string, tables: Readonly<Record<AcrisTableName, { readonly sha256: string }>>): string {
+  return deterministicId('run', ACRIS_SOURCE_ID, fingerprint,
+    ...ACRIS_ALL_TABLES.map((t) => tables[t].sha256),
+    ACRIS_CONNECTOR_VERSION, ACRIS_PARSER_VERSION, ACRIS_NORMALIZATION_VERSION, ACRIS_SCHEMA_VERSION);
+}
+
+async function readPinnedRelease(varRoot: string, fingerprint: string): Promise<AcrisReleaseManifest | null> {
+  const text = await readFile(releaseManifestPath(varRoot, fingerprint), 'utf8').catch(() => null);
+  return text === null ? null : (JSON.parse(text) as AcrisReleaseManifest);
+}
+
 async function pinTable(varRoot: string, a: AcrisTableAcquisition): Promise<void> {
   const dir = join(varRoot, 'acquisition', ACRIS_SOURCE_ID);
   await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -297,7 +363,7 @@ export function acrisCapacityPlan(release: AcrisRelease): { exportBytes: number;
   let exportBytes = 0;
   for (const t of ACRIS_ALL_TABLES) exportBytes += (release.tables[t].cachedRowCount ?? 0) * f.exportBytesPerRow[t];
   const buckets = exportBytes * f.bucketBytesPerExportByte;
-  const scratchBytes = Math.ceil(buckets + exportBytes * f.sortSpillFraction);
+  const scratchBytes = Math.ceil(buckets + exportBytes * f.sortSpillFraction + (release.tables.master.cachedRowCount ?? 0) * f.resolveScratchBytesPerMasterRow);
   const outputBytes = (release.tables.master.cachedRowCount ?? 0) * f.outputBytesPerMasterRow;
   const restrictedBytes = (release.tables.parties.cachedRowCount ?? 0) * f.restrictedBytesPerPartyRow;
   return { exportBytes: Math.ceil(exportBytes), scratchBytes, outputBytes, restrictedBytes };
@@ -322,7 +388,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     try { return await f(); } finally { timings[label] = (timings[label] ?? 0) + (Date.now() - t0); }
   };
   const empty = (outcome: AcrisRunReport['outcome'], reason: string, release: AcrisReleaseManifest | null = null, capacity: CapacityVerdict | null = null): AcrisRunReport => ({
-    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, leakAudit: null, controlCodes: null,
+    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, leakAudit: null, referenceResolution: null, controlCodes: null,
     generation: null, manifests: [], outputDigest: null, linkage: [], changes: [], capacity, timings, memory: mem.stop(),
   });
 
@@ -337,7 +403,18 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
   const ledger = createAcquisitionLedger(options.varRoot, ACRIS_SOURCE_ID);
   if (replay === null && options.mode !== 'force') {
     const done = await ledger.completedFor(release.fingerprint);
-    if (done !== null) return empty('NOOP_SAME_RELEASE', `release ${release.referencePeriod} (${release.fingerprint.slice(0, 12)}) already ingested by run ${done.runId ?? '?'}`);
+    if (done !== null) {
+      // Same publication — but was it derived by this code? The run id covers
+      // the connector, parser, normalization and schema versions, so a release
+      // ingested by an older normalization is re-derived from its pinned
+      // exports (no download), not skipped forever.
+      const pinned = await readPinnedRelease(options.varRoot, release.fingerprint);
+      const current = pinned === null ? null : acrisRunId(release.fingerprint, pinned.tables);
+      if (current === null || current === done.runId) {
+        return empty('NOOP_SAME_RELEASE', `release ${release.referencePeriod} (${release.fingerprint.slice(0, 12)}) already ingested by run ${done.runId ?? '?'}`);
+      }
+      logger.info('acris.rederive', { fingerprint: release.fingerprint, previousRunId: done.runId, runId: current, reason: 'versions changed since this release was ingested' });
+    }
   }
   if (options.discoverOnly === true) return empty('DISCOVERED', `release ${release.referencePeriod} would be acquired`);
 
@@ -356,6 +433,19 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
   const exportsForConsistency: { table: AcrisTableName; before: SocrataViewMeta; after: SocrataViewMeta; changedDuringRead: boolean }[] = [];
   const prior = replay === null ? await previousAcquisitions(options.varRoot) : [];
   const consistencyOf = {} as Record<AcrisTableName, (typeof exportsForConsistency)[number]>;
+  // count(*) for exactly the state that was read, or null if it moved.
+  const authoritativeCount = async (t: AcrisTableName, meta: SocrataViewMeta, readTruth: string | null): Promise<SocrataRowCount | null> => {
+    const c = await countSocrataRows(meta, http);
+    const after = await fetchViewMetadata(meta.domain, meta.viewId, http);
+    const moved = after.rowsUpdatedAt !== meta.rowsUpdatedAt || after.columnsDigest !== meta.columnsDigest
+      || (readTruth !== null && c.truthLastModified !== readTruth);
+    if (moved) {
+      logger.warn('acris.count_moved', { table: t, countTruth: c.truthLastModified, readTruth, rowsUpdatedAt: meta.rowsUpdatedAt, afterRowsUpdatedAt: after.rowsUpdatedAt });
+      return null;
+    }
+    logger.info('acris.table_counted', { table: t, count: c.count, truth: c.truthLastModified, cachedRowCount: meta.cachedRowCount });
+    return c;
+  };
   const acquireOne = async (t: AcrisTableName): Promise<void> => {
     const meta = release.tables[t];
     if (replay !== null) {
@@ -369,7 +459,14 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     if (reusable !== undefined) {
       const ok = await options.artifactStore.verify({ storagePath: reusable.storagePath, sha256: reusable.sha256 }).then(() => true, () => false);
       if (ok) {
-        acquired[t] = { ...reusable, action: 'REUSED', ms: 0 };
+        // A pin from before counts were recorded is counted now, against the
+        // same state, and re-pinned: the bytes are not downloaded again.
+        let record = reusable;
+        if (record.publisherRowCount == null) {
+          record = { ...record, publisherRowCount: await authoritativeCount(t, meta, record.truthLastModified ?? null) };
+          await pinTable(options.varRoot, record);
+        }
+        acquired[t] = { ...record, action: 'REUSED', ms: 0 };
         consistencyOf[t] = { table: t, before: meta, after: meta, changedDuringRead: false };
         logger.info('acris.table_reused', { table: t, sha256: reusable.sha256 });
         return;
@@ -395,10 +492,11 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
         carriesRestrictedContact: t === 'parties',
       },
     }, http));
+    const publisherRowCount = ex.changedDuringRead ? null : await authoritativeCount(t, ex.after, isPaged(ex) ? ex.truthLastModified : null);
     acquired[t] = {
       table: t, viewId: meta.viewId, url: ex.url, sha256: ex.artifact.sha256, byteLength: ex.artifact.byteLength,
       storagePath: ex.artifact.storagePath, rowsUpdatedAt: ex.after.rowsUpdatedAt, columnsDigest: ex.after.columnsDigest,
-      cachedRowCount: ex.after.cachedRowCount, retrievedAt, action: 'DOWNLOADED', ms: ex.ms, changedDuringRead: ex.changedDuringRead,
+      cachedRowCount: ex.after.cachedRowCount, publisherRowCount, retrievedAt, action: 'DOWNLOADED', ms: ex.ms, changedDuringRead: ex.changedDuringRead,
       mode: ACRIS_TABLES[t].acquisition,
       ...(isPaged(ex) ? { truthLastModified: ex.truthLastModified, pages: ex.pages } : {}),
     };
@@ -436,10 +534,20 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     return { ...empty('ACQUIRED', `release ${release.referencePeriod} acquired and pinned; not derived`, manifest, capacity), consistency: { ...metaConsistency, maxGoodThroughByTable: {} } };
   }
 
-  const runId = deterministicId('run', ACRIS_SOURCE_ID, release.fingerprint,
-    ...ACRIS_ALL_TABLES.map((t) => acquired[t].sha256),
-    ACRIS_CONNECTOR_VERSION, ACRIS_PARSER_VERSION, ACRIS_NORMALIZATION_VERSION, ACRIS_SCHEMA_VERSION);
-  const generation = `gen-${runId.replace(/^run_/, '').slice(0, 24)}${options.generationSuffix ?? ''}`;
+  const runId = acrisRunId(release.fingerprint, acquired);
+  const baseGeneration = `gen-${runId.replace(/^run_/, '').slice(0, 24)}`;
+  let generation = `${baseGeneration}${options.generationSuffix ?? ''}`;
+  if (options.generationSuffix === undefined) {
+    // A forced re-derivation of the same run id never rewrites the generation
+    // CURRENT may point at: it takes the next free name. Output digests cover
+    // content only, so the name never changes a digest.
+    const publicRoot = createInstrumentStore(options.varRoot, ACRIS_SOURCE_ID).publicRoot;
+    const taken = async (g: string): Promise<boolean> => {
+      for (const f of ACRIS_RECORDING_COUNTIES) if (await access(join(publicRoot, `us-county-${f}`, g)).then(() => true, () => false)) return true;
+      return false;
+    };
+    for (let n = 2; await taken(generation); n++) generation = `${baseGeneration}-r${n}`;
+  }
 
   const scratch = await claimScratch(options.varRoot, 'acris');
   try {
@@ -489,11 +597,19 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       return [k, { ...rest, goodThroughDistinct: Object.keys(goodThroughHistogram).length }];
     }));
     const reconciliation = Object.fromEntries(ACRIS_RELATIONAL_TABLES.map((t) => {
-      const publisherCount = acquired[t].cachedRowCount;
-      return [t, { publisherCount, exportRows: stage[t]!.rows, difference: publisherCount === null ? null : stage[t]!.rows - publisherCount }];
+      const c = acquired[t].publisherRowCount ?? null;
+      return [t, {
+        publisherCount: c?.count ?? null, countTruthLastModified: c?.truthLastModified ?? null, cachedRowCount: acquired[t].cachedRowCount,
+        exportRows: stage[t]!.rows, difference: c === null ? null : stage[t]!.rows - c.count,
+      }];
     }));
     if (!consistency.consistent) {
       return { ...empty('REFUSED_INCONSISTENT_SNAPSHOT', consistency.reasons.join('; '), manifest, capacity), runId, consistency, stage: stageReport, reconciliation };
+    }
+    const unreconciled = ACRIS_RELATIONAL_TABLES.filter((t) => reconciliation[t]!.difference !== 0)
+      .map((t) => (reconciliation[t]!.difference === null ? `${t}: no publisher count(*) for the state read` : `${t}: read ${reconciliation[t]!.exportRows} rows, publisher count(*) ${reconciliation[t]!.publisherCount}`));
+    if (unreconciled.length > 0) {
+      return { ...empty('REFUSED_UNRECONCILED', unreconciled.join('; '), manifest, capacity), runId, consistency, stage: stageReport, reconciliation };
     }
 
     // --- join + normalize + write ------------------------------------------------
@@ -505,8 +621,19 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       lotRows: 0, partyRows: 0, referenceRows: 0, orphanChildRows: 0,
     };
     const bump = (o: Record<string, number>, k: string, n = 1): void => { o[k] = (o[k] ?? 0) + n; };
-    const audit = { documentsInspected: 0, partyValuesSearched: 0, foundInPublicRows: 0, explainedByPublicColumns: 0, leaks: 0, sentinelDocuments: 0, sentinelLeaks: 0 };
-    const SENTINEL_EVERY = 10;
+    const audit = { documentsInspected: 0, partyValuesSearched: 0, foundInCopiedFields: 0, explainedByPublicColumns: 0, leaks: 0, coincidentalInDerivedFields: 0, sentinelDocuments: 0, sentinelLeaks: 0 };
+    // Resolution keys: every document's (D_/C_/R_) keys, every reference's
+    // one key. Bucketed by six key characters (D_2019, C_2019, R_3_19…), so
+    // each bucket sorts in a few chunks. No party value is ever written here.
+    const resolveBuckets = await createBucketSet(join(scratch, 'resolve'), 6);
+    const resolution = { references: 0, byMethod: {} as Record<string, Record<string, number>>, byType: {} as Record<string, Record<string, number>>, satisfiesResolvedByTargetFamily: {} as Record<string, number> };
+    const writeResolution = async (scope: string, row: AcrisReferenceResolution): Promise<void> => {
+      resolution.references += 1;
+      bump(resolution.byMethod[row.method] ??= {}, row.state);
+      bump(resolution.byType[row.referenceType] ??= {}, row.state);
+      if (row.referenceType === 'SATISFIES' && row.state === 'RESOLVED') bump(resolution.satisfiesResolvedByTargetFamily, row.toFamily ?? 'null');
+      await writer.write(scope, 'reference_resolutions', canonicalJson(row));
+    };
     // Bounded by lines AND characters: Parties lines (names, addresses) are
     // several times wider than References lines, so a line count alone would
     // let one chunk of Parties outgrow the heap.
@@ -529,19 +656,26 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
           if (doc.instrument.capability !== null) bump(counts.byCapability, doc.instrument.capability);
           if (!doc.instrument.familyMapped) bump(counts.unmappedDocTypes, doc.instrument.documentTypeRaw);
           // --- restricted-data audit (aggregate only; no value is ever logged) ---
-          const publicText = canonicalJson([doc.instrument, doc.links, doc.references]);
-          const publicSource = JSON.stringify([group.masters, group.legals, group.references]);
           audit.documentsInspected += 1;
-          for (const party of doc.parties) {
-            for (const v of [party.name, party.address1, party.address2]) {
-              if (v === null || v.length < 4) continue;
-              audit.partyValuesSearched += 1;
-              if (!publicText.includes(v)) continue;
-              audit.foundInPublicRows += 1;
-              if (publicSource.includes(v)) audit.explainedByPublicColumns += 1; else audit.leaks += 1;
+          if (doc.parties.length > 0) {
+            const copied = copiedPublicText(doc.instrument, doc.links, doc.references);
+            const publicText = canonicalJson([doc.instrument, doc.links, doc.references]);
+            let publicSource: string | null = null;
+            for (const party of doc.parties) {
+              for (const v of [party.name, party.address1, party.address2]) {
+                if (v === null || v.length < 4) continue;
+                audit.partyValuesSearched += 1;
+                if (copied.includes(v)) {
+                  audit.foundInCopiedFields += 1;
+                  publicSource ??= JSON.stringify([group.masters, group.legals, group.references]);
+                  if (publicSource.includes(v)) audit.explainedByPublicColumns += 1; else audit.leaks += 1;
+                } else if (publicText.includes(v)) {
+                  audit.coincidentalInDerivedFields += 1;
+                }
+              }
             }
-          }
-          if (counts.emitted % SENTINEL_EVERY === 0 && group.parties.length > 0) {
+            // Sentinel, every document: the content digest covers the party rows
+            // by design (change detection), so it is the one field set aside.
             audit.sentinelDocuments += 1;
             const masked = normalizeAcrisDocument({
               ...group,
@@ -550,12 +684,51 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
             if (masked.kind !== 'DOCUMENT' || canonicalJson([{ ...masked.instrument, contentDigest: '' }, masked.links, masked.references])
               !== canonicalJson([{ ...doc.instrument, contentDigest: '' }, doc.links, doc.references])) audit.sentinelLeaks += 1;
           }
+          // --- resolution keys ---
+          for (const key of documentResolutionKeys(doc.instrument)) {
+            const w = resolveBuckets.write(key, `${key}\t0\t${doc.instrument.documentId}\t${doc.instrument.family}`);
+            if (w !== undefined) await w;
+          }
+          for (const r of doc.references) {
+            const k = referenceResolutionKey(r);
+            if (k === null) {
+              await writeResolution(scope, {
+                referenceId: r.referenceId, fromDocumentId: r.fromDocumentId, referenceType: r.referenceType, method: 'NONE',
+                state: 'NO_TARGET', toDocumentId: null, toFamily: null, candidates: 0, candidateDocumentIds: [],
+              });
+              continue;
+            }
+            const w = resolveBuckets.write(k.key, `${k.key}\t1\t${scope}\t${r.referenceId}\t${r.fromDocumentId}\t${k.method}\t${r.referenceType}`);
+            if (w !== undefined) await w;
+          }
           await writer.write(scope, 'instruments', canonicalJson(doc.instrument));
           await writer.write(scope, 'document_index', `${doc.instrument.documentId}\t${doc.instrument.contentDigest}`);
           for (const l of doc.links) await writer.write(scope, 'property_links', canonicalJson(l));
           for (const r of doc.references) await writer.write(scope, 'references', canonicalJson(r));
           for (const p of doc.parties) await writer.writeRestricted(scope, 'parties', canonicalJson(p));
           counts.lotRows += doc.links.length; counts.partyRows += doc.parties.length; counts.referenceRows += doc.references.length;
+        }
+      });
+      // --- resolve references against every document of this release ---------
+      await resolveBuckets.close();
+      await time('resolve_references', async () => {
+        let currentKey = '';
+        let targets: { documentId: string; family: string }[] = [];
+        for await (const line of sortedJoinLines(resolveBuckets, sortOptions)) {
+          const f = line.split('\t');
+          const key = f[0] as string;
+          if (key !== currentKey) { currentKey = key; targets = []; }
+          if (f[1] === '0') { targets.push({ documentId: f[2] as string, family: f[3] as string }); continue; }
+          const [, , scope, referenceId, fromDocumentId, method, referenceType] = f as [string, string, string, string, string, AcrisReferenceResolution['method'], AcrisReferenceResolution['referenceType']];
+          const ids = [...new Set(targets.map((t) => t.documentId))].sort();
+          const state: AcrisReferenceResolution['state'] = ids.length === 1 ? 'RESOLVED' : ids.length === 0 ? 'NOT_FOUND' : 'AMBIGUOUS';
+          await writeResolution(scope, {
+            referenceId, fromDocumentId, referenceType, method, state,
+            toDocumentId: state === 'RESOLVED' ? ids[0] as string : null,
+            toFamily: state === 'RESOLVED' ? (targets.find((t) => t.documentId === ids[0])?.family ?? null) as AcrisReferenceResolution['toFamily'] : null,
+            candidates: ids.length,
+            candidateDocumentIds: state === 'AMBIGUOUS' ? ids.slice(0, 10) : [],
+          });
         }
       });
     } catch (e) {
@@ -587,7 +760,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     }
     return {
       runId, outcome: 'INGESTED', reason: `release ${release.referencePeriod} ingested`, release: manifest, consistency,
-      stage: stageReport, reconciliation, documents: counts, leakAudit: audit, controlCodes, generation, manifests, outputDigest,
+      stage: stageReport, reconciliation, documents: counts, leakAudit: audit, referenceResolution: resolution, controlCodes, generation, manifests, outputDigest,
       linkage, changes, capacity, timings, memory: mem.stop(),
     };
   } finally {

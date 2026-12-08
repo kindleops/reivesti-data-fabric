@@ -9,7 +9,7 @@
  * under a different sort chunk, and the property partitions left untouched.
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
@@ -17,7 +17,7 @@ import { createStreamingArtifactStore } from '../src/archive/artifact-store.ts';
 import { createStreamingFilesystemObjectStore } from '../src/archive/object-store.ts';
 import { countyPartition } from '../src/canonical/partitions.ts';
 import { nyParcelIdentity } from '../src/connectors/ny-statewide-parcels/identity.ts';
-import { bblOf, normalizeAcrisDocument, ACRIS_SOURCE_ID } from '../src/connectors/nyc-acris/normalize.ts';
+import { bblOf, normalizeAcrisDocument, ACRIS_PUBLIC_FIELD_ORIGIN, ACRIS_SOURCE_ID, copiedPublicText, documentResolutionKeys, referenceResolutionKey } from '../src/connectors/nyc-acris/normalize.ts';
 import { runAcrisPipeline, type AcrisRunReport } from '../src/connectors/nyc-acris/pipeline.ts';
 import { ACRIS_BOROUGHS, ACRIS_TABLES, parseAcrisDate, splitCsvRecord } from '../src/connectors/nyc-acris/tables.ts';
 import { ACRIS_DOC_TYPE_FAMILY, classifyAcrisDocType } from '../src/connectors/nyc-acris/taxonomy.ts';
@@ -90,6 +90,12 @@ type Portal = {
   offline?: boolean;
   /** `us`: the export writes dates as MM/DD/YYYY, no time — what the Master export served at certification. */
   exportDateForm?: 'named' | 'us';
+  /** The metadata's cached count lags by this many rows (the certified release: Parties −158,819). */
+  cacheLag?: Partial<Record<Table, number>>;
+  /** count(*) answers this instead of the true row count. */
+  countOverride?: Partial<Record<Table, number>>;
+  /** count(*) carries this truth timestamp instead of the table's. */
+  countTruthOverride?: Partial<Record<Table, string>>;
 };
 
 function portal(): Portal {
@@ -115,9 +121,15 @@ function mockFetch(p: Portal): typeof fetch {
         id: meta[1], name: ACRIS_TABLES[t].title, attribution: 'Department of Finance (DOF)', rowsUpdatedAt: p.updatedAt[t],
         columns: p.headers[t].map((name, i) => ({
           fieldName: name.toLowerCase().replace(/[^a-z0-9]+/g, '_'), name, dataTypeName: 'text',
-          ...(i === 0 ? { cachedContents: { non_null: p.tables[t].length, null: 0 } } : {}),
+          ...(i === 0 ? { cachedContents: { non_null: p.tables[t].length - (p.cacheLag?.[t] ?? 0), null: 0 } } : {}),
         })),
       }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    const count = /\/resource\/([a-z0-9]{4}-[a-z0-9]{4})\.json\?%24select=count%28\*%29$/.exec(url);
+    if (count) {
+      const t = byView[count[1] as string] as Table;
+      const truth = p.countTruthOverride?.[t] ?? new Date(p.updatedAt[t] * 1000).toUTCString();
+      return new Response(JSON.stringify([{ count: String(p.countOverride?.[t] ?? p.tables[t].length) }]), { status: 200, headers: { 'content-type': 'application/json', 'x-soda2-truth-last-modified': truth } });
     }
     const page = /\/resource\/([a-z0-9]{4}-[a-z0-9]{4})\.csv\?(.*)$/.exec(url);
     if (page) {
@@ -380,6 +392,7 @@ test('pipeline: same release is a NOOP; force reproduces identical digests; repl
   const forced = await run(root, p, { mode: 'force' });
   assert.equal(forced.outputDigest, first.outputDigest);
   assert.equal(forced.runId, first.runId, 'run ids are deterministic');
+  assert.equal(forced.generation, `${first.generation}-r2`, 'a forced re-derivation never rewrites the generation CURRENT points at');
   assert.ok(Object.values(forced.release?.tables ?? {}).every((t) => t.action === 'REUSED'), 'unchanged tables are not downloaded again');
   // Network off: every fetch throws.
   p.offline = true;
@@ -657,4 +670,156 @@ test('paging: a table that changes between pages is refused; the export and page
     return out;
   };
   assert.deepEqual(await lines(pagedCsv), await lines(exportCsv));
+});
+
+test('reconciliation: rows are reconciled against count(*) for the state read, never the lagging cache; a mismatch is refused', async () => {
+  // The certified release: the Parties cache lagged count(*) by 158,819 rows.
+  const lagging = portal(); lagging.cacheLag = { parties: 2 };
+  const ok = await run(tempRoot('df-acris-'), lagging);
+  assert.equal(ok.outcome, 'INGESTED', ok.reason);
+  const parties = ok.reconciliation?.parties;
+  assert.equal(parties?.difference, 0);
+  assert.equal(parties?.publisherCount, lagging.tables.parties.length);
+  assert.equal(parties?.cachedRowCount, lagging.tables.parties.length - 2, 'the cache is reported beside it, unused');
+  assert.match(parties?.countTruthLastModified ?? '', /GMT$/);
+  assert.equal(ok.release?.tables.parties.publisherRowCount?.count, lagging.tables.parties.length, 'pinned with the release');
+
+  const wrong = portal(); wrong.countOverride = { legals: wrong.tables.legals.length + 1 };
+  const refused = await run(tempRoot('df-acris-'), wrong);
+  assert.equal(refused.outcome, 'REFUSED_UNRECONCILED');
+  assert.match(refused.reason, /legals: read \d+ rows, publisher count\(\*\) \d+/);
+  assert.equal(refused.generation, null, 'nothing activated');
+
+  // A count of another state (a later truth than the pages carried) is no count.
+  const moved = portal(); moved.countTruthOverride = { references: 'Wed, 11 Nov 2026 00:00:00 GMT' };
+  const unc = await run(tempRoot('df-acris-'), moved);
+  assert.equal(unc.outcome, 'REFUSED_UNRECONCILED');
+  assert.match(unc.reason, /references: no publisher count\(\*\) for the state read/);
+});
+
+test('reconciliation: a table pinned before counts were recorded is counted on reuse and re-pinned, not downloaded again', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  assert.equal((await run(root, p, { acquireOnly: true })).outcome, 'ACQUIRED');
+  // Strip the counts, as pins written before this field existed lack them.
+  const dir = join(root, 'acquisition', ACRIS_SOURCE_ID);
+  for (const n of readdirSync(dir)) {
+    const path = join(dir, n);
+    const o = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown> & { tables?: Record<string, Record<string, unknown>> };
+    if (o.tables !== undefined) for (const t of Object.values(o.tables)) delete t.publisherRowCount; else delete o.publisherRowCount;
+    writeFileSync(path, `${JSON.stringify(o)}\n`);
+  }
+  const data = (): number => p.requests.filter((u) => u.endsWith('/export.csv') || u.includes('.csv?')).length;
+  const before = data();
+  const r = await run(root, p);
+  assert.equal(r.outcome, 'INGESTED', r.reason);
+  assert.equal(data(), before, 'no table downloaded again');
+  assert.ok(Object.values(r.release?.tables ?? {}).every((t) => t.action === 'REUSED' && typeof t.publisherRowCount?.count === 'number'));
+  const pins = readdirSync(dir).filter((n) => n.startsWith('table-')).map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')) as { publisherRowCount?: { count: number } });
+  assert.ok(pins.every((t) => typeof t.publisherRowCount?.count === 'number'), 'the pins now carry the count');
+});
+
+test('pipeline: a release ingested by an older normalization is re-derived from its pinned exports, not skipped', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  const first = await run(root, p);
+  assert.equal(first.outcome, 'INGESTED');
+  // Pretend an older version ingested it: the ledger names a different run id.
+  const ledger = join(root, 'acquisition', `${ACRIS_SOURCE_ID}.ledger.ndjson`);
+  writeFileSync(ledger, readFileSync(ledger, 'utf8').replaceAll(first.runId, 'run_from_an_older_normalization'));
+  const data = (): number => p.requests.filter((u) => u.endsWith('/export.csv') || u.includes('.csv?')).length;
+  const before = data();
+  const again = await run(root, p);
+  assert.equal(again.outcome, 'INGESTED', again.reason);
+  assert.equal(again.runId, first.runId);
+  assert.equal(again.outputDigest, first.outputDigest);
+  assert.equal(data(), before, 'every table reused');
+  assert.equal((await run(root, p)).outcome, 'NOOP_SAME_RELEASE', 'and now it is current');
+});
+
+test('resolution: references resolve to their target document by DOCUMENT ID, CRFN or reel/page; ambiguity is never chosen between', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  // Older Brooklyn records found by reel/page: one alone on its page, two sharing a page.
+  const M = (id: string, type: string, yr: string, nbr: string, pg: string): string[] => [id, 'A', '', '3', type, '', '0', '1995 Jan 05 12:00:00 AM', '', yr, nbr, pg, '0', GT];
+  p.tables.master.push(
+    M('1995010100000008', 'MTGE', '1995', '100', '25'),
+    M('1995010100000009', 'DEED', '1995', '100', '30'),
+    M('1995010100000010', 'MTGE', '1995', '100', '30'),
+    ['2005060100000011', 'A', '2005000000011', '3', 'SAT', '', '0', '2005 Jun 03 10:00:00 AM', '', '0', '0', '0', '0', GT],
+  );
+  p.tables.references.push(
+    ['2005060100000011', 'X', '', '', '1995', '3', '0100', '025', '', '', GT], // zero-padded: same page
+    ['2005060100000011', 'X', '', '', '1995', '3', '100', '30', '', '', GT],
+    ['2005060100000011', 'X', '', '', '0', '0', '0', '0', '', '', GT], // points nowhere
+  );
+  const r = await run(root, p);
+  assert.equal(r.outcome, 'INGESTED', r.reason);
+  const rows = (fips: string): Record<string, unknown>[] => {
+    const dir = join(root, 'derived', 'instruments', ACRIS_SOURCE_ID, `us-county-${fips}`, r.generation as string);
+    try { return gz(join(dir, 'reference_resolutions.ndjson.gz')).map((l) => JSON.parse(l) as Record<string, unknown>); } catch { return []; }
+  };
+  const all = [...rows('36061'), ...rows('36047')];
+  const by = (from: string, method: string): Record<string, unknown>[] => all.filter((x) => x.fromDocumentId === from && x.method === method);
+  // The fixture's satisfaction names its mortgage by DOCUMENT ID.
+  assert.deepEqual(by('2025060100000003', 'DOCUMENT_ID').map((x) => [x.state, x.toDocumentId, x.toFamily, x.referenceType]), [['RESOLVED', '2024010100000002', 'MORTGAGE', 'SATISFIES']]);
+  // A CRFN no document in the release carries.
+  assert.deepEqual(by('2024020200000004', 'CRFN').map((x) => [x.state, x.toDocumentId]), [['NOT_FOUND', null]]);
+  const reel = by('2005060100000011', 'REEL').map((x) => [x.state, x.toDocumentId, x.candidates, x.candidateDocumentIds]).sort();
+  assert.deepEqual(reel, [
+    ['AMBIGUOUS', null, 2, ['1995010100000009', '1995010100000010']],
+    ['RESOLVED', '1995010100000008', 1, []],
+  ]);
+  assert.deepEqual(by('2005060100000011', 'NONE').map((x) => x.state), ['NO_TARGET']);
+  assert.equal(r.referenceResolution?.references, all.length, 'one resolution per reference');
+  assert.equal(r.referenceResolution?.references, r.documents?.referenceRows);
+  assert.equal(r.referenceResolution?.satisfiesResolvedByTargetFamily.MORTGAGE, 2);
+});
+
+test('resolution keys: digits normalized, unsafe values never become a key', () => {
+  const inst = { documentId: '1995010100000008', crfn: null, reel: '1995/0100/025', recordedBorough: '3' } as Parameters<typeof documentResolutionKeys>[0];
+  assert.deepEqual(documentResolutionKeys(inst), ['D_1995010100000008', 'R_3_1995_100_25']);
+  const ref = (o: Partial<Parameters<typeof referenceResolutionKey>[0]>): Parameters<typeof referenceResolutionKey>[0] =>
+    ({ referenceId: 'r', fromInstrumentId: 'i', fromDocumentId: 'd', referenceType: 'REFERENCES', toDocumentId: null, toCrfn: null, toReel: null, ...o });
+  assert.deepEqual(referenceResolutionKey(ref({ toDocumentId: '2024010100000002', toCrfn: '2024000000002' })), { key: 'D_2024010100000002', method: 'DOCUMENT_ID' });
+  assert.deepEqual(referenceResolutionKey(ref({ toCrfn: '2024000000002' })), { key: 'C_2024000000002', method: 'CRFN' });
+  assert.deepEqual(referenceResolutionKey(ref({ toReel: '1995/3/100/25' })), { key: 'R_3_1995_100_25', method: 'REEL' });
+  assert.equal(referenceResolutionKey(ref({ toReel: '1995/3/100/0' })), null, 'page zero is no page');
+  assert.equal(referenceResolutionKey(ref({ toCrfn: '2024/1' })), null);
+});
+
+test('restricted audit: party values are searched in copied fields only; a coincidence inside a derived field is counted, not a leak', async () => {
+  const p = portal();
+  // A party literally named after the document's family, and one whose mailing
+  // line is the lot's street (a copied public field, explained by the source).
+  p.tables.parties.push(
+    ['2024010100000002', 'P', '1', 'MORTGAGE', 'MAIN STREET', '', 'US', 'NEW YORK', 'NY', '10001', GT],
+  );
+  const r = await run(tempRoot('df-acris-'), p);
+  assert.equal(r.outcome, 'INGESTED', r.reason);
+  const a = r.leakAudit!;
+  assert.equal(a.leaks, 0);
+  assert.equal(a.sentinelLeaks, 0);
+  assert.ok(a.coincidentalInDerivedFields >= 1, 'MORTGAGE occurs in the derived family field');
+  assert.ok(a.foundInCopiedFields >= 1 && a.explainedByPublicColumns === a.foundInCopiedFields, 'MAIN STREET is the lot street, explained by Legals');
+  assert.equal(a.sentinelDocuments, new Set(p.tables.parties.map((x) => x[0])).size, 'every document with parties is sentinel-checked');
+
+  // copiedPublicText: copied fields only, and no match spans two fields.
+  const doc = normalizeAcrisDocument({
+    documentId: '2024010100000002',
+    masters: [p.tables.master[1] as string[]],
+    legals: [p.tables.legals[1] as string[]], parties: [], references: [],
+  });
+  assert.equal(doc.kind, 'DOCUMENT');
+  if (doc.kind !== 'DOCUMENT') return;
+  const text = copiedPublicText(doc.instrument, doc.links, doc.references);
+  assert.ok(text.includes('MAIN STREET') && text.includes('MTGE'));
+  assert.ok(!text.includes('MORTGAGE'), 'family is derived');
+  assert.ok(!text.includes('10MAIN') && !text.includes('10 MAIN'), 'fields are NUL-separated');
+  // Every public key a document actually carries is classified.
+  for (const k of Object.keys(doc.instrument)) assert.ok(k in ACRIS_PUBLIC_FIELD_ORIGIN.instrument, `instrument.${k}`);
+  for (const k of Object.keys(doc.links[0] ?? {})) assert.ok(k in ACRIS_PUBLIC_FIELD_ORIGIN.link, `link.${k}`);
 });

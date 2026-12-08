@@ -32,7 +32,7 @@ import { fail } from '../core/errors.ts';
 import { canonicalJson, MultisetDigest } from '../core/hash.ts';
 import { gzipLineWriter, readLines, type LineWriter } from '../core/lines.ts';
 
-export const INSTRUMENT_PUBLIC_TABLES = ['instruments', 'property_links', 'references', 'document_index'] as const;
+export const INSTRUMENT_PUBLIC_TABLES = ['instruments', 'property_links', 'references', 'reference_resolutions', 'document_index'] as const;
 export const INSTRUMENT_RESTRICTED_TABLES = ['parties'] as const;
 export type InstrumentPublicTable = (typeof INSTRUMENT_PUBLIC_TABLES)[number];
 export type InstrumentRestrictedTable = (typeof INSTRUMENT_RESTRICTED_TABLES)[number];

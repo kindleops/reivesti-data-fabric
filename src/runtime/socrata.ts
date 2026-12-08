@@ -75,8 +75,8 @@ export type SocrataViewMeta = {
   readonly columnsDigest: string;
   /**
    * The publisher's own row count, from the first column's cached contents
-   * (null + non-null). Advisory: Socrata recomputes it periodically, so a
-   * reconciliation that disagrees with it is reported, not silently trusted.
+   * (null + non-null). Advisory only — it lags: Socrata recomputes it on its
+   * own schedule. Reconciliation uses `countSocrataRows`; this sizes preflight.
    */
   readonly cachedRowCount: number | null;
 };
@@ -509,6 +509,41 @@ export async function downloadSocrataPaged(
     truthChangedDuringRead: truthChanged, truthLastModified: truth ?? '', pages, rows,
     byteLength, ms: Date.now() - started, url: firstUrl,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Authoritative row count
+// ---------------------------------------------------------------------------
+
+/**
+ * The publisher's row count as its query engine computes it
+ * (`$select=count(*)`), stamped with the X-SODA2-Truth-Last-Modified of the
+ * state it counted.
+ *
+ * The metadata's `cachedRowCount` is not this: Socrata refreshes that cache on
+ * its own schedule. For DF-0R's certified release it said 46,614,049 Parties
+ * rows while count(*) at the very truth timestamp the pages carried said
+ * 46,772,868 — the number of distinct :id rows retrieved.
+ */
+export type SocrataRowCount = { readonly count: number; readonly truthLastModified: string; readonly url: string };
+
+export function resourceCountUrl(domain: string, viewId: string): string {
+  assertDomainAndView(domain, viewId);
+  return `https://${domain}/resource/${viewId}.json?${new URLSearchParams({ $select: 'count(*)' }).toString()}`;
+}
+
+export async function countSocrataRows(meta: SocrataViewMeta, deps: SocrataDeps = {}): Promise<SocrataRowCount> {
+  const url = resourceCountUrl(meta.domain, meta.viewId);
+  // A count scans the table server-side; it gets the pages' outage window.
+  const countDeps: SocrataDeps = { ...deps, maxAttempts: deps.maxAttempts ?? PAGE_ATTEMPTS, maxDelayMs: deps.maxDelayMs ?? DEFAULT_MAX_DELAY_MS };
+  const { body, truth } = await politeRequest(url, async (r) => ({ body: (await r.json()) as unknown, truth: r.headers.get('x-soda2-truth-last-modified') }), countDeps);
+  if (truth === null) fail('PARSE', `${url}: no X-SODA2-Truth-Last-Modified header`);
+  const row = Array.isArray(body) && body.length === 1 && body[0] !== null && typeof body[0] === 'object' ? (body[0] as Record<string, unknown>) : null;
+  const values = row === null ? [] : Object.values(row);
+  const raw = values.length === 1 ? values[0] : undefined;
+  const count = typeof raw === 'string' && /^[0-9]+$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isSafeInteger(count)) fail('PARSE', `${url}: count(*) answered ${JSON.stringify(body).slice(0, 200)}`);
+  return { count, truthLastModified: truth, url };
 }
 
 // ---------------------------------------------------------------------------

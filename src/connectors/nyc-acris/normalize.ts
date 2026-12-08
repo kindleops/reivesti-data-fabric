@@ -27,7 +27,11 @@ import { ACRIS_BOROUGHS, parseAcrisDate, parseAcrisNumber } from './tables.ts';
 import { amountSemanticsOf, capabilityOfFamily, classifyAcrisDocType, partyRoleOf } from './taxonomy.ts';
 
 export const ACRIS_SOURCE_ID = NYC_ACRIS_SOURCE_ID;
-export const ACRIS_NORMALIZATION_VERSION = 'nyc_acris_norm_1';
+/**
+ * norm_2: reference resolution (CRFN, reel/page, DOCUMENT ID → the target
+ * document) as its own public table.
+ */
+export const ACRIS_NORMALIZATION_VERSION = 'nyc_acris_norm_2';
 
 /** Public plane. */
 export type AcrisInstrument = {
@@ -98,6 +102,116 @@ export type AcrisReference = {
   readonly toCrfn: string | null;
   readonly toReel: string | null;
 };
+
+/**
+ * A reference's target, resolved deterministically against every document in
+ * the same release. A reference names its target by DOCUMENT ID, else CRFN
+ * (City Register File Number, 2003 onward), else reel/page (older records,
+ * where one page may hold several documents). Exactly one candidate document
+ * → RESOLVED; several → AMBIGUOUS (never chosen between); none → NOT_FOUND
+ * (outside this release, or a quarantined document); no pointer → NO_TARGET.
+ */
+export type AcrisReferenceResolution = {
+  readonly referenceId: string;
+  readonly fromDocumentId: string;
+  readonly referenceType: AcrisReference['referenceType'];
+  readonly method: 'DOCUMENT_ID' | 'CRFN' | 'REEL' | 'NONE';
+  readonly state: 'RESOLVED' | 'AMBIGUOUS' | 'NOT_FOUND' | 'NO_TARGET';
+  readonly toDocumentId: string | null;
+  readonly toFamily: InstrumentFamily | null;
+  readonly candidates: number;
+  /** AMBIGUOUS only: the first ten candidate DOCUMENT IDs, sorted. */
+  readonly candidateDocumentIds: readonly string[];
+};
+
+/**
+ * Where every public field's value comes from. `copied`: a publisher text
+ * column, verbatim (trimmed). `derived`: a code from a closed vocabulary, a
+ * number, a date, a boolean, an id or a digest computed by this connector.
+ * The restricted-data audit searches the copied fields for party values; the
+ * sentinel proves the derived ones never depend on a party column. Exhaustive
+ * by type: adding a public field without classifying it does not compile.
+ */
+type Origin = 'copied' | 'derived';
+export const ACRIS_PUBLIC_FIELD_ORIGIN = {
+  instrument: {
+    instrumentId: 'derived', sourceId: 'derived', documentId: 'copied', crfn: 'copied', countyFips: 'derived',
+    recordedBorough: 'copied', documentTypeRaw: 'copied', family: 'derived', familyMapped: 'derived', partial: 'derived',
+    capability: 'derived', documentDate: 'derived', recordedAt: 'derived', modifiedAt: 'derived', amount: 'derived',
+    amountSemantics: 'derived', percentTransferred: 'derived', reel: 'copied', goodThrough: 'derived', lotCount: 'derived',
+    partyRoleCounts: 'derived', referenceCount: 'derived', contentDigest: 'derived',
+  } satisfies Record<keyof AcrisInstrument, Origin>,
+  link: {
+    instrumentId: 'derived', documentId: 'copied', ordinal: 'derived', lotCountyFips: 'derived', borough: 'copied',
+    block: 'derived', lot: 'derived', bbl: 'derived', propertyId: 'derived', linkState: 'derived', linkMethod: 'derived',
+    propertyType: 'copied', easement: 'derived', partialLot: 'copied', airRights: 'derived', subterraneanRights: 'derived',
+    streetNumber: 'copied', streetName: 'copied', unit: 'copied',
+  } satisfies Record<keyof AcrisPropertyLink, Origin>,
+  reference: {
+    referenceId: 'derived', fromInstrumentId: 'derived', fromDocumentId: 'copied', referenceType: 'derived',
+    toDocumentId: 'copied', toCrfn: 'copied', toReel: 'copied',
+  } satisfies Record<keyof AcrisReference, Origin>,
+};
+
+const copiedKeys = <T extends Record<string, Origin>>(m: T): string[] => Object.keys(m).filter((k) => m[k] === 'copied');
+const COPIED = {
+  instrument: copiedKeys(ACRIS_PUBLIC_FIELD_ORIGIN.instrument),
+  link: copiedKeys(ACRIS_PUBLIC_FIELD_ORIGIN.link),
+  reference: copiedKeys(ACRIS_PUBLIC_FIELD_ORIGIN.reference),
+};
+
+/** The document's copied public values, NUL-separated so no match can span two fields. */
+export function copiedPublicText(instrument: AcrisInstrument, links: readonly AcrisPropertyLink[], references: readonly AcrisReference[]): string {
+  const out: string[] = [];
+  const take = (o: Record<string, unknown>, keys: readonly string[]): void => {
+    for (const k of keys) { const v = o[k]; if (typeof v === 'string') out.push(v); }
+  };
+  take(instrument, COPIED.instrument);
+  for (const l of links) take(l, COPIED.link);
+  for (const r of references) take(r, COPIED.reference);
+  return out.join('\u0000');
+}
+
+// ---------------------------------------------------------------------------
+// Reference resolution keys
+// ---------------------------------------------------------------------------
+
+/** Digits only, leading zeros dropped; null for anything else, or zero. */
+function reelPart(v: string | undefined): string | null {
+  const t = (v ?? '').trim();
+  if (!/^[0-9]+$/.test(t)) return null;
+  const n = t.replace(/^0+/, '');
+  return n === '' ? null : n;
+}
+
+/**
+ * The keys a document can be found by: `D_<document id>`, `C_<crfn>`,
+ * `R_<borough>_<reel year>_<reel number>_<page>`. Characters [0-9A-Z_] only,
+ * so a key's prefix names a scratch bucket.
+ */
+export function documentResolutionKeys(instrument: AcrisInstrument): string[] {
+  const keys = [`D_${instrument.documentId}`];
+  if (instrument.crfn !== null && /^[0-9A-Z]+$/.test(instrument.crfn)) keys.push(`C_${instrument.crfn}`);
+  if (instrument.reel !== null) {
+    const [yr, nbr, pg] = instrument.reel.split('/');
+    const b = reelPart(instrument.recordedBorough); const y = reelPart(yr); const n = reelPart(nbr); const p = reelPart(pg);
+    if (b !== null && y !== null && n !== null && p !== null) keys.push(`R_${b}_${y}_${n}_${p}`);
+  }
+  return keys;
+}
+
+/** The one key a reference names its target by (DOCUMENT ID, else CRFN, else reel/page), or null. */
+export function referenceResolutionKey(r: AcrisReference): { key: string; method: 'DOCUMENT_ID' | 'CRFN' | 'REEL' } | null {
+  if (r.toDocumentId !== null && /^[0-9A-Z_]+$/.test(r.toDocumentId)) return { key: `D_${r.toDocumentId}`, method: 'DOCUMENT_ID' };
+  if (r.toCrfn !== null && /^[0-9A-Z]+$/.test(r.toCrfn)) return { key: `C_${r.toCrfn}`, method: 'CRFN' };
+  if (r.toReel !== null) {
+    // toReel is year/borough/number/page, as the References table orders them.
+    const [yr, borough, nbr, pg] = r.toReel.split('/');
+    const b = reelPart(borough); const y = reelPart(yr); const n = reelPart(nbr); const p = reelPart(pg);
+    if (b !== null && y !== null && n !== null && p !== null) return { key: `R_${b}_${y}_${n}_${p}`, method: 'REEL' };
+  }
+  return null;
+}
 
 /** Restricted plane only. */
 export type AcrisParty = {

@@ -135,8 +135,8 @@ export type BucketSet = {
   readonly dir: string;
 };
 
-function bucketKeyOf(documentId: string): string {
-  const prefix = documentId.slice(0, BUCKET_PREFIX_CHARS);
+function bucketKeyOf(documentId: string, prefixChars: number): string {
+  const prefix = documentId.slice(0, prefixChars);
   // File-safe: document ids are [0-9A-Z_], so the prefix already is.
   if (!/^[0-9A-Z_]+$/.test(prefix)) fail('PARSE', `document id prefix ${JSON.stringify(prefix)} is not file-safe`);
   return prefix;
@@ -144,7 +144,8 @@ function bucketKeyOf(documentId: string): string {
 
 const BUCKET_FLUSH_CHARS = 1 << 20;
 
-export async function createBucketSet(dir: string): Promise<BucketSet> {
+/** `prefixChars`: how much of the key names its bucket (default 4: a document id's year). */
+export async function createBucketSet(dir: string, prefixChars = BUCKET_PREFIX_CHARS): Promise<BucketSet> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const writers = new Map<string, LineWriter>();
   const buffers = new Map<string, { lines: string[]; chars: number }>();
@@ -167,7 +168,7 @@ export async function createBucketSet(dir: string): Promise<BucketSet> {
   return {
     dir,
     write(documentId, line) {
-      const key = bucketKeyOf(documentId);
+      const key = bucketKeyOf(documentId, prefixChars);
       let buf = buffers.get(key);
       if (buf === undefined) { buf = { lines: [], chars: 0 }; buffers.set(key, buf); }
       buf.lines.push(line);
