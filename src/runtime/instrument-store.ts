@@ -96,7 +96,17 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
     restrictedRoot,
     async begin(generation) {
       if (!/^gen-[0-9a-z_-]+$/.test(generation)) fail('CONFIG', `"${generation}" is not a generation name`);
-      const writers = new Map<string, { w: LineWriter; d: MultisetDigest; rows: number }>();
+      const writers = new Map<string, { w: LineWriter; d: MultisetDigest; rows: number; buf: string[]; chars: number }>();
+      // Lines are buffered and written ~1 MiB at a time: one awaited write per
+      // block, not per row (the plane takes ~110 million rows for ACRIS).
+      const FLUSH_CHARS = 1 << 20;
+      const flush = async (e: { w: LineWriter; buf: string[]; chars: number }): Promise<void> => {
+        if (e.buf.length === 0) return;
+        const block = e.buf.join('\n');
+        e.buf = [];
+        e.chars = 0;
+        await e.w.write(block);
+      };
       const scopesSeen = new Set<string>();
       const open = async (root: string, scopeId: string, table: string, restricted: boolean) => {
         const key = `${restricted ? 'r' : 'p'}|${scopeId}|${table}`;
@@ -104,7 +114,7 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
         if (entry === undefined) {
           const dir = join(scopeDir(root, scopeId), generation);
           await mkdir(dir, { recursive: true, mode: 0o700 });
-          entry = { w: gzipLineWriter(createWriteStream(join(dir, `${table}.ndjson.gz`), { mode: restricted ? 0o600 : 0o644 })), d: new MultisetDigest(), rows: 0 };
+          entry = { w: gzipLineWriter(createWriteStream(join(dir, `${table}.ndjson.gz`), { mode: restricted ? 0o600 : 0o644 })), d: new MultisetDigest(), rows: 0, buf: [], chars: 0 };
           writers.set(key, entry);
           scopesSeen.add(scopeId);
         }
@@ -115,15 +125,17 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
         async write(scopeId, table, line) {
           const e = await open(publicRoot, scopeId, table, false);
           e.d.add(line); e.rows += 1;
-          await e.w.write(line);
+          e.buf.push(line); e.chars += line.length + 1;
+          if (e.chars >= FLUSH_CHARS) await flush(e);
         },
         async writeRestricted(scopeId, table, line) {
           const e = await open(restrictedRoot, scopeId, table, true);
           e.d.add(line); e.rows += 1;
-          await e.w.write(line);
+          e.buf.push(line); e.chars += line.length + 1;
+          if (e.chars >= FLUSH_CHARS) await flush(e);
         },
         async commit(meta, scopes = []) {
-          for (const e of writers.values()) await e.w.close();
+          for (const e of writers.values()) { await flush(e); await e.w.close(); }
           const manifests: InstrumentScopeManifest[] = [];
           for (const scopeId of [...new Set([...scopesSeen, ...scopes])].sort()) {
             const summary = (restricted: boolean, table: string): TableSummary => {
@@ -152,7 +164,7 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
           return manifests;
         },
         async abort() {
-          for (const e of writers.values()) await e.w.close().catch(() => {});
+          for (const e of writers.values()) await e.w.close().catch(() => 0);
           for (const scopeId of scopesSeen) {
             await rm(join(scopeDir(publicRoot, scopeId), generation), { recursive: true, force: true });
             await rm(join(scopeDir(restrictedRoot, scopeId), generation), { recursive: true, force: true });

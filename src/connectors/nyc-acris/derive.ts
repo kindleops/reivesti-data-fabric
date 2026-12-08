@@ -55,7 +55,7 @@ export type TableStageStats = {
 export async function stageTable(
   table: Exclude<AcrisTableName, 'control_codes'>,
   lines: AsyncIterable<string>,
-  emit: (documentId: string, line: string) => Promise<void>,
+  emit: (documentId: string, line: string) => Promise<void> | void,
 ): Promise<TableStageStats> {
   const spec = ACRIS_TABLES[table];
   const stats: TableStageStats = {
@@ -90,7 +90,8 @@ export async function stageTable(
     const g = goodThrough ?? 'null';
     stats.goodThroughHistogram[g] = (stats.goodThroughHistogram[g] ?? 0) + 1;
     if (goodThrough !== null && (stats.maxGoodThrough === null || goodThrough > stats.maxGoodThrough)) stats.maxGoodThrough = goodThrough;
-    await emit(documentId, `${documentId}\t${spec.rank}\t${JSON.stringify(cells)}`);
+    const flushing = emit(documentId, `${documentId}\t${spec.rank}\t${JSON.stringify(cells)}`);
+    if (flushing !== undefined) await flushing;
   }
   if (pending !== '') fail('PARSE', `${table}: the export ends inside a quoted field`);
   if (header) fail('PARSE', `${table}: the export is empty (no header)`);
@@ -104,7 +105,11 @@ export async function stageTable(
 export const BUCKET_PREFIX_CHARS = 4;
 
 export type BucketSet = {
-  write(documentId: string, line: string): Promise<void>;
+  /**
+   * Buffers the line in its bucket; returns a promise only when that bucket's
+   * buffer is flushed (≈ 1 MiB at a time), so the hot path awaits nothing.
+   */
+  write(documentId: string, line: string): Promise<void> | void;
   close(): Promise<void>;
   /** Bucket keys in ascending order (after close). */
   keys(): readonly string[];
@@ -120,25 +125,43 @@ function bucketKeyOf(documentId: string): string {
   return prefix;
 }
 
+const BUCKET_FLUSH_CHARS = 1 << 20;
+
 export async function createBucketSet(dir: string): Promise<BucketSet> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const writers = new Map<string, LineWriter>();
+  const buffers = new Map<string, { lines: string[]; chars: number }>();
   let closed: string[] | null = null;
   const path = (key: string): string => join(dir, `b-${key}.ndjson.gz`);
+  const flush = async (key: string): Promise<void> => {
+    const buf = buffers.get(key);
+    if (buf === undefined || buf.lines.length === 0) return;
+    let w = writers.get(key);
+    if (w === undefined) {
+      w = gzipLineWriter(createWriteStream(path(key), { mode: 0o600, flags: 'a' }));
+      writers.set(key, w);
+    }
+    // One write per ~1 MiB block: the writer appends the final newline.
+    const block = buf.lines.join('\n');
+    buf.lines = [];
+    buf.chars = 0;
+    await w.write(block);
+  };
   return {
     dir,
-    async write(documentId, line) {
+    write(documentId, line) {
       const key = bucketKeyOf(documentId);
-      let w = writers.get(key);
-      if (w === undefined) {
-        w = gzipLineWriter(createWriteStream(path(key), { mode: 0o600, flags: 'a' }));
-        writers.set(key, w);
-      }
-      await w.write(line);
+      let buf = buffers.get(key);
+      if (buf === undefined) { buf = { lines: [], chars: 0 }; buffers.set(key, buf); }
+      buf.lines.push(line);
+      buf.chars += line.length + 1;
+      return buf.chars >= BUCKET_FLUSH_CHARS ? flush(key) : undefined;
     },
     async close() {
+      for (const key of buffers.keys()) await flush(key);
       for (const w of writers.values()) await w.close();
       writers.clear();
+      buffers.clear();
       const names = await readdir(dir);
       closed = names.filter((n) => n.startsWith('b-') && n.endsWith('.ndjson.gz'))
         .map((n) => n.slice(2, -'.ndjson.gz'.length)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));

@@ -164,6 +164,23 @@ export type AcrisRunReport = {
     readonly referenceRows: number;
     readonly orphanChildRows: number;
   } | null;
+  /**
+   * Restricted-data audit over every emitted document. Stage one: a party value
+   * (name, address line) found in the document's PUBLIC rows. Each such hit
+   * must be explained by the document's own public source columns (a lot's
+   * street address that equals an owner's mailing line). Unexplained hits are
+   * leaks and must be zero. Sentinel: every Nth document is re-normalized with
+   * every party value replaced, and its public rows must be byte-identical.
+   */
+  readonly leakAudit: {
+    readonly documentsInspected: number;
+    readonly partyValuesSearched: number;
+    readonly foundInPublicRows: number;
+    readonly explainedByPublicColumns: number;
+    readonly leaks: number;
+    readonly sentinelDocuments: number;
+    readonly sentinelLeaks: number;
+  } | null;
   readonly controlCodes: { readonly published: number; readonly mapped: number; readonly unmappedPublished: readonly string[] } | null;
   readonly generation: string | null;
   readonly manifests: readonly InstrumentScopeManifest[];
@@ -273,7 +290,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     try { return await f(); } finally { timings[label] = (timings[label] ?? 0) + (Date.now() - t0); }
   };
   const empty = (outcome: AcrisRunReport['outcome'], reason: string, release: AcrisReleaseManifest | null = null, capacity: CapacityVerdict | null = null): AcrisRunReport => ({
-    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, controlCodes: null,
+    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, leakAudit: null, controlCodes: null,
     generation: null, manifests: [], outputDigest: null, linkage: [], changes: [], capacity, timings, memory: mem.stop(),
   });
 
@@ -445,6 +462,8 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       lotRows: 0, partyRows: 0, referenceRows: 0, orphanChildRows: 0,
     };
     const bump = (o: Record<string, number>, k: string, n = 1): void => { o[k] = (o[k] ?? 0) + n; };
+    const audit = { documentsInspected: 0, partyValuesSearched: 0, foundInPublicRows: 0, explainedByPublicColumns: 0, leaks: 0, sentinelDocuments: 0, sentinelLeaks: 0 };
+    const SENTINEL_EVERY = 10;
     const sortOptions = { chunkLines: options.sortChunkLines ?? 400_000, scratchDir: join(scratch, 'sort') };
     try {
       await time('join_normalize_write', async () => {
@@ -463,6 +482,28 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
           bump(counts.byCounty, doc.instrument.countyFips);
           if (doc.instrument.capability !== null) bump(counts.byCapability, doc.instrument.capability);
           if (!doc.instrument.familyMapped) bump(counts.unmappedDocTypes, doc.instrument.documentTypeRaw);
+          // --- restricted-data audit (aggregate only; no value is ever logged) ---
+          const publicText = canonicalJson([doc.instrument, doc.links, doc.references]);
+          const publicSource = JSON.stringify([group.masters, group.legals, group.references]);
+          audit.documentsInspected += 1;
+          for (const party of doc.parties) {
+            for (const v of [party.name, party.address1, party.address2]) {
+              if (v === null || v.length < 4) continue;
+              audit.partyValuesSearched += 1;
+              if (!publicText.includes(v)) continue;
+              audit.foundInPublicRows += 1;
+              if (publicSource.includes(v)) audit.explainedByPublicColumns += 1; else audit.leaks += 1;
+            }
+          }
+          if (counts.emitted % SENTINEL_EVERY === 0 && group.parties.length > 0) {
+            audit.sentinelDocuments += 1;
+            const masked = normalizeAcrisDocument({
+              ...group,
+              parties: group.parties.map((p) => p.map((c, i) => (i >= 3 && i <= 9 ? (c === '' ? '' : `SENTINEL_${i}`) : c))),
+            });
+            if (masked.kind !== 'DOCUMENT' || canonicalJson([{ ...masked.instrument, contentDigest: '' }, masked.links, masked.references])
+              !== canonicalJson([{ ...doc.instrument, contentDigest: '' }, doc.links, doc.references])) audit.sentinelLeaks += 1;
+          }
           await writer.write(scope, 'instruments', canonicalJson(doc.instrument));
           await writer.write(scope, 'document_index', `${doc.instrument.documentId}\t${doc.instrument.contentDigest}`);
           for (const l of doc.links) await writer.write(scope, 'property_links', canonicalJson(l));
@@ -500,7 +541,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     }
     return {
       runId, outcome: 'INGESTED', reason: `release ${release.referencePeriod} ingested`, release: manifest, consistency,
-      stage: stageReport, reconciliation, documents: counts, controlCodes, generation, manifests, outputDigest,
+      stage: stageReport, reconciliation, documents: counts, leakAudit: audit, controlCodes, generation, manifests, outputDigest,
       linkage, changes, capacity, timings, memory: mem.stop(),
     };
   } finally {
