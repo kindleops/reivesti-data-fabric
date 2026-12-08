@@ -647,6 +647,39 @@ test('staging: a line waiting in a rarely-fed bucket pins no read chunk (the DF-
   assert.ok(peak < 24 * 1024 * 1024, `heap grew ${(peak / 1e6).toFixed(1)} MB while staging ${CHUNKS} chunks`);
 });
 
+test('buckets: a key line built from a slice of a wide joined line pins nothing, and many buckets share one buffer bound (the DF-0R resolution-key OOM)', async () => {
+  const { createBucketSet } = await import('../src/connectors/nyc-acris/derive.ts');
+  const { setFlagsFromString } = await import('node:v8');
+  const { runInNewContext } = await import('node:vm');
+  setFlagsFromString('--expose-gc');
+  const gc = runInNewContext('gc') as () => void;
+  setFlagsFromString('--no-expose-gc');
+  const heap = (): number => { gc(); gc(); return process.memoryUsage().heapUsed; };
+  // As in the join: the document id is sliced from a ~4 KB joined line (a
+  // Parties-wide row), and the short key line written for it is a template
+  // over that slice. 60 rarely-fed buckets each receive ~40-character lines.
+  const dir = join(tempRoot('df-acris-bk2-'), 'b');
+  const buckets = await createBucketSet(dir, 6, 256 * 1024);
+  const before = heap();
+  let peak = 0;
+  const N = 60_000;
+  for (let i = 0; i < N; i++) {
+    const wide = `${String(1960 + (i % 60))}${String(i).padStart(12, '0')}\t2\t${'P'.repeat(4000)}${i}`;
+    const documentId = wide.slice(0, wide.indexOf('\t'));
+    const key = `D_${documentId}`;
+    const w = buckets.write(key, `${key}\t0\t${documentId}\tMORTGAGE`);
+    if (w !== undefined) await w;
+    if (i % 10_000 === 9_999) peak = Math.max(peak, heap() - before);
+  }
+  // Retaining the wide parents would be ~240 MB; the 256 KiB total bound flushed long before.
+  assert.ok(peak < 16 * 1024 * 1024, `heap grew ${(peak / 1e6).toFixed(1)} MB buffering ${N} key lines over 60 buckets`);
+  await buckets.close();
+  assert.equal(buckets.keys().length, 60);
+  let lines = 0;
+  for (const k of buckets.keys()) for await (const l of buckets.lines(k)) { assert.ok(l.startsWith(`${k}`)); lines += 1; }
+  assert.equal(lines, N);
+});
+
 test('paging: a table that changes between pages is refused; the export and page forms stage to identical lines', async () => {
   const root = tempRoot('df-acris-');
   await estate(root);

@@ -135,7 +135,7 @@ export type BucketSet = {
   readonly dir: string;
 };
 
-function bucketKeyOf(documentId: string, prefixChars: number): string {
+export function bucketKeyOf(documentId: string, prefixChars: number): string {
   const prefix = documentId.slice(0, prefixChars);
   // File-safe: document ids are [0-9A-Z_], so the prefix already is.
   if (!/^[0-9A-Z_]+$/.test(prefix)) fail('PARSE', `document id prefix ${JSON.stringify(prefix)} is not file-safe`);
@@ -144,16 +144,26 @@ function bucketKeyOf(documentId: string, prefixChars: number): string {
 
 const BUCKET_FLUSH_CHARS = 1 << 20;
 
-/** `prefixChars`: how much of the key names its bucket (default 4: a document id's year). */
-export async function createBucketSet(dir: string, prefixChars = BUCKET_PREFIX_CHARS): Promise<BucketSet> {
+/** All buckets together never buffer more than this before the fullest is flushed. */
+export const BUCKET_TOTAL_BUFFER_CHARS = 32 << 20;
+
+/**
+ * `prefixChars`: how much of the key names its bucket (default 4: a document
+ * id's year). Memory is bounded twice: per bucket (≈ 1 MiB, then flushed) and
+ * across buckets (`totalBufferChars`, then the fullest bucket is flushed), so
+ * the bound holds however many buckets the keys spread over.
+ */
+export async function createBucketSet(dir: string, prefixChars = BUCKET_PREFIX_CHARS, totalBufferChars = BUCKET_TOTAL_BUFFER_CHARS): Promise<BucketSet> {
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const writers = new Map<string, LineWriter>();
   const buffers = new Map<string, { lines: string[]; chars: number }>();
   let closed: string[] | null = null;
+  let buffered = 0;
   const path = (key: string): string => join(dir, `b-${key}.ndjson.gz`);
   const flush = async (key: string): Promise<void> => {
     const buf = buffers.get(key);
     if (buf === undefined || buf.lines.length === 0) return;
+    buffered -= buf.chars;
     let w = writers.get(key);
     if (w === undefined) {
       w = gzipLineWriter(createWriteStream(path(key), { mode: 0o600, flags: 'a' }));
@@ -171,15 +181,29 @@ export async function createBucketSet(dir: string, prefixChars = BUCKET_PREFIX_C
       const key = bucketKeyOf(documentId, prefixChars);
       let buf = buffers.get(key);
       if (buf === undefined) { buf = { lines: [], chars: 0 }; buffers.set(key, buf); }
-      buf.lines.push(line);
+      // Copied flat: a caller's line is often a template over slices of a far
+      // longer string (a document id sliced from a joined Parties line), and a
+      // buffered slice keeps its whole parent alive. Counted in characters,
+      // the buffers looked small while the heap behind them filled (DF-0R:
+      // resolution keys exhausted a 1 GiB heap at 7.3 million documents).
+      buf.lines.push(flatString(line));
       buf.chars += line.length + 1;
-      return buf.chars >= BUCKET_FLUSH_CHARS ? flush(key) : undefined;
+      buffered += line.length + 1;
+      if (buf.chars >= BUCKET_FLUSH_CHARS) return flush(key);
+      if (buffered >= totalBufferChars) {
+        let fullest = key;
+        let most = 0;
+        for (const [k, b] of buffers) if (b.chars > most) { most = b.chars; fullest = k; }
+        return flush(fullest);
+      }
+      return undefined;
     },
     async close() {
       for (const key of buffers.keys()) await flush(key);
       for (const w of writers.values()) await w.close();
       writers.clear();
       buffers.clear();
+      buffered = 0;
       const names = await readdir(dir);
       closed = names.filter((n) => n.startsWith('b-') && n.endsWith('.ndjson.gz'))
         .map((n) => n.slice(2, -'.ndjson.gz'.length)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
