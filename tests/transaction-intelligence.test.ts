@@ -149,13 +149,15 @@ test('semantics: every classified registered source exists, and the registry\'s 
       assert.ok(REGISTERED_SOURCE_SEMANTICS[m.sourceId], `${m.sourceId} is unclassified`);
     }
   }
-  // eCRV's mapping claims deed and mortgage; a transfer declaration supports
-  // neither. DF-0Q reports this and does not edit the registry (no coverage change).
+  // DF-0Q reported that eCRV's mapping claimed deed and mortgage, which a
+  // transfer declaration supports neither of; DF-0Q.1 corrected the registry.
+  // No registered mapping may overclaim its semantic class again.
   const findings = registrySemanticFindings(registry.mappings);
-  assert.deepEqual(
-    findings.map((f) => [f.sourceId, [...f.overclaimed].sort()]),
-    [['mn_dor_ecrv_weekly_sales_extract', ['deed', 'mortgage']]],
-  );
+  assert.deepEqual(findings.map((f) => [f.sourceId, [...f.overclaimed].sort()]), []);
+  const ecrv = registry.mapping('mn_ecrv__all_mn_counties');
+  assert.equal(ecrv.capabilities.includes('deed'), false);
+  assert.equal(ecrv.capabilities.includes('mortgage'), false);
+  assert.equal(ecrv.capabilities.includes('sale_economics'), true);
 });
 
 // ---------------------------------------------------------------------------
@@ -261,6 +263,23 @@ test('priority: a legal ceiling removes only the barred capability, and a source
   assert.deepEqual(deeds.transactionCapabilities, ['deed']);
 });
 
+test('priority: a legally barred cell is neither gap nor coverage (Texas economics beside Florida)', () => {
+  const both = transactionPriority(verified({
+    scope: { kind: 'states', stateCodes: ['TX', 'FL'] }, capabilities: ['sale_economics'], transactionSemantics: ['ASSESSOR_SALE_OBSERVATION'],
+  }), registry);
+  assert.deepEqual(both.transactionCapabilities, ['sale_economics'], 'Florida keeps the capability alive');
+  assert.equal(both.components.gapClosure, 0, 'Florida economics is covered and Texas economics cannot be a gap');
+  const deeds = transactionPriority(verified({ scope: { kind: 'states', stateCodes: ['TX', 'FL'] } }), registry);
+  assert.equal(deeds.components.gapClosure, 1, 'Texas and Florida deeds are both recordable and both uncovered');
+});
+
+test('priority: manual delivery in the cost field excludes, whatever the acquisition field claims', () => {
+  const manual = transactionPriority(verified({ costHypothesis: 'FREE_MANUAL_DELIVERY', acquisitionHypothesis: 'AUTOMATED_API' }), registry);
+  assert.equal(manual.eligibility, 'EXCLUDED');
+  assert.equal(manual.score, 0);
+  assert.equal(transactionPriority(verified({ costHypothesis: 'FREE_API' }), registry).eligibility, 'PROMOTABLE');
+});
+
 test('priority: what a record means moves the score — a deed index outranks a roll echo, all else equal', () => {
   const deed = transactionPriority(verified(), registry);
   const echo = transactionPriority(verified({ capabilities: ['sale_observation'], transactionSemantics: ['TAX_ROLL_SALE_ECHO'] }), registry);
@@ -313,8 +332,21 @@ test('cli: df sources transactions reports the queue and the registry finding wi
   const cli = join(import.meta.dirname, '..', 'src', 'cli', 'df.ts');
   const report = JSON.parse(execFileSync(process.execPath, ['--no-warnings', cli, 'sources', 'transactions'], {
     env: { ...process.env, DF_VAR: tempRoot('df-txq-') },
-  }).toString()) as { ranked: { sourceName: string; eligibility: string }[]; registrySemanticFindings: { sourceId: string }[] };
+  }).toString()) as {
+    ranked: { candidateId: string; sourceName: string; eligibility: string; verification: string }[];
+    registrySemanticFindings: { sourceId: string }[];
+    unresearchedLeads: string[];
+    researchedWithoutTransactionCapability: { candidateId: string; disposition: string }[];
+  };
   assert.ok(report.ranked.length >= NATIONAL_TRANSACTION_CANDIDATES.length);
-  assert.ok(report.ranked.every((r) => r.eligibility !== 'PROMOTABLE'));
-  assert.deepEqual(report.registrySemanticFindings.map((f) => f.sourceId), ['mn_dor_ecrv_weekly_sales_extract']);
+  // DF-0Q.1: research is folded in. Only evidence-verified candidates may be promotable,
+  // and every DF-0Q lead was addressed by a research record.
+  assert.ok(report.ranked.every((r) => r.eligibility !== 'PROMOTABLE' || r.verification === 'VERIFIED_LIVE' || r.verification === 'VERIFIED'));
+  for (const lead of NATIONAL_TRANSACTION_CANDIDATES) assert.ok(!report.unresearchedLeads.includes(lead.candidateId), lead.sourceName);
+  // Every original transaction lead has a visible disposition: ranked, or listed
+  // as researched without a supportable transaction capability.
+  const shown = new Set([...report.ranked.map((r) => r.candidateId), ...report.researchedWithoutTransactionCapability.map((r) => r.candidateId)]);
+  for (const lead of NATIONAL_TRANSACTION_CANDIDATES) assert.ok(shown.has(lead.candidateId), lead.sourceName);
+  // DF-0Q.1 corrected the one finding DF-0Q reported (eCRV deed/mortgage).
+  assert.deepEqual(report.registrySemanticFindings.map((f) => f.sourceId), []);
 });

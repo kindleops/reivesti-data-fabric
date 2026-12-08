@@ -73,7 +73,10 @@ import { LEGAL_CAPABILITY_LIMITS, PLATFORM_FAMILIES, SOURCE_CANDIDATES } from '.
 import { candidateJurisdictionCount, rankCatalogue } from '../discovery/rank.ts';
 import { NATIONAL_TRANSACTION_CANDIDATES } from '../discovery/national-catalogue.ts';
 import { rankTransactionCandidates, TRANSACTION_WEIGHTS } from '../discovery/transaction-priority.ts';
-import { registrySemanticFindings } from '../discovery/transaction-semantics.ts';
+import { TRANSACTION_CAPABILITIES, registrySemanticFindings } from '../discovery/transaction-semantics.ts';
+import {
+  applyResearch, dispositionConsistency, dispositionCounts as researchDispositionCounts, droppedTransactionLeads, loadJurisdictionMatrix, loadResearchRecords,
+} from '../discovery/research-evidence.ts';
 import { createPartitionStore } from '../runtime/partition-store.ts';
 import { globalDigest } from '../canonical/partitions.ts';
 import type { Connector, StreamingConnector } from '../runtime/connector.ts';
@@ -213,12 +216,44 @@ async function main(): Promise<number> {
       if (sub === 'transactions') {
         // DF-0Q: the transaction-priority research queue. Separate from `rank`
         // on purpose; reaches no publisher.
+        // DF-0Q.1: the leads with the live research folded in (lead ids kept);
+        // a lead no record addressed is still its DF-0Q hypothesis.
+        const leads = [...NATIONAL_TRANSACTION_CANDIDATES, ...SOURCE_CANDIDATES];
+        const records = loadResearchRecords();
+        const applied = applyResearch(leads, records);
         out({
           gate: 'PROMOTABLE needs every discovery gate evidenced; EXCLUDED is never scored; '
-            + 'DF-0Q leads are UNVERIFIED hypotheses with no evidence',
+            + 'research evidence (reference/national-source-research) is folded onto the DF-0Q leads; '
+            + 'promotable is a research verdict, not registration',
           weights: TRANSACTION_WEIGHTS,
           registrySemanticFindings: registrySemanticFindings(registry.mappings),
-          ranked: rankTransactionCandidates([...SOURCE_CANDIDATES, ...NATIONAL_TRANSACTION_CANDIDATES], registry),
+          unresearchedLeads: applied.unresearchedLeads,
+          ranked: rankTransactionCandidates(applied.candidates, registry),
+          // Leads the evidence left with no supportable transaction capability:
+          // shown with their disposition, never dropped silently.
+          researchedWithoutTransactionCapability: droppedTransactionLeads(
+            leads, applied, records, (cap) => TRANSACTION_CAPABILITIES.has(cap as never)),
+        });
+        return 0;
+      }
+      if (sub === 'research') {
+        // DF-0Q.1: the evidence itself — dispositions, the checks that hold them
+        // to their evidence, and the 51-jurisdiction matrix. Reaches no publisher.
+        const records = loadResearchRecords();
+        const matrix = loadJurisdictionMatrix();
+        out({
+          retrievedAt: '2026-12-08',
+          dispositions: researchDispositionCounts(records),
+          consistencyFindings: dispositionConsistency(records),
+          verifiedAutomated: records.filter((r) => r.verdict === 'VERIFIED_AUTOMATED')
+            .map((r) => ({ key: r.key, authority: r.authority, capabilities: r.capabilities, states: r.jurisdiction.states })),
+          matrix: matrix.map((row) => ({
+            state: row.state,
+            completeness: row.completeness,
+            strongestCandidateKey: row.strongestCandidateKey,
+            categories: Object.fromEntries(Object.entries(row.categories).map(([k, v]) => [k, v.status])),
+          })),
+          caveat: 'NONE_FOUND_IN_SEARCH means no eligible source was found in this search, not that none exists',
         });
         return 0;
       }
@@ -1070,7 +1105,8 @@ async function main(): Promise<number> {
           '',
           '  df sources candidates                             researched source candidates',
           '  df sources rank                                   zero-cost priority ranking',
-          '  df sources transactions                           transaction-priority research queue (DF-0Q)',
+          '  df sources transactions                           transaction-priority research queue (DF-0Q, evidence folded in)',
+          '  df sources research                               DF-0Q.1 live research: dispositions, checks, 51-jurisdiction matrix',
           '  df sources inspect <id|name>                      one candidate with its evidence',
           '  df sources verify <id|name>                       what a candidate still needs to be promotable',
           '  df sources platforms                              shared source-platform families',

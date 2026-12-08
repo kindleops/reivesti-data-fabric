@@ -127,6 +127,11 @@ const STATE_OF_COUNTY: ReadonlyMap<string, string> = new Map(
     .map((j): [string, string] => [j.jurisdictionId, j.stateCode as string]),
 );
 
+function legallyBarred(state: string | undefined, cap: Capability): boolean {
+  return state !== undefined
+    && LEGAL_CAPABILITY_LIMITS.some((l) => l.stateCodes.includes(state) && l.capabilities.includes(cap));
+}
+
 /** Drops a capability only when EVERY state the candidate reaches is legally barred from it. */
 function legallyAvailable(capabilities: readonly Capability[], counties: readonly string[]): readonly Capability[] {
   const states = new Set(counties.map((id) => STATE_OF_COUNTY.get(id)).filter((s): s is string => s !== undefined));
@@ -198,6 +203,8 @@ export function transactionPriority(candidate: SourceCandidate, registry: Regist
     const dashboard = DASHBOARD_OF[cap];
     const covered = dashboard === undefined ? new Set<string>() : automatedCoreCounties(registry, dashboard);
     for (const county of counties) {
+      // A cell the law bars (Texas sale economics) is neither a gap nor coverage.
+      if (legallyBarred(STATE_OF_COUNTY.get(county), cap)) continue;
       cells += 1;
       if (!covered.has(county)) uncovered += 1;
     }

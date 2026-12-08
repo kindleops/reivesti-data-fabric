@@ -1,14 +1,42 @@
-# National source intelligence — recorded transactions (DF-0Q)
+# National source intelligence — recorded transactions (DF-0Q, DF-0Q.1)
 
-**Status: PARTIAL.** The repository-side work is complete; the official-source
-verification the brief asks for (§5, top 10–15 candidates) **could not be done**,
-because no agent available to this phase can reach the internet (§0). Nothing
-external is claimed as verified.
+**Status: COMPLETE (DF-0Q.1).** DF-0Q (PR #7) built the semantic model, the
+transaction-priority score and 27 leads, but could not reach the internet, so
+every external claim was a hypothesis. **DF-0Q.1 verified them live** from an
+Anthropic cloud container on 2026-12-08: every lead now carries researched
+evidence, 138 research records span all 50 states and DC, and 21 pass the
+existing promotion gate as verified free automated sources. The **initial
+nationwide reconnaissance is complete** (51 of 51 jurisdictions dispositioned);
+**25 jurisdictions are COMPLETE and 26 require further research**
+(`reference/national-source-research/further-research.json`; roadmap §8.1).
 
-A discovery and planning phase. **No source was activated, nothing was ingested,
-no coverage claim and no canonical count changed.** This document is the phase's
-report; the code that came with it makes its central claims executable
-(`tests/transaction-intelligence.test.ts`).
+**No source was activated, nothing was ingested, no coverage claim and no
+canonical count changed** (260 automated-core parcel jurisdictions; 22,754,931
+separately certified identities).
+
+| Document | What it holds |
+|---|---|
+| `NATIONAL-ACQUISITION-ROADMAP.md` | method and its limits, the Sentry review, reconciled counts, the re-ranked top 15, best source per category, platform families (verified vs hypothetical reuse), **the DF-0R recommendation (NYC ACRIS)**, the 51-jurisdiction matrix |
+| `RECORDED-INSTRUMENT-ACQUISITION.md` | recorded instruments, mortgages, liens, foreclosure and tax distress: what is verified, what is closed and why |
+| `reference/national-source-research/` | the evidence: `candidates.json` (138 records, each claim with URL, verbatim quote and retrieval date), `jurisdiction-matrix.json` (51 rows), `platform-findings.json`, `sentry-adjudications.json` |
+
+## DF-0Q.1 — what supersedes what below
+
+| DF-0Q section | Superseded by |
+|---|---|
+| §0 (no web access; Mac execution) | DF-0Q.1 ran in the cloud with live HTTPS; see the roadmap §1 |
+| §3 F4 (eCRV claims `deed`/`mortgage`) | **fixed**: the eCRV mapping now claims `transfer`, `sale_economics`, `parcel`, `contact_enrichment`; `registrySemanticFindings` is empty; a regression test holds that inactive, blocked, manual and paid mappings cannot raise any active capability total |
+| §5 national survey (hypotheses) | the 51-row matrix in the roadmap §8, each cell with its records and URL |
+| §10 queue (all `UNVERIFIED`) | `df sources transactions` now ranks the lead ids with research folded in (`applyResearch`); same `transactionPriority`, same eligibility gate |
+| §10 top-15 verification set | the roadmap §3 (24 deep-verified, re-ranked) |
+| §11 DF-0R recommendation | the roadmap §6: **NYC ACRIS** recorded-instrument connector (not started) |
+
+Two review findings on PR #7 were fixed in DF-0Q.1: `knownNonAutomated` now
+treats `FREE_MANUAL_DELIVERY` as manual (matching the registry's acquisition
+gate), and gap closure no longer counts legally barred cells (Texas sale
+economics) as gaps.
+
+The DF-0Q text follows unchanged as the record of that phase.
 
 ---
 
@@ -17,8 +45,8 @@ report; the code that came with it makes its central claims executable
 | | |
 |---|---|
 | Revision | worked on `40c7435f80ac2ecdf823f49e1b43e0a7ea5c42b7` (PR #6 merge, DF-0P Florida). **Confirmed current**: `git ls-remote origin refs/heads/main` returned this SHA after operator approval — `main` had not moved. |
-| Execution location | **The owner's Mac, not a cloud clone.** This session runs in a worktree under `/Users/ryankindle/.agent-command/worktrees/`. The cloud-only requirement in the brief was **not satisfied**; the orchestrator, not this agent, chose the location. |
-| Web access — tested, not assumed | **None, in every route available.** (1) This session: no fetch, search or browser tool; `curl` to a public metadata URL **denied** by the permission system. (2) A local sub-agent: no web tool. (3) An agent launched with `remote` isolation: no web tool, `curl` denied — and it too ran on the owner's Mac (a worktree under `/Users/ryankindle/Projects/reivesti-data-fabric/`), not in a cloud container; it changed nothing. (4) No Scout or other peer agent is running (`ListAgents`: none reachable). Not one publisher page, API metadata document or terms page was opened. |
+| Execution location | **The owner's Mac, not a cloud clone.** This session runs in a worktree under the owner's home directory (`~/.agent-command/worktrees/`). The cloud-only requirement in the brief was **not satisfied**; the orchestrator, not this agent, chose the location. |
+| Web access — tested, not assumed | **None, in every route available.** (1) This session: no fetch, search or browser tool; `curl` to a public metadata URL **denied** by the permission system. (2) A local sub-agent: no web tool. (3) An agent launched with `remote` isolation: no web tool, `curl` denied — and it too ran on the owner's Mac (a worktree under the owner's home directory), not in a cloud container; it changed nothing. (4) No Scout or other peer agent is running (`ListAgents`: none reachable). Not one publisher page, API metadata document or terms page was opened. |
 | Consequence | Everything in §5 onwards about external publishers is a **hypothesis from prior knowledge** (to mid-2026). Every DF-0Q candidate is `UNVERIFIED` with **no evidence entries** — a quote not read off a page would be invented, and `checkPromotion` exists to stop exactly that. A test holds this. |
 | The brief | arrived truncated mid-§8 ("Model judicial vs n…"). The owner's proposed transaction-weighted scoring model ("below") and anything after §8 were **not received**. §10's score is DF-0Q's own design, built to the constraints the brief did state; it is a separate score, so swapping in the owner's weights later is a table edit. |
 | Tests | full suite run on this branch (§12). `tsc` and the PostgreSQL gate could not run locally: `node_modules` is absent and `npm ci` requires an approval this session does not have. They are left to CI on the pull request. |

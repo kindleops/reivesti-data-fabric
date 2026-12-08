@@ -24,6 +24,7 @@ import { fixedClock } from '../src/core/clock.ts';
 import { captureLogger } from '../src/core/logging.ts';
 import { isFabricError } from '../src/core/errors.ts';
 import { defaultRegistry } from '../src/registry/sources.ts';
+import { createRegistry } from '../src/registry/registry.ts';
 import { assessActivation } from '../src/registry/policy.ts';
 import {
   DASHBOARD_CAPABILITIES,
@@ -512,4 +513,22 @@ test('integration: digest_only keeps the business-registry tables the national o
   const bundles: unknown[] = [];
   for await (const line of h.store.readTable('bundles')) bundles.push(line);
   assert.equal(bundles.length, 0, 'bundles still not kept');
+});
+
+// ---------------------------------------------------------------------------
+// DF-0Q.1: inactive, blocked and manual sources never inflate active totals
+// ---------------------------------------------------------------------------
+
+test('registry: blocked, manual, fixture-only and paid mappings cannot raise any active capability total', () => {
+  const every = [...new Set(registry.mappings.flatMap((m) => m.capabilities)),
+    'sale_observation', 'sale_economics', 'deed', 'mortgage', 'mortgage_release', 'lien', 'foreclosure_notice',
+    'transfer', 'tax', 'assessor', 'ownership', 'parcel'] as const;
+  // Give every mapping that is NOT active automated core every capability there is.
+  const inflated = createRegistry(registry.sources, registry.mappings.map((m) =>
+    lifecycleOf(registry.source(m.sourceId), m).lifecycle === 'ACTIVE_AUTOMATED_CORE'
+      ? m : { ...m, capabilities: [...new Set([...m.capabilities, ...every])] as typeof m.capabilities }), registry.jurisdictions);
+  for (const capability of DASHBOARD_CAPABILITIES) {
+    assert.equal(automatedCoreJurisdictions(inflated, capability), automatedCoreJurisdictions(registry, capability), capability);
+  }
+  assert.equal(automatedCoreJurisdictions(registry, 'PARCEL'), 59 + 72 + 62 + 67, 'active parcel coverage unchanged');
 });
