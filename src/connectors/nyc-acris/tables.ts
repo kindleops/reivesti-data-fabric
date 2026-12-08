@@ -32,7 +32,8 @@ export type AcrisTableSpec = {
   /**
    * How the table is acquired. `export`: one SODA3 export. `paged`: SODA2 keyset
    * pages — for tables the portal cannot export in one piece (measured: Legals'
-   * export never started within the portal's limit; Parties is twice its size).
+   * export never started within the portal's limit; Parties is twice its size;
+   * during certification References' export sent no byte in 20 minutes).
    */
   readonly acquisition: 'export' | 'paged';
   /** The SODA2 field names, in the same order as `header` (the paged header adds `:id`). */
@@ -75,7 +76,7 @@ export const ACRIS_TABLES: Readonly<Record<AcrisTableName, AcrisTableSpec>> = {
       'REFERENCE BY REEL BOROUGH', 'REFERENCE BY REEL NBR', 'REFERENCE BY REEL PAGE', 'Not_Used_1', 'Not_Used_2',
       'GOOD THROUGH DATE'],
     documentIdColumn: 0, goodThroughColumn: 10, restricted: false,
-    acquisition: 'export',
+    acquisition: 'paged',
     fieldNames: ['document_id', 'record_type', 'reference_by_crfn_', 'reference_by_doc_id', 'reference_by_reel_year', 'reference_by_reel_borough', 'reference_by_reel_nbr', 'reference_by_reel_page', 'not_used_1', 'not_used_2', 'good_through_date'],
     kinds: 'ttttnnnnttd',
   },

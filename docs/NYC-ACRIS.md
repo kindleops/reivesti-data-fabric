@@ -25,8 +25,8 @@ The next high-priority acquisition after this one remains **Illinois PTAX-203**
 | Endpoint | Used? | Evidence (2026-12-08) |
 |---|---|---|
 | `GET /api/views/<id>.json` | **yes** — metadata | rowsUpdatedAt, columns, cached per-column counts |
-| `GET /api/v3/views/<id>/export.csv` | **yes** — Master, References, Control Codes | full table as one streamed CSV, no token required. Time to first byte grows with table size: References 34 s, Master ≈ 150 s |
-| `GET /resource/<id>.csv?$select=*,:id&$order=:id&$limit=200000[&$where=:id > '<last>']` | **yes** — Legals, Parties | SODA2 keyset paging, no token required, ≈ 21 s per 200k rows. The export of Legals never starts within the portal's ≈ 300 s gateway limit (curl: empty reply at 302 s; the connector: HTTP 400), and Parties is twice as large |
+| `GET /api/v3/views/<id>/export.csv` | **yes** — Master, Control Codes | full table as one streamed CSV, no token required. Time to first byte grows with table size: References 34 s, Master ≈ 150 s when the portal was quiet. An export is one request: a stall restarts the whole table |
+| `GET /resource/<id>.csv?$select=*,:id&$order=:id&$limit=200000[&$where=:id > '<last>']` | **yes** — Legals, Parties, References | SODA2 keyset paging, no token required, ≈ 21 s per 200k rows. The export of Legals never starts within the portal's ≈ 300 s gateway limit (curl: empty reply at 302 s; the connector: HTTP 400), and Parties is twice as large. References moved here during certification: with the portal degraded (one-row queries hanging, intermittent 503) its export sent no byte in 20 minutes, while pages are retried one at a time |
 | `GET /api/views/<id>/rows.csv?accessType=DOWNLOAD` | **no** | responds with `Deprecation` and `Sunset: Tue, 22 Dec 2026 00:00:00 GMT` (and 503 at the time) |
 | `GET /api/v3/views/<id>/query.json` | **no** | 403 `authentication_required` without an application token; the export needs none |
 
