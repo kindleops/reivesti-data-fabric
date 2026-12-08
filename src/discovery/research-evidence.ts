@@ -286,3 +286,45 @@ export function dispositionCounts(records: readonly ResearchRecord[]): Readonly<
   for (const r of records) counts[r.verdict] += 1;
   return counts;
 }
+
+// ---------------------------------------------------------------------------
+// The evidence-backed queue
+// ---------------------------------------------------------------------------
+
+export type AppliedResearch = {
+  /** Every lead, with its research folded in where a record verifies it; then every new candidate. */
+  readonly candidates: readonly SourceCandidate[];
+  /** Leads no research record addressed: still the DF-0Q hypothesis, unchanged. */
+  readonly unresearchedLeads: readonly string[];
+  /** Records that name a lead id no lead carries. Must be empty. */
+  readonly orphanedRecords: readonly string[];
+};
+
+/**
+ * Folds research onto the DF-0Q leads. A lead keeps its candidateId and scope;
+ * a record that verifies no lead becomes a new candidate with its own id. Two
+ * records may not claim the same lead.
+ */
+export function applyResearch(leads: readonly SourceCandidate[], records: readonly ResearchRecord[]): AppliedResearch {
+  const byLead = new Map<string, ResearchRecord>();
+  const orphaned: string[] = [];
+  const leadIds = new Set(leads.map((l) => l.candidateId));
+  for (const r of records) {
+    if (r.leadCandidateId === undefined || r.leadCandidateId === null) continue;
+    if (!leadIds.has(r.leadCandidateId)) orphaned.push(r.key);
+    else if (byLead.has(r.leadCandidateId)) throw new Error(`two research records claim lead ${r.leadCandidateId}: ${byLead.get(r.leadCandidateId)?.key}, ${r.key}`);
+    else byLead.set(r.leadCandidateId, r);
+  }
+  const candidates: SourceCandidate[] = leads.map((l) => {
+    const r = byLead.get(l.candidateId);
+    return r === undefined ? l : candidateFromResearch(r, l);
+  });
+  for (const r of records) {
+    if (r.leadCandidateId === undefined || r.leadCandidateId === null) candidates.push(candidateFromResearch(r));
+  }
+  return {
+    candidates,
+    unresearchedLeads: leads.filter((l) => !byLead.has(l.candidateId)).map((l) => l.candidateId),
+    orphanedRecords: orphaned,
+  };
+}

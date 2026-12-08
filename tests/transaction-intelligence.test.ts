@@ -263,6 +263,23 @@ test('priority: a legal ceiling removes only the barred capability, and a source
   assert.deepEqual(deeds.transactionCapabilities, ['deed']);
 });
 
+test('priority: a legally barred cell is neither gap nor coverage (Texas economics beside Florida)', () => {
+  const both = transactionPriority(verified({
+    scope: { kind: 'states', stateCodes: ['TX', 'FL'] }, capabilities: ['sale_economics'], transactionSemantics: ['ASSESSOR_SALE_OBSERVATION'],
+  }), registry);
+  assert.deepEqual(both.transactionCapabilities, ['sale_economics'], 'Florida keeps the capability alive');
+  assert.equal(both.components.gapClosure, 0, 'Florida economics is covered and Texas economics cannot be a gap');
+  const deeds = transactionPriority(verified({ scope: { kind: 'states', stateCodes: ['TX', 'FL'] } }), registry);
+  assert.equal(deeds.components.gapClosure, 1, 'Texas and Florida deeds are both recordable and both uncovered');
+});
+
+test('priority: manual delivery in the cost field excludes, whatever the acquisition field claims', () => {
+  const manual = transactionPriority(verified({ costHypothesis: 'FREE_MANUAL_DELIVERY', acquisitionHypothesis: 'AUTOMATED_API' }), registry);
+  assert.equal(manual.eligibility, 'EXCLUDED');
+  assert.equal(manual.score, 0);
+  assert.equal(transactionPriority(verified({ costHypothesis: 'FREE_API' }), registry).eligibility, 'PROMOTABLE');
+});
+
 test('priority: what a record means moves the score — a deed index outranks a roll echo, all else equal', () => {
   const deed = transactionPriority(verified(), registry);
   const echo = transactionPriority(verified({ capabilities: ['sale_observation'], transactionSemantics: ['TAX_ROLL_SALE_ECHO'] }), registry);
