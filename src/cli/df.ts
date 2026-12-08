@@ -82,6 +82,7 @@ import { runConnector, runReport } from '../runtime/run.ts';
 import { DEFAULT_BATCH_CONFIG, runStreamingConnector } from '../runtime/stream-run.ts';
 import { createGenerationStore } from '../runtime/staged-store.ts';
 import { createRateLimiter } from '../runtime/retry.ts';
+import { acrisCapacityPlan, discoverAcris, runAcrisPipeline, type AcrisReleaseManifest } from '../connectors/nyc-acris/pipeline.ts';
 
 const VAR_ROOT = process.env['DF_VAR'] ?? 'var';
 /** The repository this CLI runs from — never a machine path. */
@@ -612,6 +613,45 @@ async function main(): Promise<number> {
       return result.outcome === 'FAILED' ? 1 : 0;
     }
 
+    case 'acris': {
+      // DF-0R: NYC ACRIS recorded instruments, unattended.
+      //   df acris discover            metadata only: release, counts, capacity plan
+      //   df acris run [--force]       acquire (or reuse) → verify → derive → activate → link → diff
+      //   df acris replay <manifest>   network-off rebuild from a pinned release manifest
+      const sub = positional[0] ?? 'run';
+      const objects = createStreamingFilesystemObjectStore(ARCHIVE_ROOT_DIR);
+      const artifactStore = createStreamingArtifactStore(objects);
+      const logger = createLogger();
+      const chunk = typeof flags['sort-chunk'] === 'string' ? Number(flags['sort-chunk']) : undefined;
+      if (chunk !== undefined && (!Number.isInteger(chunk) || chunk < 1000)) {
+        process.stderr.write('--sort-chunk must be an integer of at least 1000\n');
+        return 2;
+      }
+      if (sub === 'discover') {
+        const release = await discoverAcris();
+        out({ release, capacityPlan: acrisCapacityPlan(release) });
+        return 0;
+      }
+      if (sub === 'run' || sub === 'replay') {
+        let replayManifest: AcrisReleaseManifest | undefined;
+        if (sub === 'replay') {
+          const path = positional[1];
+          if (!path) { process.stderr.write('usage: df acris replay <release-manifest.json>\n'); return 2; }
+          replayManifest = JSON.parse((await import('node:fs')).readFileSync(path, 'utf8')) as AcrisReleaseManifest;
+        }
+        const report = await runAcrisPipeline({
+          varRoot: VAR_ROOT, artifactStore, logger,
+          mode: flags['force'] === true ? 'force' : 'scheduled',
+          acquireOnly: flags['acquire-only'] === true,
+          ...(replayManifest ? { replayManifest } : {}),
+          ...(chunk !== undefined ? { sortChunkLines: chunk } : {}),
+        });
+        out(report);
+        return report.outcome === 'INGESTED' || report.outcome === 'NOOP_SAME_RELEASE' || report.outcome === 'ACQUIRED' ? 0 : 1;
+      }
+      process.stderr.write('usage: df acris discover | run [--force] [--acquire-only] [--sort-chunk n] | replay <manifest>\n');
+      return 2;
+    }
     case 'doctor': {
       const report = await doctor({
         varRoot: VAR_ROOT, archiveRoot: ARCHIVE_ROOT_DIR, repoRoot: REPO_ROOT, probe: flags['probe'] === true,

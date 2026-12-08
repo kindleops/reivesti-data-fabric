@@ -1,0 +1,590 @@
+/**
+ * NYC ACRIS, unattended (DF-0R).
+ *
+ *   discover   five metadata reads (four relational tables + control codes)
+ *   plan       release fingerprint vs the acquisition ledger: NOOP when this
+ *              exact publication was already ingested
+ *   preflight  disk, scratch and memory sized from the publisher's own row
+ *              counts and measured bytes per row; refuse before a byte is read
+ *   acquire    per table: reuse a retained export whose (rowsUpdatedAt,
+ *              schema) is unchanged — incremental at table granularity — else
+ *              stream the SODA3 export into the artifact store (sha256)
+ *   consistency  the four tables must be one publication: no table moved
+ *              while read, rowsUpdatedAt within one refresh window, the same
+ *              maximum GOOD THROUGH DATE, and every child row's document has
+ *              a Master row (orphans are measured and quarantined)
+ *   derive     stage → prefix buckets → bounded sorts → document groups
+ *   normalize  public instruments / lots / references; restricted parties
+ *   activate   one instrument-plane generation per county, atomic per county
+ *   link       every lot's BBL → the New York canonical property id, checked
+ *              against the live NY property partitions (read-only)
+ *   diff       document-level change detection against the previous generation
+ *
+ * Replay reads only retained artifacts, verified by sha256, and touches no
+ * network: same bytes in, byte-identical generation digests out.
+ */
+import { access, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { StreamingArtifactStore } from '../../archive/artifact-store.ts';
+import { fail } from '../../core/errors.ts';
+import { canonicalJson, deterministicId, sha256 } from '../../core/hash.ts';
+import type { Logger } from '../../core/logging.ts';
+import { silentLogger } from '../../core/logging.ts';
+import { countyPartition } from '../../canonical/partitions.ts';
+import { createAcquisitionLedger } from '../../runtime/bulk-acquisition.ts';
+import { preflightCapacity, assertCapacity, type CapacityProbe, type CapacityVerdict } from '../../runtime/capacity.ts';
+import { createInstrumentStore, type InstrumentScopeManifest } from '../../runtime/instrument-store.ts';
+import { createPartitionStore } from '../../runtime/partition-store.ts';
+import { claimScratch } from '../../runtime/scratch.ts';
+import {
+  checkSnapshotConsistency,
+  downloadSocrataExport,
+  fetchViewMetadata,
+  socrataReleaseFingerprint,
+  type SocrataDeps,
+  type SocrataViewMeta,
+} from '../../runtime/socrata.ts';
+import { createBucketSet, documentGroups, sortedJoinLines, stageTable, type TableStageStats } from './derive.ts';
+import { ACRIS_NORMALIZATION_VERSION, ACRIS_SOURCE_ID, normalizeAcrisDocument } from './normalize.ts';
+import {
+  ACRIS_ALL_TABLES,
+  ACRIS_DOMAIN,
+  ACRIS_RECORDING_COUNTIES,
+  ACRIS_RELATIONAL_TABLES,
+  ACRIS_SCHEMA_DIGEST,
+  ACRIS_SCHEMA_VERSION,
+  ACRIS_TABLES,
+  assertHeader,
+  splitCsvRecord,
+  type AcrisTableName,
+} from './tables.ts';
+import { ACRIS_DOC_TYPE_FAMILY } from './taxonomy.ts';
+
+export const ACRIS_CONNECTOR_VERSION = 'nyc_acris_connector_1';
+export const ACRIS_PARSER_VERSION = 'nyc_acris_parser_1';
+export const ACRIS_MAPPING_ID = 'nyc_acris__nyc_recording_counties';
+
+/** One publication refresh writes the four tables minutes apart (2026-11-10: 17:34–17:38). */
+export const ACRIS_PUBLICATION_WINDOW_SECONDS = 6 * 3600;
+
+/**
+ * Measured bytes per row (DF-0R): the export from 1,000-row samples of every
+ * table and the full References export (728,800,435 B / 8,766,106 rows = 83.1).
+ * Scratch is the gzip-1 buckets (≈ 0.30 of the export) plus one bucket's sort
+ * spills; outputs are gzip NDJSON. Rounded up.
+ */
+export const ACRIS_FOOTPRINT = {
+  exportBytesPerRow: { master: 163, legals: 105, parties: 112, references: 84, control_codes: 100 } as Record<AcrisTableName, number>,
+  bucketBytesPerExportByte: 0.35,
+  /** One bucket's spills, worst case: the largest prefix bucket is < 6% of all rows. */
+  sortSpillFraction: 0.06,
+  outputBytesPerMasterRow: 200,
+  restrictedBytesPerPartyRow: 45,
+};
+
+export type AcrisRelease = {
+  readonly fingerprint: string;
+  readonly referencePeriod: string;
+  readonly tables: Readonly<Record<AcrisTableName, SocrataViewMeta>>;
+};
+
+export type AcrisTableAcquisition = {
+  readonly table: AcrisTableName;
+  readonly viewId: string;
+  readonly url: string;
+  readonly sha256: string;
+  readonly byteLength: number;
+  readonly storagePath: string;
+  readonly rowsUpdatedAt: string;
+  readonly columnsDigest: string;
+  readonly cachedRowCount: number | null;
+  readonly retrievedAt: string;
+  /** REUSED: an unchanged table's retained export, not downloaded again. */
+  readonly action: 'DOWNLOADED' | 'REUSED' | 'REPLAYED';
+  readonly ms: number;
+  readonly changedDuringRead: boolean;
+};
+
+/** The pinned, repository-safe record of one release's bytes. */
+export type AcrisReleaseManifest = {
+  readonly sourceId: string;
+  readonly fingerprint: string;
+  readonly referencePeriod: string;
+  readonly schemaVersion: string;
+  readonly schemaDigest: string;
+  readonly tables: Readonly<Record<AcrisTableName, AcrisTableAcquisition>>;
+  readonly metadata: Readonly<Record<AcrisTableName, SocrataViewMeta>>;
+};
+
+export type AcrisLinkage = {
+  readonly countyFips: string;
+  readonly lotRows: number;
+  readonly lotRowsWithBbl: number;
+  readonly lotRowsInEstate: number;
+  readonly distinctBbls: number;
+  readonly distinctBblsInEstate: number;
+  /** Condominium unit lots (lot ≥ 1001) are units, not the billing lots the parcel layer carries. */
+  readonly condoUnitLotRows: number;
+  readonly condoUnitLotRowsInEstate: number;
+  readonly estatePropertyIds: number;
+};
+
+export type AcrisChangeSummary = {
+  readonly countyFips: string;
+  readonly previousGeneration: string | null;
+  readonly newDocuments: number;
+  readonly revisedDocuments: number;
+  readonly unchangedDocuments: number;
+  readonly removedDocuments: number;
+};
+
+export type AcrisRunReport = {
+  readonly runId: string;
+  readonly outcome: 'INGESTED' | 'NOOP_SAME_RELEASE' | 'DISCOVERED' | 'ACQUIRED' | 'REFUSED_INCONSISTENT_SNAPSHOT' | 'QUARANTINED_SCHEMA_DRIFT';
+  readonly reason: string;
+  readonly release: AcrisReleaseManifest | null;
+  readonly consistency: {
+    readonly consistent: boolean;
+    readonly reasons: readonly string[];
+    readonly updateSpreadSeconds: number;
+    readonly maxGoodThroughByTable: Readonly<Record<string, string | null>>;
+  } | null;
+  readonly stage: Readonly<Record<string, Omit<TableStageStats, 'goodThroughHistogram'> & { goodThroughDistinct: number }>> | null;
+  readonly reconciliation: Readonly<Record<string, { readonly publisherCount: number | null; readonly exportRows: number; readonly difference: number | null }>> | null;
+  readonly documents: {
+    readonly groups: number;
+    readonly emitted: number;
+    readonly quarantined: Readonly<Record<string, number>>;
+    readonly byFamily: Readonly<Record<string, number>>;
+    readonly byCapability: Readonly<Record<string, number>>;
+    readonly unmappedDocTypes: Readonly<Record<string, number>>;
+    readonly byCounty: Readonly<Record<string, number>>;
+    readonly lotRows: number;
+    readonly partyRows: number;
+    readonly referenceRows: number;
+    readonly orphanChildRows: number;
+  } | null;
+  readonly controlCodes: { readonly published: number; readonly mapped: number; readonly unmappedPublished: readonly string[] } | null;
+  readonly generation: string | null;
+  readonly manifests: readonly InstrumentScopeManifest[];
+  /** Order-independent digest over every county's output digest: the run's determinism fingerprint. */
+  readonly outputDigest: string | null;
+  readonly linkage: readonly AcrisLinkage[];
+  readonly changes: readonly AcrisChangeSummary[];
+  readonly capacity: CapacityVerdict | null;
+  readonly timings: Readonly<Record<string, number>>;
+  readonly memory: { readonly peakHeapBytes: number; readonly peakRssBytes: number };
+};
+
+export type AcrisPipelineOptions = {
+  readonly varRoot: string;
+  readonly artifactStore: StreamingArtifactStore;
+  readonly logger?: Logger;
+  readonly now?: () => string;
+  readonly http?: SocrataDeps;
+  readonly mode?: 'scheduled' | 'force';
+  readonly discoverOnly?: boolean;
+  /**
+   * Acquire and pin the exports, check the metadata half of snapshot
+   * consistency, and stop. Nothing is derived or activated and the release is
+   * NOT marked ingested; the next run reuses the pinned exports by sha256.
+   */
+  readonly acquireOnly?: boolean;
+  /** Network-off: rebuild from a pinned release manifest's retained artifacts. */
+  readonly replayManifest?: AcrisReleaseManifest;
+  /** Lines per sort chunk; bounds heap, never changes output. */
+  readonly sortChunkLines?: number;
+  readonly capacityProbe?: CapacityProbe;
+  /** Injected discovery (tests). */
+  readonly discovered?: AcrisRelease;
+  /** Generation name override (replay into a separate root keeps the original's). */
+  readonly generationSuffix?: string;
+};
+
+function referencePeriodOf(tables: Readonly<Record<AcrisTableName, SocrataViewMeta>>): string {
+  // The latest rows update among the relational tables, as a date: the publisher's refresh.
+  const latest = ACRIS_RELATIONAL_TABLES.map((t) => tables[t].rowsUpdatedAt).sort().at(-1) as string;
+  return latest.slice(0, 10);
+}
+
+export async function discoverAcris(http: SocrataDeps = {}): Promise<AcrisRelease> {
+  const tables = {} as Record<AcrisTableName, SocrataViewMeta>;
+  for (const t of ACRIS_ALL_TABLES) tables[t] = await fetchViewMetadata(ACRIS_DOMAIN, ACRIS_TABLES[t].viewId, http);
+  return { fingerprint: socrataReleaseFingerprint(Object.values(tables)), referencePeriod: referencePeriodOf(tables), tables };
+}
+
+/** Pinned release manifests live beside the ledger; reused tables are found here. */
+function releaseManifestPath(varRoot: string, fingerprint: string): string {
+  return join(varRoot, 'acquisition', ACRIS_SOURCE_ID, `release-${fingerprint}.json`);
+}
+
+/**
+ * Every table export pinned on this worker: from complete release manifests,
+ * and from per-table pins written the moment a table's sha256 is known — so a
+ * run interrupted after two tables resumes without downloading them again.
+ */
+async function previousAcquisitions(varRoot: string): Promise<readonly AcrisTableAcquisition[]> {
+  const dir = join(varRoot, 'acquisition', ACRIS_SOURCE_ID);
+  const names = (await readdir(dir).catch(() => [] as string[])).sort();
+  const out: AcrisTableAcquisition[] = [];
+  for (const n of names) {
+    if (/^release-[0-9a-f]{64}\.json$/.test(n)) {
+      out.push(...Object.values((JSON.parse(await readFile(join(dir, n), 'utf8')) as AcrisReleaseManifest).tables));
+    } else if (/^table-[a-z0-9-]+-[0-9a-f]{64}\.json$/.test(n)) {
+      out.push(JSON.parse(await readFile(join(dir, n), 'utf8')) as AcrisTableAcquisition);
+    }
+  }
+  return out;
+}
+
+async function pinTable(varRoot: string, a: AcrisTableAcquisition): Promise<void> {
+  const dir = join(varRoot, 'acquisition', ACRIS_SOURCE_ID);
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  await writeFile(join(dir, `table-${a.viewId}-${a.sha256}.json`), `${canonicalJson(a)}\n`, { mode: 0o600 });
+}
+
+export function acrisCapacityPlan(release: AcrisRelease): { exportBytes: number; scratchBytes: number; outputBytes: number; restrictedBytes: number } {
+  const f = ACRIS_FOOTPRINT;
+  let exportBytes = 0;
+  for (const t of ACRIS_ALL_TABLES) exportBytes += (release.tables[t].cachedRowCount ?? 0) * f.exportBytesPerRow[t];
+  const buckets = exportBytes * f.bucketBytesPerExportByte;
+  const scratchBytes = Math.ceil(buckets + exportBytes * f.sortSpillFraction);
+  const outputBytes = (release.tables.master.cachedRowCount ?? 0) * f.outputBytesPerMasterRow;
+  const restrictedBytes = (release.tables.parties.cachedRowCount ?? 0) * f.restrictedBytesPerPartyRow;
+  return { exportBytes: Math.ceil(exportBytes), scratchBytes, outputBytes, restrictedBytes };
+}
+
+function peakTracker() {
+  let heap = 0; let rss = 0;
+  const sample = () => { const m = process.memoryUsage(); heap = Math.max(heap, m.heapUsed); rss = Math.max(rss, m.rss); };
+  const timer = setInterval(sample, 1000);
+  timer.unref();
+  return { sample, stop: () => { clearInterval(timer); sample(); return { peakHeapBytes: heap, peakRssBytes: rss }; } };
+}
+
+export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<AcrisRunReport> {
+  const logger = options.logger ?? silentLogger();
+  const now = options.now ?? (() => new Date().toISOString());
+  const http = options.http ?? {};
+  const timings: Record<string, number> = {};
+  const mem = peakTracker();
+  const time = async <T>(label: string, f: () => Promise<T>): Promise<T> => {
+    const t0 = Date.now();
+    try { return await f(); } finally { timings[label] = (timings[label] ?? 0) + (Date.now() - t0); }
+  };
+  const empty = (outcome: AcrisRunReport['outcome'], reason: string, release: AcrisReleaseManifest | null = null, capacity: CapacityVerdict | null = null): AcrisRunReport => ({
+    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, controlCodes: null,
+    generation: null, manifests: [], outputDigest: null, linkage: [], changes: [], capacity, timings, memory: mem.stop(),
+  });
+
+  // --- discover ------------------------------------------------------------
+  const replay = options.replayManifest ?? null;
+  const release: AcrisRelease = replay !== null
+    ? { fingerprint: replay.fingerprint, referencePeriod: replay.referencePeriod, tables: replay.metadata }
+    : options.discovered ?? await time('discover', () => discoverAcris(http));
+  logger.info('acris.discovered', { fingerprint: release.fingerprint, referencePeriod: release.referencePeriod });
+
+  // --- plan ----------------------------------------------------------------
+  const ledger = createAcquisitionLedger(options.varRoot, ACRIS_SOURCE_ID);
+  if (replay === null && options.mode !== 'force') {
+    const done = await ledger.completedFor(release.fingerprint);
+    if (done !== null) return empty('NOOP_SAME_RELEASE', `release ${release.referencePeriod} (${release.fingerprint.slice(0, 12)}) already ingested by run ${done.runId ?? '?'}`);
+  }
+  if (options.discoverOnly === true) return empty('DISCOVERED', `release ${release.referencePeriod} would be acquired`);
+
+  // --- preflight -----------------------------------------------------------
+  const plan = acrisCapacityPlan(release);
+  const capacity = await preflightCapacity(options.varRoot, {
+    label: `nyc_acris ${release.referencePeriod}`,
+    durable: { exports: replay !== null ? 0 : plan.exportBytes, instrumentPlane: plan.outputBytes, restrictedPlane: plan.restrictedBytes },
+    scratch: plan.scratchBytes,
+  }, options.capacityProbe ? { probe: options.capacityProbe } : {});
+  logger.info('capacity.preflight', { ok: capacity.ok, reasons: capacity.reasons, plan });
+  assertCapacity(capacity);
+
+  // --- acquire -------------------------------------------------------------
+  const acquired = {} as Record<AcrisTableName, AcrisTableAcquisition>;
+  const exportsForConsistency: { table: AcrisTableName; before: SocrataViewMeta; after: SocrataViewMeta; changedDuringRead: boolean }[] = [];
+  const prior = replay === null ? await previousAcquisitions(options.varRoot) : [];
+  for (const t of ACRIS_ALL_TABLES) {
+    const meta = release.tables[t];
+    if (replay !== null) {
+      const pinned = replay.tables[t];
+      await options.artifactStore.verify({ storagePath: pinned.storagePath, sha256: pinned.sha256 });
+      acquired[t] = { ...pinned, action: 'REPLAYED', ms: 0 };
+      exportsForConsistency.push({ table: t, before: meta, after: meta, changedDuringRead: pinned.changedDuringRead });
+      continue;
+    }
+    const reusable = prior.find((a) => a.viewId === meta.viewId && a.rowsUpdatedAt === meta.rowsUpdatedAt && a.columnsDigest === meta.columnsDigest && !a.changedDuringRead);
+    if (reusable !== undefined) {
+      const ok = await options.artifactStore.verify({ storagePath: reusable.storagePath, sha256: reusable.sha256 }).then(() => true, () => false);
+      if (ok) {
+        acquired[t] = { ...reusable, action: 'REUSED', ms: 0 };
+        exportsForConsistency.push({ table: t, before: meta, after: meta, changedDuringRead: false });
+        logger.info('acris.table_reused', { table: t, sha256: reusable.sha256 });
+        continue;
+      }
+    }
+    const retrievedAt = now();
+    const ex = await time(`acquire.${t}`, () => downloadSocrataExport(meta, options.artifactStore, {
+      sourceAuthority: 'New York City Department of Finance, Office of the City Register',
+      sourceProgram: 'ACRIS on NYC Open Data',
+      sourceFamily: 'recorder_open_data',
+      sourceId: ACRIS_SOURCE_ID,
+      releaseId: `${ACRIS_SOURCE_ID}__${release.referencePeriod}__${t}`,
+      referencePeriod: release.referencePeriod,
+      originalFilename: `${ACRIS_TABLES[t].viewId}.csv`,
+      retrievedAt,
+      effectiveAt: meta.rowsUpdatedAt,
+      jurisdictionIds: ACRIS_RECORDING_COUNTIES.map((f) => `us-county-${f}`),
+      access: {
+        accessType: 'api', automationStatus: 'sanctioned', termsStatus: 'reviewed_open',
+        licenseStatus: 'open_no_restrictions_stated',
+        // Parties name people and carry their addresses: the artifact is restricted as a whole.
+        carriesRestrictedContact: t === 'parties',
+      },
+    }, http));
+    acquired[t] = {
+      table: t, viewId: meta.viewId, url: ex.url, sha256: ex.artifact.sha256, byteLength: ex.artifact.byteLength,
+      storagePath: ex.artifact.storagePath, rowsUpdatedAt: ex.after.rowsUpdatedAt, columnsDigest: ex.after.columnsDigest,
+      cachedRowCount: ex.after.cachedRowCount, retrievedAt, action: 'DOWNLOADED', ms: ex.ms, changedDuringRead: ex.changedDuringRead,
+    };
+    exportsForConsistency.push({ table: t, before: ex.before, after: ex.after, changedDuringRead: ex.changedDuringRead });
+    await pinTable(options.varRoot, acquired[t]);
+    logger.info('acris.table_acquired', { table: t, bytes: ex.byteLength, ms: ex.ms, changedDuringRead: ex.changedDuringRead });
+  }
+  const manifest: AcrisReleaseManifest = {
+    sourceId: ACRIS_SOURCE_ID, fingerprint: release.fingerprint, referencePeriod: release.referencePeriod,
+    schemaVersion: ACRIS_SCHEMA_VERSION, schemaDigest: ACRIS_SCHEMA_DIGEST, tables: acquired, metadata: release.tables,
+  };
+  if (replay === null) {
+    await mkdir(join(options.varRoot, 'acquisition', ACRIS_SOURCE_ID), { recursive: true, mode: 0o700 });
+    await writeFile(releaseManifestPath(options.varRoot, release.fingerprint), `${canonicalJson(manifest)}\n`, { mode: 0o600 });
+  }
+
+  // --- consistency (metadata half) -------------------------------------------
+  // The control-code table is a code list on its own refresh schedule; the
+  // four relational tables are the publication that must be one snapshot.
+  const metaConsistency = checkSnapshotConsistency(
+    exportsForConsistency.filter((e) => e.table !== 'control_codes'),
+    ACRIS_PUBLICATION_WINDOW_SECONDS,
+  );
+  if (!metaConsistency.consistent) {
+    const r = empty('REFUSED_INCONSISTENT_SNAPSHOT', metaConsistency.reasons.join('; '), manifest, capacity);
+    return { ...r, consistency: { ...metaConsistency, maxGoodThroughByTable: {} } };
+  }
+
+  if (options.acquireOnly === true) {
+    return { ...empty('ACQUIRED', `release ${release.referencePeriod} acquired and pinned; not derived`, manifest, capacity), consistency: { ...metaConsistency, maxGoodThroughByTable: {} } };
+  }
+
+  const runId = deterministicId('run', ACRIS_SOURCE_ID, release.fingerprint,
+    ...ACRIS_ALL_TABLES.map((t) => acquired[t].sha256),
+    ACRIS_CONNECTOR_VERSION, ACRIS_PARSER_VERSION, ACRIS_NORMALIZATION_VERSION, ACRIS_SCHEMA_VERSION);
+  const generation = `gen-${runId.replace(/^run_/, '').slice(0, 24)}${options.generationSuffix ?? ''}`;
+
+  const scratch = await claimScratch(options.varRoot, 'acris');
+  try {
+    // --- control codes: the taxonomy must cover what the publisher defines ---
+    const codes: string[] = [];
+    let codeHeader = true;
+    for await (const line of options.artifactStore.readLinesVerified({ storagePath: acquired.control_codes.storagePath, sha256: acquired.control_codes.sha256 })) {
+      const cells = splitCsvRecord(line);
+      if (cells === null) fail('PARSE', 'control codes: multi-line record');
+      if (codeHeader) {
+        codeHeader = false;
+        const drift = assertHeader(ACRIS_TABLES.control_codes, cells);
+        if (drift.length > 0) return { ...empty('QUARANTINED_SCHEMA_DRIFT', drift.join('; '), manifest, capacity), runId };
+        continue;
+      }
+      codes.push((cells[1] ?? '').trim());
+    }
+    const unmappedPublished = codes.filter((c) => ACRIS_DOC_TYPE_FAMILY[c] === undefined).sort();
+    const controlCodes = { published: codes.length, mapped: codes.length - unmappedPublished.length, unmappedPublished };
+
+    // --- stage ----------------------------------------------------------------
+    const buckets = await createBucketSet(join(scratch, 'buckets'));
+    const stage: Record<string, TableStageStats> = {};
+    for (const t of ACRIS_RELATIONAL_TABLES) {
+      const a = acquired[t];
+      stage[t] = await time(`stage.${t}`, () => stageTable(t as Exclude<AcrisTableName, 'control_codes'>,
+        options.artifactStore.readLinesVerified({ storagePath: a.storagePath, sha256: a.sha256 }),
+        (documentId, line) => buckets.write(documentId, line)));
+      mem.sample();
+      if (stage[t]!.headerDrift.length > 0) {
+        await buckets.close();
+        return { ...empty('QUARANTINED_SCHEMA_DRIFT', stage[t]!.headerDrift.join('; '), manifest, capacity), runId };
+      }
+      logger.info('acris.table_staged', { table: t, rows: stage[t]!.rows, quarantined: stage[t]!.quarantined });
+    }
+    await buckets.close();
+
+    // --- consistency (content half) --------------------------------------------
+    const maxGoodThroughByTable = Object.fromEntries(ACRIS_RELATIONAL_TABLES.map((t) => [t, stage[t]!.maxGoodThrough]));
+    const distinctMax = new Set(Object.values(maxGoodThroughByTable));
+    const contentReasons = distinctMax.size === 1 ? [] : [`tables disagree on their latest GOOD THROUGH DATE: ${canonicalJson(maxGoodThroughByTable)}`];
+    const consistency = { consistent: contentReasons.length === 0, reasons: [...metaConsistency.reasons, ...contentReasons], updateSpreadSeconds: metaConsistency.updateSpreadSeconds, maxGoodThroughByTable };
+    const stageReport = Object.fromEntries(Object.entries(stage).map(([k, v]) => {
+      const { goodThroughHistogram, ...rest } = v;
+      return [k, { ...rest, goodThroughDistinct: Object.keys(goodThroughHistogram).length }];
+    }));
+    const reconciliation = Object.fromEntries(ACRIS_RELATIONAL_TABLES.map((t) => {
+      const publisherCount = acquired[t].cachedRowCount;
+      return [t, { publisherCount, exportRows: stage[t]!.rows, difference: publisherCount === null ? null : stage[t]!.rows - publisherCount }];
+    }));
+    if (!consistency.consistent) {
+      return { ...empty('REFUSED_INCONSISTENT_SNAPSHOT', consistency.reasons.join('; '), manifest, capacity), runId, consistency, stage: stageReport, reconciliation };
+    }
+
+    // --- join + normalize + write ------------------------------------------------
+    const store = createInstrumentStore(options.varRoot, ACRIS_SOURCE_ID);
+    const writer = await store.begin(generation);
+    const counts = {
+      groups: 0, emitted: 0, quarantined: {} as Record<string, number>, byFamily: {} as Record<string, number>,
+      byCapability: {} as Record<string, number>, unmappedDocTypes: {} as Record<string, number>, byCounty: {} as Record<string, number>,
+      lotRows: 0, partyRows: 0, referenceRows: 0, orphanChildRows: 0,
+    };
+    const bump = (o: Record<string, number>, k: string, n = 1): void => { o[k] = (o[k] ?? 0) + n; };
+    const sortOptions = { chunkLines: options.sortChunkLines ?? 400_000, scratchDir: join(scratch, 'sort') };
+    try {
+      await time('join_normalize_write', async () => {
+        for await (const group of documentGroups(sortedJoinLines(buckets, sortOptions))) {
+          counts.groups += 1;
+          if ((counts.groups & 0xfffff) === 0) { mem.sample(); logger.info('acris.progress', { groups: counts.groups }); }
+          const doc = normalizeAcrisDocument(group);
+          if (doc.kind === 'QUARANTINED') {
+            bump(counts.quarantined, doc.reason);
+            if (doc.reason === 'ORPHAN_NO_MASTER') counts.orphanChildRows += doc.childRows;
+            continue;
+          }
+          const scope = `us-county-${doc.instrument.countyFips}`;
+          counts.emitted += 1;
+          bump(counts.byFamily, doc.instrument.family);
+          bump(counts.byCounty, doc.instrument.countyFips);
+          if (doc.instrument.capability !== null) bump(counts.byCapability, doc.instrument.capability);
+          if (!doc.instrument.familyMapped) bump(counts.unmappedDocTypes, doc.instrument.documentTypeRaw);
+          await writer.write(scope, 'instruments', canonicalJson(doc.instrument));
+          await writer.write(scope, 'document_index', `${doc.instrument.documentId}\t${doc.instrument.contentDigest}`);
+          for (const l of doc.links) await writer.write(scope, 'property_links', canonicalJson(l));
+          for (const r of doc.references) await writer.write(scope, 'references', canonicalJson(r));
+          for (const p of doc.parties) await writer.writeRestricted(scope, 'parties', canonicalJson(p));
+          counts.lotRows += doc.links.length; counts.partyRows += doc.parties.length; counts.referenceRows += doc.references.length;
+        }
+      });
+    } catch (e) {
+      await writer.abort();
+      throw e;
+    }
+
+    // Previous generations, captured before activation, for change detection.
+    const previous: Record<string, string | null> = {};
+    for (const f of ACRIS_RECORDING_COUNTIES) previous[f] = await store.currentGeneration(`us-county-${f}`);
+    const manifests = await writer.commit(
+      { runId, releaseFingerprint: release.fingerprint, normalizationVersion: ACRIS_NORMALIZATION_VERSION },
+      ACRIS_RECORDING_COUNTIES.map((f) => `us-county-${f}`),
+    );
+    const outputDigest = sha256(canonicalJson(manifests.map((m) => [m.scopeId, m.outputDigest])));
+
+    const changes = await time('diff', () => diffGenerations(store.publicRoot, previous, manifests));
+    const linkage = await time('linkage', () => measureLinkage(options.varRoot, store));
+
+    if (replay === null) {
+      await ledger.append({
+        at: now(), sourceId: ACRIS_SOURCE_ID, referencePeriod: release.referencePeriod, releaseFingerprint: release.fingerprint,
+        action: 'ACQUIRED_AND_INGESTED',
+        publisherSha256: sha256(canonicalJson(ACRIS_ALL_TABLES.map((t) => [t, acquired[t].sha256]))),
+        publisherBytes: ACRIS_ALL_TABLES.reduce((n, t) => n + acquired[t].byteLength, 0),
+        bundleSha256: null, runId, runStatus: 'completed', normalizedDigest: outputDigest, estateDigest: null,
+        note: ACRIS_ALL_TABLES.map((t) => `${t}:${acquired[t].action}`).join(' '),
+      });
+    }
+    return {
+      runId, outcome: 'INGESTED', reason: `release ${release.referencePeriod} ingested`, release: manifest, consistency,
+      stage: stageReport, reconciliation, documents: counts, controlCodes, generation, manifests, outputDigest,
+      linkage, changes, capacity, timings, memory: mem.stop(),
+    };
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Linkage: lots → the New York canonical properties that exist
+// ---------------------------------------------------------------------------
+
+async function measureLinkage(varRoot: string, store: ReturnType<typeof createInstrumentStore>): Promise<AcrisLinkage[]> {
+  const partitions = createPartitionStore(varRoot);
+  const out: AcrisLinkage[] = [];
+  for (const fips of ACRIS_RECORDING_COUNTIES) {
+    // The estate's live property ids for this borough: read-only.
+    const estate = new Set<string>();
+    for await (const line of partitions.readTable(countyPartition('PROPERTY_RESOLUTION', fips), 'resolutions')) {
+      const r = JSON.parse(line) as { propertyId?: string; state?: string };
+      if (typeof r.propertyId === 'string' && r.state === 'resolved') estate.add(r.propertyId);
+    }
+    let lotRows = 0; let withBbl = 0; let inEstate = 0; let condo = 0; let condoIn = 0;
+    const bbls = new Set<string>(); const bblsIn = new Set<string>();
+    // Links are stored in the instrument's county; a lot may lie in another
+    // borough, so every county's links are read and attributed to the lot's county.
+    for (const scope of await store.scopes()) {
+      for await (const line of store.readTable(scope, 'property_links')) {
+        const l = JSON.parse(line) as { lotCountyFips: string | null; bbl: string | null; propertyId: string | null; lot: number | null };
+        if (l.lotCountyFips !== fips) continue;
+        lotRows += 1;
+        if (l.bbl === null || l.propertyId === null) continue;
+        withBbl += 1;
+        bbls.add(l.bbl);
+        const hit = estate.has(l.propertyId);
+        const unit = l.lot !== null && l.lot >= 1001;
+        if (unit) condo += 1;
+        if (hit) { inEstate += 1; bblsIn.add(l.bbl); if (unit) condoIn += 1; }
+      }
+    }
+    out.push({
+      countyFips: fips, lotRows, lotRowsWithBbl: withBbl, lotRowsInEstate: inEstate, distinctBbls: bbls.size,
+      distinctBblsInEstate: bblsIn.size, condoUnitLotRows: condo, condoUnitLotRowsInEstate: condoIn, estatePropertyIds: estate.size,
+    });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Change detection: document by document, against the previous generation
+// ---------------------------------------------------------------------------
+
+async function diffGenerations(
+  publicRoot: string,
+  previous: Readonly<Record<string, string | null>>,
+  manifests: readonly InstrumentScopeManifest[],
+): Promise<AcrisChangeSummary[]> {
+  const { readLines } = await import('../../core/lines.ts');
+  const out: AcrisChangeSummary[] = [];
+  for (const m of manifests) {
+    const fips = m.scopeId.slice('us-county-'.length);
+    const prevGen = previous[fips] ?? null;
+    const counts = { newDocuments: 0, revisedDocuments: 0, unchangedDocuments: 0, removedDocuments: 0 };
+    const indexOf = async function* (gen: string): AsyncGenerator<string> {
+      const path = join(publicRoot, m.scopeId, gen, 'document_index.ndjson.gz');
+      if (await access(path).then(() => true, () => false)) yield* readLines(path);
+    };
+    const next = indexOf(m.generation)[Symbol.asyncIterator]();
+    if (prevGen === null || prevGen === m.generation) {
+      for (let r = await next.next(); !r.done; r = await next.next()) counts.newDocuments += prevGen === null ? 1 : 0, counts.unchangedDocuments += prevGen === null ? 0 : 1;
+      out.push({ countyFips: fips, previousGeneration: prevGen, ...counts });
+      continue;
+    }
+    const old = indexOf(prevGen)[Symbol.asyncIterator]();
+    let a = await old.next(); let b = await next.next();
+    const split = (s: string): [string, string] => { const t = s.indexOf('\t'); return [s.slice(0, t), s.slice(t + 1)]; };
+    while (!a.done || !b.done) {
+      if (a.done) { counts.newDocuments += 1; b = await next.next(); continue; }
+      if (b.done) { counts.removedDocuments += 1; a = await old.next(); continue; }
+      const [ka, da] = split(a.value); const [kb, db] = split(b.value);
+      if (ka === kb) { if (da === db) counts.unchangedDocuments += 1; else counts.revisedDocuments += 1; a = await old.next(); b = await next.next(); }
+      else if (ka < kb) { counts.removedDocuments += 1; a = await old.next(); }
+      else { counts.newDocuments += 1; b = await next.next(); }
+    }
+    out.push({ countyFips: fips, previousGeneration: prevGen, ...counts });
+  }
+  return out;
+}

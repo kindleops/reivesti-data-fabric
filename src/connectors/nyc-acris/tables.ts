@@ -1,0 +1,186 @@
+/**
+ * The four ACRIS real-property tables, plus the control-code table that types
+ * them (DF-0R).
+ *
+ * Each spec pins the export's header exactly as the publisher's metadata names
+ * the columns (`/api/views/<id>.json` → `columns[].name`), so a renamed,
+ * added, removed or reordered column is schema drift and stops the run before
+ * a row is joined. The References header really does end "REFERENCE BY CRFN "
+ * with a trailing space; it is pinned as published.
+ */
+import { fail } from '../../core/errors.ts';
+import { canonicalJson, sha256 } from '../../core/hash.ts';
+
+export const ACRIS_DOMAIN = 'data.cityofnewyork.us';
+
+export type AcrisTableName = 'master' | 'legals' | 'parties' | 'references' | 'control_codes';
+
+export type AcrisTableSpec = {
+  readonly table: AcrisTableName;
+  readonly viewId: string;
+  readonly title: string;
+  /** The export header, exactly. */
+  readonly header: readonly string[];
+  /** Join order within one document: master first, so a group opens with its master row. */
+  readonly rank: number;
+  /** Column holding DOCUMENT ID, or null (control codes). */
+  readonly documentIdColumn: number | null;
+  /** Column holding GOOD THROUGH DATE, or null. */
+  readonly goodThroughColumn: number | null;
+  /** True when rows name people or carry their addresses: restricted plane only. */
+  readonly restricted: boolean;
+};
+
+export const ACRIS_TABLES: Readonly<Record<AcrisTableName, AcrisTableSpec>> = {
+  master: {
+    table: 'master', viewId: 'bnx9-e6tj', title: 'ACRIS - Real Property Master', rank: 0,
+    header: ['DOCUMENT ID', 'RECORD TYPE', 'CRFN', 'BOROUGH', 'DOC. TYPE', 'DOC. DATE', 'DOC. AMOUNT',
+      'RECORDED / FILED', 'MODIFIED DATE', 'REEL YEAR', 'REEL NBR', 'REEL PAGE', '% TRANSFERRED', 'GOOD THROUGH DATE'],
+    documentIdColumn: 0, goodThroughColumn: 13, restricted: false,
+  },
+  legals: {
+    table: 'legals', viewId: '8h5j-fqxa', title: 'ACRIS - Real Property Legals', rank: 1,
+    header: ['DOCUMENT ID', 'RECORD TYPE', 'BOROUGH', 'BLOCK', 'LOT', 'EASEMENT', 'PARTIAL LOT', 'AIR RIGHTS',
+      'SUBTERRANEAN RIGHTS', 'PROPERTY TYPE', 'STREET NUMBER', 'STREET NAME', 'UNIT', 'GOOD THROUGH DATE'],
+    documentIdColumn: 0, goodThroughColumn: 13, restricted: false,
+  },
+  parties: {
+    table: 'parties', viewId: '636b-3b5g', title: 'ACRIS - Real Property Parties', rank: 2,
+    header: ['DOCUMENT ID', 'RECORD TYPE', 'PARTY TYPE', 'NAME', 'ADDRESS 1', 'ADDRESS 2', 'COUNTRY', 'CITY',
+      'STATE', 'ZIP', 'GOOD THROUGH DATE'],
+    documentIdColumn: 0, goodThroughColumn: 10, restricted: true,
+  },
+  references: {
+    table: 'references', viewId: 'pwkr-dpni', title: 'ACRIS - Real Property References', rank: 3,
+    header: ['DOCUMENT ID', 'RECORD TYPE', 'REFERENCE BY CRFN ', 'REFERENCE BY DOC ID', 'REFERENCE BY REEL YEAR',
+      'REFERENCE BY REEL BOROUGH', 'REFERENCE BY REEL NBR', 'REFERENCE BY REEL PAGE', 'Not_Used_1', 'Not_Used_2',
+      'GOOD THROUGH DATE'],
+    documentIdColumn: 0, goodThroughColumn: 10, restricted: false,
+  },
+  control_codes: {
+    table: 'control_codes', viewId: '7isb-wh4c', title: 'ACRIS - Document Control Codes', rank: 9,
+    header: ['RECORD TYPE', 'DOC. TYPE', 'DOC. TYPE DESCRIPTION', 'CLASS CODE DESCRIPTION', 'PARTY1 TYPE',
+      'PARTY2 TYPE', 'PARTY3 TYPE'],
+    documentIdColumn: null, goodThroughColumn: null, restricted: false,
+  },
+};
+
+/** The four relational tables, in join order. */
+export const ACRIS_RELATIONAL_TABLES: readonly AcrisTableName[] = ['master', 'legals', 'parties', 'references'];
+export const ACRIS_ALL_TABLES: readonly AcrisTableName[] = [...ACRIS_RELATIONAL_TABLES, 'control_codes'];
+
+export const ACRIS_SCHEMA_VERSION = 'nyc_acris_export_v1';
+export const ACRIS_SCHEMA_DIGEST = sha256(canonicalJson(ACRIS_ALL_TABLES.map((t) => [t, ACRIS_TABLES[t].header])));
+
+/** Borough code → county FIPS and the borough's SWIS (as the NY statewide parcel layer states it). */
+export const ACRIS_BOROUGHS: Readonly<Record<string, { readonly name: string; readonly countyFips: string; readonly swis: string }>> = {
+  '1': { name: 'Manhattan', countyFips: '36061', swis: '620100' },
+  '2': { name: 'Bronx', countyFips: '36005', swis: '600100' },
+  '3': { name: 'Brooklyn', countyFips: '36047', swis: '610100' },
+  '4': { name: 'Queens', countyFips: '36081', swis: '630100' },
+  '5': { name: 'Staten Island', countyFips: '36085', swis: '640100' },
+};
+
+/** Counties whose documents ACRIS records. Staten Island's are with the Richmond County Clerk. */
+export const ACRIS_RECORDING_COUNTIES: readonly string[] = ['36005', '36047', '36061', '36081'];
+
+// ---------------------------------------------------------------------------
+// Reading an export row
+// ---------------------------------------------------------------------------
+
+/**
+ * Splits one CSV record. ACRIS exports quote every non-empty text field and
+ * double an embedded quote; a quoted field may hold a newline, which the caller
+ * handles by passing the joined text (null = record continues on the next line).
+ *
+ * A hand loop rather than the generic reader because this runs ~95 million
+ * times: it slices fields instead of concatenating characters.
+ */
+export function splitCsvRecord(text: string): string[] | null {
+  const out: string[] = [];
+  const n = text.length;
+  let i = 0;
+  for (;;) {
+    if (i < n && text.charCodeAt(i) === 34 /* " */) {
+      let value = '';
+      let start = i + 1;
+      let j = start;
+      for (;;) {
+        const q = text.indexOf('"', j);
+        if (q === -1) return null; // open quote: continues on the next line
+        if (text.charCodeAt(q + 1) === 34) {
+          value += text.slice(start, q + 1);
+          j = q + 2;
+          start = j;
+          continue;
+        }
+        value += text.slice(start, q);
+        i = q + 1;
+        break;
+      }
+      out.push(value);
+    } else {
+      const comma = text.indexOf(',', i);
+      const end = comma === -1 ? n : comma;
+      out.push(text.slice(i, end));
+      i = end;
+    }
+    if (i >= n) return out;
+    if (text.charCodeAt(i) !== 44 /* , */) fail('PARSE', `malformed CSV near column ${out.length}: ${JSON.stringify(text.slice(Math.max(0, i - 20), i + 20))}`);
+    i += 1;
+    if (i === n) { out.push(''); return out; }
+  }
+}
+
+const MONTHS: Readonly<Record<string, string>> = {
+  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+};
+
+/**
+ * The export's date form, `2026 Oct 31 12:00:00 AM`, to ISO. Date-only values
+ * (midnight) come back as `YYYY-MM-DD`; others as `YYYY-MM-DDTHH:MM:SS`
+ * (local recording time, no zone — ACRIS states none). Empty → null.
+ * Anything else is a parse error, not a silent null.
+ */
+export function parseAcrisDate(raw: string): string | null {
+  const v = raw.trim();
+  if (v === '') return null;
+  const m = /^(\d{4}) ([A-Z][a-z]{2}) (\d{2}) (\d{2}):(\d{2}):(\d{2}) (AM|PM)$/.exec(v);
+  if (m === null) {
+    // SODA's own ISO form, accepted so the same parser reads a query result.
+    const iso = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}:\d{2})(?:\.\d+)?)?$/.exec(v);
+    if (iso === null) fail('PARSE', `unrecognised ACRIS date ${JSON.stringify(v)}`);
+    return iso[2] === undefined || iso[2] === '00:00:00' ? iso[1] as string : `${iso[1]}T${iso[2]}`;
+  }
+  const month = MONTHS[m[2] as string];
+  if (month === undefined) fail('PARSE', `unrecognised month in ACRIS date ${JSON.stringify(v)}`);
+  let hour = Number(m[4]) % 12;
+  if (m[7] === 'PM') hour += 12;
+  const date = `${m[1]}-${month}-${m[3]}`;
+  if (hour === 0 && m[5] === '00' && m[6] === '00') return date;
+  return `${date}T${String(hour).padStart(2, '0')}:${m[5]}:${m[6]}`;
+}
+
+/** A plain decimal number or null. Commas are not part of the export's numbers. */
+export function parseAcrisNumber(raw: string): number | null {
+  const v = raw.trim();
+  if (v === '') return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) fail('PARSE', `unrecognised ACRIS number ${JSON.stringify(v)}`);
+  return n;
+}
+
+export function assertHeader(spec: AcrisTableSpec, cells: readonly string[]): readonly string[] {
+  const drift: string[] = [];
+  if (cells.length !== spec.header.length) drift.push(`${spec.table}: ${cells.length} columns, pinned ${spec.header.length}`);
+  for (let i = 0; i < Math.max(cells.length, spec.header.length); i++) {
+    if (cells[i] !== spec.header[i]) drift.push(`${spec.table}: column ${i} is ${JSON.stringify(cells[i] ?? null)}, pinned ${JSON.stringify(spec.header[i] ?? null)}`);
+  }
+  return drift;
+}
+
+/** ACRIS DOCUMENT ID: 16 characters (years, or the FT_/BK_ legacy forms). */
+export function isAcrisDocumentId(value: string): boolean {
+  return /^[0-9A-Z_]{16}$/.test(value);
+}

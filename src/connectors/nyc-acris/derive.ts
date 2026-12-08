@@ -1,0 +1,221 @@
+/**
+ * From four independently published tables to one stream of documents (DF-0R).
+ *
+ * ACRIS is relational: a document is one Master row plus its Legals (lots),
+ * Parties and References, joined on DOCUMENT ID. At ~95 million rows the join
+ * cannot be held in memory, and a single external sort over all of it would
+ * spend most of its time in a 64-way linear merge. So:
+ *
+ *   stage    each table's export is read once, verified, header-checked, and
+ *            every row is written as one join line
+ *              `<documentId>\t<rank>\t<JSON cells>`
+ *            into a gzip BUCKET chosen by the first four characters of the
+ *            document id (the year, or the FT_/BK_ legacy prefixes).
+ *   sort     buckets are sorted one at a time, in ascending prefix order, with
+ *            the existing bounded external sort. Concatenated, they are in
+ *            global key order: a key's bucket is its own prefix.
+ *   join     the sorted stream is grouped by document id; a group carries the
+ *            Master row (rank 0) first, then lots, parties, references.
+ *
+ * Peak memory is one sort chunk plus one document group, whatever the table
+ * sizes. Peak scratch is the gzip buckets (≈ the exports at gzip level 1) plus
+ * one bucket's spills. Every byte written here is owner-only: Parties rows
+ * carry names and addresses.
+ */
+import { createWriteStream } from 'node:fs';
+import { mkdir, readdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fail } from '../../core/errors.ts';
+import { externalSort, type SortOptions } from '../../core/external-sort.ts';
+import { gzipLineWriter, readLines, type LineWriter } from '../../core/lines.ts';
+import {
+  ACRIS_TABLES,
+  type AcrisTableName,
+  assertHeader,
+  isAcrisDocumentId,
+  parseAcrisDate,
+  splitCsvRecord,
+} from './tables.ts';
+
+const MAX_RECORD_CHARS = 1 << 20;
+
+export type TableStageStats = {
+  readonly table: AcrisTableName;
+  rows: number;
+  /** Rows refused before the join, by reason. Never dropped silently. */
+  readonly quarantined: Record<string, number>;
+  /** Highest GOOD THROUGH DATE in the table: the publication cycle it reflects. */
+  maxGoodThrough: string | null;
+  /** Rows per GOOD THROUGH DATE (the per-row refresh stamp). */
+  readonly goodThroughHistogram: Record<string, number>;
+  readonly headerDrift: readonly string[];
+};
+
+/** Reads one export (header + rows) and calls `emit` for every joinable row. */
+export async function stageTable(
+  table: Exclude<AcrisTableName, 'control_codes'>,
+  lines: AsyncIterable<string>,
+  emit: (documentId: string, line: string) => Promise<void>,
+): Promise<TableStageStats> {
+  const spec = ACRIS_TABLES[table];
+  const stats: TableStageStats = {
+    table, rows: 0, quarantined: {}, maxGoodThrough: null, goodThroughHistogram: {}, headerDrift: [],
+  };
+  const quarantine = (reason: string): void => { stats.quarantined[reason] = (stats.quarantined[reason] ?? 0) + 1; };
+  let pending = '';
+  let header = true;
+  for await (const line of lines) {
+    pending = pending === '' ? line : `${pending}\n${line}`;
+    if (pending.length > MAX_RECORD_CHARS) fail('PARSE', `${table}: a record exceeded ${MAX_RECORD_CHARS} characters (unterminated quote)`);
+    const cells = splitCsvRecord(pending);
+    if (cells === null) continue;
+    pending = '';
+    if (header) {
+      header = false;
+      const drift = assertHeader(spec, cells);
+      if (drift.length > 0) return { ...stats, headerDrift: drift };
+      continue;
+    }
+    stats.rows += 1;
+    if (cells.length !== spec.header.length) { quarantine('COLUMN_COUNT'); continue; }
+    const documentId = (cells[spec.documentIdColumn as number] as string).trim();
+    if (!isAcrisDocumentId(documentId)) { quarantine('DOCUMENT_ID_MALFORMED'); continue; }
+    let goodThrough: string | null;
+    try {
+      goodThrough = parseAcrisDate(cells[spec.goodThroughColumn as number] as string);
+    } catch {
+      quarantine('GOOD_THROUGH_UNPARSEABLE');
+      continue;
+    }
+    const g = goodThrough ?? 'null';
+    stats.goodThroughHistogram[g] = (stats.goodThroughHistogram[g] ?? 0) + 1;
+    if (goodThrough !== null && (stats.maxGoodThrough === null || goodThrough > stats.maxGoodThrough)) stats.maxGoodThrough = goodThrough;
+    await emit(documentId, `${documentId}\t${spec.rank}\t${JSON.stringify(cells)}`);
+  }
+  if (pending !== '') fail('PARSE', `${table}: the export ends inside a quoted field`);
+  if (header) fail('PARSE', `${table}: the export is empty (no header)`);
+  return stats;
+}
+
+// ---------------------------------------------------------------------------
+// Buckets
+// ---------------------------------------------------------------------------
+
+export const BUCKET_PREFIX_CHARS = 4;
+
+export type BucketSet = {
+  write(documentId: string, line: string): Promise<void>;
+  close(): Promise<void>;
+  /** Bucket keys in ascending order (after close). */
+  keys(): readonly string[];
+  lines(key: string): AsyncGenerator<string>;
+  remove(key: string): Promise<void>;
+  readonly dir: string;
+};
+
+function bucketKeyOf(documentId: string): string {
+  const prefix = documentId.slice(0, BUCKET_PREFIX_CHARS);
+  // File-safe: document ids are [0-9A-Z_], so the prefix already is.
+  if (!/^[0-9A-Z_]+$/.test(prefix)) fail('PARSE', `document id prefix ${JSON.stringify(prefix)} is not file-safe`);
+  return prefix;
+}
+
+export async function createBucketSet(dir: string): Promise<BucketSet> {
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  const writers = new Map<string, LineWriter>();
+  let closed: string[] | null = null;
+  const path = (key: string): string => join(dir, `b-${key}.ndjson.gz`);
+  return {
+    dir,
+    async write(documentId, line) {
+      const key = bucketKeyOf(documentId);
+      let w = writers.get(key);
+      if (w === undefined) {
+        w = gzipLineWriter(createWriteStream(path(key), { mode: 0o600, flags: 'a' }));
+        writers.set(key, w);
+      }
+      await w.write(line);
+    },
+    async close() {
+      for (const w of writers.values()) await w.close();
+      writers.clear();
+      const names = await readdir(dir);
+      closed = names.filter((n) => n.startsWith('b-') && n.endsWith('.ndjson.gz'))
+        .map((n) => n.slice(2, -'.ndjson.gz'.length)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    },
+    keys() {
+      if (closed === null) fail('CONFIG', 'bucket set read before close');
+      return closed;
+    },
+    async *lines(key) {
+      yield* readLines(path(key));
+    },
+    async remove(key) {
+      await rm(path(key), { force: true });
+    },
+  };
+}
+
+/**
+ * Every staged line in global (documentId, rank, line) order, bucket by bucket.
+ * A bucket's file is removed as soon as it has been sorted and drained, so the
+ * scratch shrinks as the join advances.
+ */
+export async function* sortedJoinLines(
+  buckets: BucketSet,
+  sort: SortOptions,
+  options: { keepBuckets?: boolean } = {},
+): AsyncGenerator<string> {
+  for (const key of buckets.keys()) {
+    yield* externalSort(buckets.lines(key), joinKeyOf, sort);
+    if (options.keepBuckets !== true) await buckets.remove(key);
+  }
+}
+
+/** `<documentId>\t<rank>`: the line's join key. Ties are broken by the line itself (deterministic). */
+export function joinKeyOf(line: string): string {
+  const first = line.indexOf('\t');
+  const second = line.indexOf('\t', first + 1);
+  return line.slice(0, second);
+}
+
+// ---------------------------------------------------------------------------
+// Documents
+// ---------------------------------------------------------------------------
+
+export type AcrisDocumentGroup = {
+  readonly documentId: string;
+  /** Normally exactly one; zero is an orphan (children without a master), several a publisher duplicate. */
+  readonly masters: readonly string[][];
+  readonly legals: readonly string[][];
+  readonly parties: readonly string[][];
+  readonly references: readonly string[][];
+};
+
+/** Groups the sorted join stream into documents. Holds one document at a time. */
+export async function* documentGroups(sorted: AsyncIterable<string>): AsyncGenerator<AcrisDocumentGroup> {
+  let current: { documentId: string; masters: string[][]; legals: string[][]; parties: string[][]; references: string[][] } | null = null;
+  let previousKey = '';
+  for await (const line of sorted) {
+    const t1 = line.indexOf('\t');
+    const t2 = line.indexOf('\t', t1 + 1);
+    const documentId = line.slice(0, t1);
+    const key = line.slice(0, t2);
+    if (key < previousKey) fail('PARSE', `join stream out of order at ${documentId}`);
+    previousKey = key;
+    const rank = line.slice(t1 + 1, t2);
+    const cells = JSON.parse(line.slice(t2 + 1)) as string[];
+    if (current === null || current.documentId !== documentId) {
+      if (current !== null) yield current;
+      current = { documentId, masters: [], legals: [], parties: [], references: [] };
+    }
+    switch (rank) {
+      case '0': current.masters.push(cells); break;
+      case '1': current.legals.push(cells); break;
+      case '2': current.parties.push(cells); break;
+      case '3': current.references.push(cells); break;
+      default: fail('PARSE', `unknown table rank ${rank}`);
+    }
+  }
+  if (current !== null) yield current;
+}

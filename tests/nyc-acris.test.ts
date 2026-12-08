@@ -1,0 +1,453 @@
+/**
+ * DF-0R — NYC ACRIS recorded-instrument intelligence.
+ *
+ * Every acceptance criterion that can be exercised without the publisher is
+ * exercised here against a mock Socrata portal and a real (temporary) estate:
+ * the transport, the four-table snapshot rules, the join, the taxonomy, the
+ * amount semantics, the restricted plane, BBL linkage, change detection,
+ * table-level incremental acquisition, NOOP, network-off replay, determinism
+ * under a different sort chunk, and the property partitions left untouched.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import test from 'node:test';
+import { createStreamingArtifactStore } from '../src/archive/artifact-store.ts';
+import { createStreamingFilesystemObjectStore } from '../src/archive/object-store.ts';
+import { countyPartition } from '../src/canonical/partitions.ts';
+import { nyParcelIdentity } from '../src/connectors/ny-statewide-parcels/identity.ts';
+import { bblOf, normalizeAcrisDocument, ACRIS_SOURCE_ID } from '../src/connectors/nyc-acris/normalize.ts';
+import { runAcrisPipeline, type AcrisRunReport } from '../src/connectors/nyc-acris/pipeline.ts';
+import { ACRIS_BOROUGHS, ACRIS_TABLES, parseAcrisDate, splitCsvRecord } from '../src/connectors/nyc-acris/tables.ts';
+import { ACRIS_DOC_TYPE_FAMILY, classifyAcrisDocType } from '../src/connectors/nyc-acris/taxonomy.ts';
+import { createPartitionStore } from '../src/runtime/partition-store.ts';
+import { checkSnapshotConsistency, exportCsvUrl, parseViewMetadata, politeRequest, socrataReleaseFingerprint } from '../src/runtime/socrata.ts';
+import { tempRoot } from './helpers.ts';
+
+// ---------------------------------------------------------------------------
+// A mock Socrata portal
+// ---------------------------------------------------------------------------
+
+type Table = 'master' | 'legals' | 'parties' | 'references' | 'control_codes';
+const q = (v: string): string => (v === '' ? '' : `"${v.replace(/"/g, '""')}"`);
+const csv = (header: readonly string[], rows: readonly (readonly string[])[]): string =>
+  `${[header, ...rows].map((r) => r.map(q).join(',')).join('\n')}\n`;
+
+const GT = '2026 Oct 31 12:00:00 AM';
+const OLD_GT = '2015 Jul 31 12:00:00 AM';
+
+function fixtureTables(): Record<Table, string[][]> {
+  return {
+    master: [
+      // A deed in Manhattan with a stated amount, a mortgage, its satisfaction, a lien, a condo-unit deed.
+      ['2024010100000001', 'A', '2024000000001', '1', 'DEED', '2024 Jan 02 12:00:00 AM', '1250000', '2024 Jan 05 09:30:00 AM', '2024 Jan 06 12:00:00 AM', '0', '0', '0', '100', GT],
+      ['2024010100000002', 'A', '2024000000002', '1', 'MTGE', '2024 Jan 02 12:00:00 AM', '900000', '2024 Jan 05 09:31:00 AM', '', '0', '0', '0', '0', GT],
+      ['2025060100000003', 'A', '2025000000003', '1', 'SAT', '2025 Jun 01 12:00:00 AM', '0', '2025 Jun 03 10:00:00 AM', '', '0', '0', '0', '0', OLD_GT],
+      ['2024020200000004', 'A', '2024000000004', '3', 'FL', '', '15000', '2024 Feb 02 12:00:00 AM', '', '0', '0', '0', '0', GT],
+      ['2024030300000005', 'A', '2024000000005', '4', 'DEED', '', '650000', '2024 Mar 03 12:00:00 AM', '', '0', '0', '0', '100', GT],
+      // Recorded in a borough ACRIS does not record (Staten Island): quarantined, never a row.
+      ['2024040400000006', 'A', '2024000000006', '5', 'DEED', '', '1', '2024 Apr 04 12:00:00 AM', '', '0', '0', '0', '100', GT],
+      // A code the taxonomy does not know.
+      ['2024050500000007', 'A', '2024000000007', '2', 'ZZZZ', '', '', '2024 May 05 12:00:00 AM', '', '0', '0', '0', '', GT],
+    ],
+    legals: [
+      ['2024010100000001', 'L', '1', '123', '45', 'N', '', 'N', 'N', 'SC', '10', 'MAIN STREET', '', GT],
+      ['2024010100000002', 'L', '1', '123', '45', 'N', '', 'N', 'N', 'SC', '10', 'MAIN STREET', '', GT],
+      ['2025060100000003', 'L', '1', '123', '45', 'N', '', 'N', 'N', 'SC', '10', 'MAIN STREET', '', OLD_GT],
+      ['2024020200000004', 'L', '3', '7000', '12', 'N', '', 'N', 'N', 'D1', '200', 'OCEAN AVE', '', GT],
+      ['2024030300000005', 'L', '4', '500', '1002', 'N', '', 'N', 'N', 'SP', '5', 'QUEENS BLVD', '7A', GT],
+      ['2024040400000006', 'L', '5', '1', '1', 'N', '', 'N', 'N', 'A1', '1', 'BAY ST', '', GT],
+      // An orphan: a lot whose document has no master row.
+      ['2099999900000099', 'L', '1', '1', '1', 'N', '', 'N', 'N', 'A1', '1', 'NOWHERE', '', GT],
+    ],
+    parties: [
+      ['2024010100000001', 'P', '1', 'SELLER PERSON', '1 PRIVATE LANE', '', 'US', 'NEW YORK', 'NY', '10001', GT],
+      ['2024010100000001', 'P', '2', 'BUYER PERSON', '2 PRIVATE LANE', 'APT 3', 'US', 'NEW YORK', 'NY', '10002', GT],
+      ['2024010100000002', 'P', '1', 'BUYER PERSON', '2 PRIVATE LANE', '', 'US', 'NEW YORK', 'NY', '10002', GT],
+      ['2024010100000002', 'P', '2', 'EXAMPLE BANK NA', '3 BANK PLAZA', '', 'US', 'CHARLOTTE', 'NC', '28202', GT],
+      ['2025060100000003', 'P', '1', 'BUYER PERSON', '', '', '', '', '', '', OLD_GT],
+      ['2025060100000003', 'P', '2', 'EXAMPLE BANK NA', '', '', '', '', '', '', OLD_GT],
+    ],
+    references: [
+      ['2025060100000003', 'X', '', '2024010100000002', '0', '0', '0', '0', '', '', OLD_GT],
+      // A correction-style pointer by CRFN, refreshed in the latest cycle.
+      ['2024020200000004', 'X', '2019000000001', '', '0', '0', '0', '0', '', '', GT],
+    ],
+    control_codes: Object.keys(ACRIS_DOC_TYPE_FAMILY).map((code) => ['D', code, `DESC ${code}`, 'CLASS', 'PARTY 1', 'PARTY 2', '']),
+  };
+}
+
+type Portal = {
+  tables: Record<Table, string[][]>;
+  updatedAt: Record<Table, number>;
+  headers: Record<Table, readonly string[]>;
+  requests: string[];
+  /** Applied after the export is served, before the second metadata read. */
+  afterExport?: (t: Table) => void;
+  offline?: boolean;
+};
+
+function portal(): Portal {
+  const base = Date.parse('2026-11-10T17:34:00Z') / 1000;
+  return {
+    tables: fixtureTables(),
+    updatedAt: { master: base + 240, legals: base, parties: base + 120, references: base + 180, control_codes: base - 86400 * 90 },
+    headers: Object.fromEntries((Object.keys(ACRIS_TABLES) as Table[]).map((t) => [t, ACRIS_TABLES[t].header])) as Record<Table, readonly string[]>,
+    requests: [],
+  };
+}
+
+function mockFetch(p: Portal): typeof fetch {
+  const byView = Object.fromEntries((Object.keys(ACRIS_TABLES) as Table[]).map((t) => [ACRIS_TABLES[t].viewId, t])) as Record<string, Table>;
+  return (async (input: string | URL | Request) => {
+    const url = String(input);
+    if (p.offline) throw new Error(`network is off: ${url}`);
+    p.requests.push(url);
+    const meta = /\/api\/views\/([a-z0-9]{4}-[a-z0-9]{4})\.json$/.exec(url);
+    if (meta) {
+      const t = byView[meta[1] as string] as Table;
+      return new Response(JSON.stringify({
+        id: meta[1], name: ACRIS_TABLES[t].title, attribution: 'Department of Finance (DOF)', rowsUpdatedAt: p.updatedAt[t],
+        columns: p.headers[t].map((name, i) => ({
+          fieldName: name.toLowerCase().replace(/[^a-z0-9]+/g, '_'), name, dataTypeName: 'text',
+          ...(i === 0 ? { cachedContents: { non_null: p.tables[t].length, null: 0 } } : {}),
+        })),
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    const ex = /\/api\/v3\/views\/([a-z0-9]{4}-[a-z0-9]{4})\/export\.csv$/.exec(url);
+    if (ex) {
+      const t = byView[ex[1] as string] as Table;
+      const body = csv(p.headers[t], p.tables[t]);
+      p.afterExport?.(t);
+      return new Response(body, { status: 200, headers: { 'content-type': 'text/csv' } });
+    }
+    return new Response('not found', { status: 404 });
+  }) as typeof fetch;
+}
+
+const fast = { sleep: async () => {}, rateLimiter: { acquire: async () => {} } };
+const PROBE = { async availableBytes() { return 1e12; }, async device() { return 1; }, async isTmpfs() { return false; }, freeMemoryBytes() { return 1e12; } };
+
+/** A temporary estate whose Manhattan and Brooklyn property partitions hold the parcels the fixture names. */
+async function estate(root: string): Promise<{ digests(): Promise<string> }> {
+  const partitions = createPartitionStore(root);
+  const seed = async (fips: string, swis: string, bbls: string[]): Promise<void> => {
+    const writer = await partitions.beginProjection(countyPartition('PROPERTY_RESOLUTION', fips), 'run_seed');
+    for (const bbl of bbls) {
+      const id = nyParcelIdentity(fips, swis, bbl);
+      await writer.write('resolutions', { propertyId: id.propertyId, countyFips: fips, normalizedParcel: id.normalizedParcel, state: 'resolved' });
+    }
+    await writer.commit({ inputDigest: 'seed', outputDigest: `seed-${fips}`, resolverVersion: 'seed', rowCount: bbls.length, inputRowCount: bbls.length, activatedAt: '2026-01-01T00:00:00Z', runId: 'run_seed' });
+  };
+  await seed('36061', '620100', ['1001230045']);
+  await seed('36047', '610100', ['3070000012']);
+  return {
+    async digests() {
+      const files: string[] = [];
+      const walk = (d: string): void => {
+        for (const n of readdirSync(d)) {
+          const p = join(d, n);
+          if (statSync(p).isDirectory()) walk(p); else files.push(`${p.slice(root.length)}\t${statSync(p).size}\t${readFileSync(p).toString('base64')}`);
+        }
+      };
+      walk(join(root, 'derived', 'partitions'));
+      return files.sort().join('\n');
+    },
+  };
+}
+
+async function run(root: string, p: Portal, extra: Partial<Parameters<typeof runAcrisPipeline>[0]> = {}): Promise<AcrisRunReport> {
+  return runAcrisPipeline({
+    varRoot: root,
+    artifactStore: createStreamingArtifactStore(createStreamingFilesystemObjectStore(join(root, 'archive'))),
+    http: { fetchImpl: mockFetch(p), ...fast },
+    now: () => '2026-12-08T12:00:00.000Z',
+    capacityProbe: PROBE,
+    ...extra,
+  });
+}
+
+const gz = (path: string): string[] => gunzipSync(readFileSync(path)).toString('utf8').split('\n').filter(Boolean);
+
+// ---------------------------------------------------------------------------
+// Units
+// ---------------------------------------------------------------------------
+
+test('csv: quoted fields, doubled quotes, empty cells and an open quote', () => {
+  assert.deepEqual(splitCsvRecord('"A","B ""x""",,"C"'), ['A', 'B "x"', '', 'C']);
+  assert.deepEqual(splitCsvRecord('"A",'), ['A', '']);
+  assert.equal(splitCsvRecord('"A","open'), null);
+  assert.deepEqual(splitCsvRecord('"A","line one\nline two"'), ['A', 'line one\nline two']);
+});
+
+test('dates: the export form and the SODA ISO form, never a silent null', () => {
+  assert.equal(parseAcrisDate('2026 Oct 31 12:00:00 AM'), '2026-10-31');
+  assert.equal(parseAcrisDate('2024 Jan 05 09:30:00 AM'), '2024-01-05T09:30:00');
+  assert.equal(parseAcrisDate('2024 Jan 05 12:15:00 PM'), '2024-01-05T12:15:00');
+  assert.equal(parseAcrisDate('2024-01-05T00:00:00.000'), '2024-01-05');
+  assert.equal(parseAcrisDate(''), null);
+  assert.throws(() => parseAcrisDate('Jan 5 2024'));
+});
+
+test('taxonomy: every code ACRIS published on 2026-12-08 is mapped; an unknown code is reported, never guessed', () => {
+  const pinned = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'reference', 'nyc-acris', 'control-codes.json'), 'utf8')) as { codes: { docType: string }[] };
+  assert.equal(pinned.codes.length, 126);
+  for (const c of pinned.codes) assert.ok(ACRIS_DOC_TYPE_FAMILY[c.docType] !== undefined, c.docType);
+  assert.deepEqual(classifyAcrisDocType('ZZZZ'), { docTypeRaw: 'ZZZZ', family: 'OTHER', partial: false, mapped: false });
+  // The class is not the family: a lease, an easement and a contract of sale sit in "DEEDS AND OTHER CONVEYANCES".
+  for (const code of ['LEAS', 'EASE', 'CNTR', 'CORRD', 'TODD', 'IDED', 'RPTT']) assert.notEqual(classifyAcrisDocType(code).family, 'CONVEYANCE', code);
+  assert.equal(classifyAcrisDocType('PSAT').partial, true);
+  assert.equal(classifyAcrisDocType('INIC').family, 'OTHER', 'a co-op UCC1 is a lien on shares, not on land');
+});
+
+test('bbl: exactly borough+block(5)+lot(4), the key the New York parcel identity uses; never padded into another number', () => {
+  assert.equal(bblOf('1', 123, 45), '1001230045');
+  assert.equal(bblOf('1', 100000, 1), null);
+  assert.equal(bblOf('6', 1, 1), null);
+  assert.equal(bblOf('1', null, 1), null);
+  const id = nyParcelIdentity(ACRIS_BOROUGHS['1']!.countyFips, ACRIS_BOROUGHS['1']!.swis, '1001230045');
+  assert.equal(id.normalizedParcel, '6201001001230045');
+});
+
+test('normalize: amounts keep their meaning — no sale price, no balance; parties never public', () => {
+  const t = fixtureTables();
+  const group = (id: string) => ({
+    documentId: id,
+    masters: t.master.filter((r) => r[0] === id), legals: t.legals.filter((r) => r[0] === id),
+    parties: t.parties.filter((r) => r[0] === id), references: t.references.filter((r) => r[0] === id),
+  });
+  const deed = normalizeAcrisDocument(group('2024010100000001'));
+  assert.equal(deed.kind, 'DOCUMENT');
+  if (deed.kind !== 'DOCUMENT') return;
+  assert.equal(deed.instrument.family, 'CONVEYANCE');
+  assert.equal(deed.instrument.amountSemantics, 'STATED_CONSIDERATION_UNVERIFIED');
+  assert.ok(!('salePrice' in deed.instrument) && !('saleEconomics' in deed.instrument));
+  const publicJson = JSON.stringify([deed.instrument, deed.links, deed.references]);
+  assert.doesNotMatch(publicJson, /SELLER PERSON|BUYER PERSON|PRIVATE LANE/);
+  assert.deepEqual(deed.instrument.partyRoleCounts, { GRANTOR: 1, GRANTEE: 1 });
+  assert.equal(deed.parties[0]?.name, 'SELLER PERSON');
+  const mtge = normalizeAcrisDocument(group('2024010100000002'));
+  assert.ok(mtge.kind === 'DOCUMENT' && mtge.instrument.amountSemantics === 'PRINCIPAL_STATED_AT_RECORDING');
+  const sat = normalizeAcrisDocument(group('2025060100000003'));
+  assert.ok(sat.kind === 'DOCUMENT');
+  if (sat.kind !== 'DOCUMENT') return;
+  assert.equal(sat.instrument.family, 'MORTGAGE_RELEASE');
+  assert.equal(sat.references[0]?.referenceType, 'SATISFIES');
+  assert.equal(sat.references[0]?.toDocumentId, '2024010100000002', 'a release names the mortgage it releases, and nothing else');
+  assert.equal(normalizeAcrisDocument(group('2024040400000006')).kind, 'QUARANTINED');
+  assert.deepEqual(normalizeAcrisDocument({ ...group('2099999900000099') }), { kind: 'QUARANTINED', documentId: '2099999900000099', reason: 'ORPHAN_NO_MASTER', childRows: 1 });
+  const dup = group('2024010100000001');
+  assert.equal(normalizeAcrisDocument({ ...dup, masters: [...dup.masters, dup.masters[0]!] }).kind, 'DOCUMENT', 'an identical restatement is one row');
+  assert.equal(normalizeAcrisDocument({ ...dup, masters: [...dup.masters, [...dup.masters[0]!.slice(0, 6), '1', ...dup.masters[0]!.slice(7)]] }).kind, 'QUARANTINED');
+});
+
+test('socrata: metadata parsing, fingerprint order-independence, retry on 429 honouring Retry-After, no retry on 403', async () => {
+  const m = parseViewMetadata('data.cityofnewyork.us', 'pwkr-dpni', {
+    id: 'pwkr-dpni', name: 'x', rowsUpdatedAt: 1, columns: [{ fieldName: ':id', name: 'id' }, { fieldName: 'a', name: 'A', dataTypeName: 'text', cachedContents: { non_null: 3, null: 1 } }],
+  });
+  assert.equal(m.cachedRowCount, 4);
+  assert.equal(m.columns.length, 1, 'system columns are not schema');
+  const n = { ...m, viewId: 'bnx9-e6tj' };
+  assert.equal(socrataReleaseFingerprint([m, n]), socrataReleaseFingerprint([n, m]));
+  assert.equal(exportCsvUrl('data.cityofnewyork.us', 'pwkr-dpni'), 'https://data.cityofnewyork.us/api/v3/views/pwkr-dpni/export.csv');
+  const waits: number[] = [];
+  let calls = 0;
+  const flaky = (async () => { calls += 1; return calls < 3 ? new Response('', { status: 429, headers: { 'retry-after': '7' } }) : new Response('ok'); }) as unknown as typeof fetch;
+  assert.equal(await politeRequest('https://x.example.org/a', (r) => r.text(), { fetchImpl: flaky, sleep: async (ms) => { waits.push(ms); }, rateLimiter: { acquire: async () => {} }, baseDelayMs: 1 }), 'ok');
+  assert.deepEqual(waits, [7000, 7000]);
+  let forbidden = 0;
+  const denied = (async () => { forbidden += 1; return new Response('', { status: 403 }); }) as unknown as typeof fetch;
+  await assert.rejects(politeRequest('https://x.example.org/b', (r) => r.text(), { fetchImpl: denied, ...fast }), /403/);
+  assert.equal(forbidden, 1);
+  const c = checkSnapshotConsistency([
+    { before: m, after: m, changedDuringRead: false },
+    { before: m, after: { ...m, rowsUpdatedAt: new Date(Date.parse(m.rowsUpdatedAt) + 86_400_000).toISOString() }, changedDuringRead: true },
+  ], 3600);
+  assert.equal(c.consistent, false);
+  assert.equal(c.reasons.length, 2);
+});
+
+// ---------------------------------------------------------------------------
+// End to end
+// ---------------------------------------------------------------------------
+
+test('pipeline: unattended run, snapshot verified, linkage measured, property partitions untouched, restricted plane private', async () => {
+  const root = tempRoot('df-acris-');
+  const est = await estate(root);
+  const before = await est.digests();
+  const p = portal();
+  const r = await run(root, p);
+  assert.equal(r.outcome, 'INGESTED', r.reason);
+  assert.equal(await est.digests(), before, 'no property partition byte changed');
+  // Reconciliation against the publisher's own counts.
+  for (const t of ['master', 'legals', 'parties', 'references']) assert.equal(r.reconciliation?.[t]?.difference, 0, t);
+  assert.ok(r.consistency?.consistent);
+  assert.deepEqual(new Set(Object.values(r.consistency?.maxGoodThroughByTable ?? {})), new Set(['2026-10-31']));
+  assert.equal(r.documents?.emitted, 6);
+  assert.deepEqual(r.documents?.quarantined, { BOROUGH_NOT_RECORDED_IN_ACRIS: 1, ORPHAN_NO_MASTER: 1 });
+  assert.equal(r.documents?.orphanChildRows, 1);
+  assert.deepEqual(r.documents?.unmappedDocTypes, { ZZZZ: 1 });
+  assert.deepEqual(r.documents?.byCapability, { deed: 2, lien: 1, mortgage: 1, mortgage_release: 1 });
+  assert.equal(r.controlCodes?.unmappedPublished.length, 0);
+  // Linkage: Manhattan's lot is in the estate (3 documents name it); Brooklyn's lien lot is; Queens' condo unit is not.
+  const byCounty = Object.fromEntries(r.linkage.map((l) => [l.countyFips, l]));
+  assert.equal(byCounty['36061']?.lotRowsInEstate, 3);
+  assert.equal(byCounty['36061']?.distinctBblsInEstate, 1);
+  assert.equal(byCounty['36047']?.lotRowsInEstate, 1);
+  assert.equal(byCounty['36081']?.lotRowsInEstate, 0);
+  assert.equal(byCounty['36081']?.condoUnitLotRows, 1);
+  // Restricted plane: names only there, owner-only files.
+  const restricted = join(root, 'restricted', 'instruments', ACRIS_SOURCE_ID, 'us-county-36061', r.generation as string, 'parties.ndjson.gz');
+  assert.equal(statSync(restricted).mode & 0o077, 0, 'parties are owner-only');
+  assert.ok(gz(restricted).some((l) => l.includes('SELLER PERSON')));
+  const publicDir = join(root, 'derived', 'instruments', ACRIS_SOURCE_ID);
+  const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+  for (const f of walk(publicDir)) {
+    const text = f.endsWith('.gz') ? gz(f).join('\n') : readFileSync(f, 'utf8');
+    assert.doesNotMatch(text, /SELLER PERSON|BUYER PERSON|PRIVATE LANE|BANK PLAZA/, f);
+  }
+  // Instruments carry their amount semantics.
+  const inst = gz(join(publicDir, 'us-county-36061', r.generation as string, 'instruments.ndjson.gz')).map((l) => JSON.parse(l) as { family: string; amountSemantics: string });
+  assert.ok(inst.every((i) => (i.family === 'CONVEYANCE' ? i.amountSemantics === 'STATED_CONSIDERATION_UNVERIFIED' : true)));
+  assert.ok(inst.every((i) => (i.family === 'MORTGAGE' ? i.amountSemantics === 'PRINCIPAL_STATED_AT_RECORDING' : true)));
+  // Only the four recording counties exist in the plane.
+  assert.deepEqual(readdirSync(publicDir).sort(), ['us-county-36005', 'us-county-36047', 'us-county-36061', 'us-county-36081'].filter((s) => readdirSync(publicDir).includes(s)));
+  assert.ok(!readdirSync(publicDir).includes('us-county-36085'));
+});
+
+test('pipeline: same release is a NOOP; force reproduces identical digests; replay is network-off and identical; sort chunk changes nothing', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  const first = await run(root, p);
+  assert.equal(first.outcome, 'INGESTED');
+  const noop = await run(root, p);
+  assert.equal(noop.outcome, 'NOOP_SAME_RELEASE');
+  const forced = await run(root, p, { mode: 'force' });
+  assert.equal(forced.outputDigest, first.outputDigest);
+  assert.equal(forced.runId, first.runId, 'run ids are deterministic');
+  assert.ok(Object.values(forced.release?.tables ?? {}).every((t) => t.action === 'REUSED'), 'unchanged tables are not downloaded again');
+  // Network off: every fetch throws.
+  p.offline = true;
+  const replayRoot = tempRoot('df-acris-replay-');
+  await estate(replayRoot);
+  const replay = await runAcrisPipeline({
+    varRoot: replayRoot,
+    artifactStore: createStreamingArtifactStore(createStreamingFilesystemObjectStore(join(root, 'archive'))),
+    http: { fetchImpl: mockFetch(p), ...fast },
+    replayManifest: first.release as NonNullable<typeof first.release>,
+    sortChunkLines: 2,
+    capacityProbe: PROBE,
+  });
+  assert.equal(replay.outcome, 'INGESTED', replay.reason);
+  assert.equal(replay.outputDigest, first.outputDigest, 'network-off replay with a 2-line sort chunk is byte-identical');
+  assert.deepEqual(replay.manifests.map((m) => m.outputDigest), first.manifests.map((m) => m.outputDigest));
+});
+
+test('pipeline: a new publication downloads only the tables that changed and detects document-level change', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  await run(root, p);
+  // The publisher refreshes Master and Legals: one new document, one revised, one removed.
+  p.updatedAt.master += 86400 * 30; p.updatedAt.legals += 86400 * 30; p.updatedAt.parties += 86400 * 30; p.updatedAt.references += 86400 * 30;
+  p.tables.master.push(['2026110100000008', 'A', '2026000000008', '1', 'DEED', '', '1', '2026 Nov 01 12:00:00 AM', '', '0', '0', '0', '100', '2026 Nov 30 12:00:00 AM']);
+  p.tables.master = p.tables.master.map((r) => (r[0] === '2024020200000004' ? [...r.slice(0, 6), '16000', ...r.slice(7)] : r));
+  p.tables.master = p.tables.master.filter((r) => r[0] !== '2024030300000005');
+  p.tables.legals = p.tables.legals.filter((r) => r[0] !== '2024030300000005').map((r) => (r[13] === GT ? [...r.slice(0, 13), '2026 Nov 30 12:00:00 AM'] : r));
+  p.tables.legals.push(['2026110100000008', 'L', '1', '123', '45', 'N', '', 'N', 'N', 'SC', '10', 'MAIN STREET', '', '2026 Nov 30 12:00:00 AM']);
+  p.tables.master = p.tables.master.map((r) => (r[13] === GT ? [...r.slice(0, 13), '2026 Nov 30 12:00:00 AM'] : r));
+  p.tables.parties = p.tables.parties.map((r) => (r[10] === GT ? [...r.slice(0, 10), '2026 Nov 30 12:00:00 AM'] : r));
+  p.tables.references = p.tables.references.map((r) => (r[10] === GT ? [...r.slice(0, 10), '2026 Nov 30 12:00:00 AM'] : r));
+  p.tables.references.push(['2026110100000008', 'X', '', '2024010100000001', '0', '0', '0', '0', '', '', '2026 Nov 30 12:00:00 AM']);
+  const second = await run(root, p);
+  assert.equal(second.outcome, 'INGESTED', second.reason);
+  assert.equal(second.release?.tables.control_codes.action, 'REUSED', 'the unchanged control-code table is not downloaded again');
+  assert.equal(second.release?.tables.master.action, 'DOWNLOADED');
+  const ch = Object.fromEntries(second.changes.map((c) => [c.countyFips, c]));
+  assert.equal(ch['36061']?.newDocuments, 1);
+  assert.equal(ch['36047']?.revisedDocuments, 1);
+  assert.equal(ch['36081']?.removedDocuments, 1);
+});
+
+test('pipeline: tables that are not one publication are refused, and schema drift quarantines', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  p.afterExport = (t) => { if (t === 'legals') p.updatedAt.legals += 600; };
+  const moved = await run(root, p);
+  assert.equal(moved.outcome, 'REFUSED_INCONSISTENT_SNAPSHOT');
+  assert.match(moved.reason, /changed during the read/);
+
+  const p2 = portal();
+  p2.tables.references = p2.tables.references.map((r) => [...r.slice(0, 10), '2026 Sep 30 12:00:00 AM']);
+  p2.tables.master = p2.tables.master.map((r) => [...r.slice(0, 13), OLD_GT]);
+  p2.tables.legals = p2.tables.legals.map((r) => [...r.slice(0, 13), OLD_GT]);
+  p2.tables.parties = p2.tables.parties.map((r) => [...r.slice(0, 10), OLD_GT]);
+  p2.tables.master[0] = [...p2.tables.master[0]!.slice(0, 13), GT];
+  const disagree = await run(tempRoot('df-acris-'), p2);
+  assert.equal(disagree.outcome, 'REFUSED_INCONSISTENT_SNAPSHOT');
+  assert.match(disagree.reason, /GOOD THROUGH/);
+
+  const p3 = portal();
+  p3.headers.parties = [...ACRIS_TABLES.parties.header.slice(0, 3), 'FULL NAME', ...ACRIS_TABLES.parties.header.slice(4)];
+  const drift = await run(tempRoot('df-acris-'), p3);
+  assert.equal(drift.outcome, 'QUARANTINED_SCHEMA_DRIFT');
+});
+
+test('pipeline: acquire-only pins the exports without ingesting; the next run reuses them and downloads nothing', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  const acq = await run(root, p, { acquireOnly: true });
+  assert.equal(acq.outcome, 'ACQUIRED', acq.reason);
+  assert.equal(acq.generation, null, 'nothing derived or activated');
+  const exportsBefore = p.requests.filter((u) => u.endsWith('/export.csv')).length;
+  assert.equal(exportsBefore, 5);
+  const ingest = await run(root, p);
+  assert.equal(ingest.outcome, 'INGESTED', 'acquire-only never marks a release ingested');
+  assert.equal(p.requests.filter((u) => u.endsWith('/export.csv')).length, exportsBefore, 'no export requested twice');
+  assert.ok(Object.values(ingest.release?.tables ?? {}).every((t) => t.action === 'REUSED'));
+});
+
+test('pipeline: an acquisition interrupted mid-way resumes without downloading the finished tables again', async () => {
+  const root = tempRoot('df-acris-');
+  await estate(root);
+  const p = portal();
+  const base = mockFetch(p);
+  let failParties = true;
+  const flaky = (async (input: string | URL | Request, init?: RequestInit) => {
+    if (failParties && String(input).includes(`${ACRIS_TABLES.parties.viewId}/export.csv`)) return new Response('', { status: 403 });
+    return base(input, init);
+  }) as typeof fetch;
+  await assert.rejects(runAcrisPipeline({
+    varRoot: root, artifactStore: createStreamingArtifactStore(createStreamingFilesystemObjectStore(join(root, 'archive'))),
+    http: { fetchImpl: flaky, ...fast }, capacityProbe: PROBE,
+  }), /403/);
+  failParties = false;
+  const resumed = await runAcrisPipeline({
+    varRoot: root, artifactStore: createStreamingArtifactStore(createStreamingFilesystemObjectStore(join(root, 'archive'))),
+    http: { fetchImpl: flaky, ...fast }, capacityProbe: PROBE,
+  });
+  assert.equal(resumed.outcome, 'INGESTED', resumed.reason);
+  assert.equal(resumed.release?.tables.master.action, 'REUSED');
+  assert.equal(resumed.release?.tables.legals.action, 'REUSED');
+  assert.equal(resumed.release?.tables.parties.action, 'DOWNLOADED');
+});
+
+test('lines: a long-lived gzip writer retains nothing per line (the DF-0R bucket-writer leak)', async () => {
+  const { gzipLineWriter } = await import('../src/core/lines.ts');
+  const { createWriteStream } = await import('node:fs');
+  const path = join(tempRoot('df-gz-'), 'big.ndjson.gz');
+  const writer = gzipLineWriter(createWriteStream(path));
+  const line = 'x'.repeat(100);
+  const sample = (): number => { (globalThis as { gc?: () => void }).gc?.(); return process.memoryUsage().heapUsed; };
+  for (let i = 0; i < 100_000; i++) await writer.write(line);
+  const early = sample();
+  for (let i = 0; i < 1_000_000; i++) await writer.write(line);
+  const late = sample();
+  assert.equal(await writer.close(), 1_100_000);
+  // One closure per line would be > 100 MB here; allow generous noise.
+  assert.ok(late - early < 64 * 1024 * 1024, `heap grew ${(late - early) / 1e6} MB over 1M writes`);
+});

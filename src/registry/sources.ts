@@ -30,6 +30,9 @@ export const MN_STATEWIDE_ADAPTER_KEY = 'mn_statewide_parcels';
 export const WI_STATEWIDE_SOURCE_ID = 'wi_statewide_parcels';
 export const WI_STATEWIDE_ADAPTER_KEY = 'wi_statewide_parcels';
 export const NY_STATEWIDE_SOURCE_ID = 'ny_statewide_parcels';
+/** DF-0R: NYC ACRIS recorded instruments (four relational tables on NYC Open Data). */
+export const NYC_ACRIS_SOURCE_ID = 'nyc_acris_real_property';
+export const NYC_ACRIS_ADAPTER_KEY = 'nyc_acris_real_property';
 export const NY_STATEWIDE_ADAPTER_KEY = 'ny_statewide_parcels';
 export const NY_POLYGON_SOURCE_ID = 'ny_statewide_parcel_polygons';
 export const FL_CADASTRAL_SOURCE_ID = 'fl_statewide_cadastral';
@@ -632,6 +635,45 @@ export const SOURCES: readonly SourceDefinition[] = [
       + 'program page and the publisher catalogue item to GeoHub.',
   },
   {
+    sourceId: NYC_ACRIS_SOURCE_ID,
+    sourceAuthority: 'New York City Department of Finance, Office of the City Register',
+    sourceProgram: 'ACRIS (Automated City Register Information System) on NYC Open Data',
+    sourceFamily: 'recorder_open_data',
+    sourceName: 'ACRIS Real Property Master, Legals, Parties and References',
+    sourceHomepage: 'https://data.cityofnewyork.us/City-Government/ACRIS-Real-Property-Master/bnx9-e6tj',
+    accessType: 'api',
+    /**
+     * NYC Open Data FAQ (re-fetched 2026-12-08): "Are there restrictions on how
+     * I can use Open Data? Open Data belongs to all New Yorkers. There are no
+     * restrictions on the use of Open Data." The SODA3 export
+     * (/api/v3/views/<id>/export.csv) is served without a token; the legacy
+     * rows.csv export carries a Sunset of 2026-12-22 and is not used.
+     */
+    automationStatus: 'sanctioned',
+    termsStatus: 'reviewed_permitted',
+    licenseStatus: 'public_domain',
+    costModel: 'free',
+    costClass: 'FREE_OPEN_DATA',
+    acquisitionClass: 'AUTOMATED_OPEN_DATA',
+    role: 'CORE_CANONICAL_SOURCE',
+    accessRequest: {
+      state: 'NOT_REQUIRED', contact: null, basis: null, requestedAt: null,
+      lastUpdatedAt: '2026-12-08', quotedFeeUsd: 0, notes: null,
+    },
+    historicalDepth: '1966',
+    expectedRefreshFrequency: 'monthly',
+    // The register is authoritative for recording date, document id and document type — nothing else.
+    sourcePriority: 1,
+    active: true,
+    // Parties name people and carry their addresses: restricted plane only.
+    carriesRestrictedContact: true,
+    notes:
+      'Four relational tables joined on DOCUMENT ID: Master (bnx9-e6tj), Legals (8h5j-fqxa), Parties (636b-3b5g), '
+      + 'References (pwkr-dpni), typed by Document Control Codes (7isb-wh4c). Bronx, Kings, New York and Queens; '
+      + 'Staten Island documents are recorded by the Richmond County Clerk and are not in ACRIS. No lis pendens code. '
+      + 'DOC. AMOUNT is a stated amount: never a sale price, never a balance.',
+  },
+  {
     sourceId: NY_POLYGON_SOURCE_ID,
     sourceAuthority: 'NYS Office of Information Technology Services, Geospatial Services (Statewide Parcel Map Program)',
     sourceProgram: 'Statewide Parcel Map Program — NYS Tax Parcels Public (polygons)',
@@ -725,6 +767,27 @@ export const MAPPINGS: readonly SourceJurisdictionMapping[] = [
       subscriptionAgreement: 'https://formcatalog.hennepin.us/rres/recorder_registrar_of_titles/subscription_agreement.html',
       registrationSystems: ['abstract', 'torrens'],
       termsVerifiedAt: '2026-08-31',
+    },
+  },
+  {
+    mappingId: 'nyc_acris__nyc_recording_counties',
+    sourceId: NYC_ACRIS_SOURCE_ID,
+    // The four counties whose documents the City Register records.
+    scope: { kind: 'counties', countyFips: ['36005', '36047', '36061', '36081'] },
+    // As evidenced by the control codes and the documents themselves: conveyances,
+    // mortgages and assignments, satisfactions and releases, real-property liens.
+    // Not transfer (a deed is not a transfer declaration), not sale_economics (a
+    // stated amount is not a price), not foreclosure_notice (no lis pendens code).
+    capabilities: ['deed', 'mortgage', 'mortgage_release', 'lien'],
+    coverageStart: '1966-01-01',
+    coverageEnd: null,
+    // Activated by DF-0R certification only.
+    status: 'planned',
+    adapterKey: NYC_ACRIS_ADAPTER_KEY,
+    config: {
+      domain: 'data.cityofnewyork.us',
+      views: { master: 'bnx9-e6tj', legals: '8h5j-fqxa', parties: '636b-3b5g', references: 'pwkr-dpni', controlCodes: '7isb-wh4c' },
+      termsVerifiedAt: '2026-12-08',
     },
   },
   {
