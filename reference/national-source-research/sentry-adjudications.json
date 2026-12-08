@@ -1,0 +1,968 @@
+{
+ "retrievedAt": "2026-12-08",
+ "adjudications": [
+  {
+   "key": "ct-sots-ucc-lien-filings",
+   "action": "REJECTED",
+   "reason": "Personal-property UCC liens filed with the Secretary of the State; the publisher's own description says real-property liens are in town land records. Not a property lien source."
+  },
+  {
+   "key": "md-ofr-foreclosure-notice-aggregates",
+   "action": "REJECTED",
+   "reason": "Monthly county totals; the publisher states it 'does not constitute foreclosure case records'. Not a property-level foreclosure source."
+  },
+  {
+   "key": "ny-dtf-tax-warrants",
+   "action": "REJECTED",
+   "reason": "Debtor-level state tax warrants keyed by person (names/addresses), not by parcel; property-level lien capability unproven and the record is personal data (restricted plane)."
+  },
+  {
+   "key": "pa-philadelphia-dor-real-estate-transfers",
+   "action": "DROPPED_DUPLICATE",
+   "reason": "same dataset as pa-philadelphia-dor-rtt-summary (evidence merged)"
+  },
+  {
+   "key": "ga-gsccca-statewide-indexes-pointer",
+   "action": "DROPPED_DUPLICATE",
+   "reason": "pointer; ga-gsccca-statewide-indexes is the verified record"
+  },
+  {
+   "key": "fl-dor-cadastral-nal-sdf-known",
+   "action": "DROPPED_DUPLICATE",
+   "reason": "Florida DOR sources are already integrated (registry); not research"
+  },
+  {
+   "key": "mn-dor-ecrv",
+   "action": "DROPPED_DUPLICATE",
+   "reason": "same source as mn-dor-ecrv-weekly-sales-extract (deep-verification record kept)"
+  },
+  {
+   "key": "ms-sos-tax-forfeited-inventory",
+   "action": "DROPPED_DUPLICATE",
+   "reason": "no evidence recorded (site behind a bot challenge); kept as a matrix note only"
+  },
+  {
+   "key": "phl-opa-properties-public",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "City licence 'reserves all rights in the database'; automation permission is ambiguous, so it stays unknown until the licence is read as permitting it."
+  },
+  {
+   "key": "tx-dallas-county-trw-tax-roll",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "No licence or fee statement on the publisher's page (only a no-support disclaimer); the record layout was not read; rows name owners (personal data). Permission and cost stay unestablished."
+  },
+  {
+   "key": "pa-philadelphia-dor-rtt-summary",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "phila.gov terms of use state 'Commercial use is prohibited without the prior written permission of the City.' and the City of Philadelphia License 'reserves all rights in the database'; whether these govern the open-data API is unresolved, so commercial automated use is not established."
+  },
+  {
+   "key": "ny-nyc-dof-rolling-annualized-sales",
+   "action": "PATCHED",
+   "reason": "Dataset is published on NYC Open Data (usep-8jbt, w2pb-icbu); the NYC Open Data FAQ, independently re-fetched by the Sentry pass, states there are no restrictions on use."
+  },
+  {
+   "key": "oh-cuyahoga-delinquent-parcels-snapshot",
+   "action": "PATCHED",
+   "reason": "semantic correction: a delinquency list is a TAX_SALE_EVENT (\"a taxing authority recorded a delinquency\")"
+  },
+  {
+   "key": "oh-hamilton-auditor-exports",
+   "action": "PATCHED",
+   "reason": "semantic correction: a delinquency list is a TAX_SALE_EVENT (\"a taxing authority recorded a delinquency\")"
+  },
+  {
+   "key": "or-multnomah-dart-data-files",
+   "action": "PATCHED",
+   "reason": "semantic correction: a delinquency list is a TAX_SALE_EVENT (\"a taxing authority recorded a delinquency\")"
+  },
+  {
+   "key": "pa-allegheny-tax-liens-wprdc",
+   "action": "PATCHED",
+   "reason": "semantic correction: tax liens filed by parcel are docketed instruments and record a delinquency"
+  },
+  {
+   "key": "phl-revenue-real-estate-tax-balances",
+   "action": "PATCHED",
+   "reason": "semantic correction: a balance owed is a delinquency, not a filed lien"
+  },
+  {
+   "key": "tx-dallas-county-trw-tax-roll",
+   "action": "PATCHED",
+   "reason": "semantic correction: a delinquency list is a TAX_SALE_EVENT (\"a taxing authority recorded a delinquency\")"
+  },
+  {
+   "key": "wi-milwaukee-delinquent-re-tax",
+   "action": "PATCHED",
+   "reason": "semantic correction: a delinquency list is a TAX_SALE_EVENT (\"a taxing authority recorded a delinquency\")"
+  },
+  {
+   "key": "co-denver-real-property-sales-transfers",
+   "action": "PATCHED",
+   "reason": "semantic correction: an assessor sales file is not a transfer declaration"
+  },
+  {
+   "key": "dc-otr-itspe-public-extract",
+   "action": "PATCHED",
+   "reason": "semantic correction: an echoed price on the roll is not sale economics"
+  },
+  {
+   "key": "md-sdat-real-property-assessments-sales",
+   "action": "PATCHED",
+   "reason": "semantic correction: last-three-transfers on the assessment record are a roll echo"
+  },
+  {
+   "key": "ky-county-clerk-certificates-of-delinquency",
+   "action": "PATCHED",
+   "reason": "semantic correction: a certificate of delinquency is a tax-sale event; lien would need a recorded-instrument source"
+  },
+  {
+   "key": "nv-clark-assessor-data-files",
+   "action": "PATCHED",
+   "reason": "semantic correction: an assessor sales file is not a transfer declaration"
+  },
+  {
+   "key": "nyc-acris-real-property",
+   "action": "PATCHED",
+   "reason": "semantic correction: a recorder index states documents; document_amt is stated consideration, not sale economics, and a deed is not a transfer declaration (RPTT returns are a separate document type)"
+  },
+  {
+   "key": "wi-wcca-rest",
+   "action": "PATCHED",
+   "reason": "semantic correction: court case records evidence foreclosure filings; judgment liens were not evidenced"
+  },
+  {
+   "key": "ak-anchorage-property-information",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, coverage"
+  },
+  {
+   "key": "ak-fnsb-certified-cama",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, coverage"
+  },
+  {
+   "key": "az-maricopa-assessor-data-downloads",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, terms"
+  },
+  {
+   "key": "az-maricopa-assessor-sales-affidavits",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, terms, coverage"
+  },
+  {
+   "key": "az-pima-parcels-regional",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, coverage"
+  },
+  {
+   "key": "ca-la-county-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: coverage"
+  },
+  {
+   "key": "co-denver-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, terms"
+  },
+  {
+   "key": "co-denver-real-property-sales-transfers",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "dc-otr-itspe-public-extract",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: coverage"
+  },
+  {
+   "key": "de-firstmap-state-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "hi-honolulu-rpa-cadastral-tables",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, coverage"
+  },
+  {
+   "key": "hi-op-statewide-tmk-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, terms"
+  },
+  {
+   "key": "id-ada-assessor-gis-downloads",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, terms, coverage"
+  },
+  {
+   "key": "il-cook-assessor-open-data",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, terms"
+  },
+  {
+   "key": "il-cook-assessor-parcel-sales",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "in-igio-parcel-boundaries-2025",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "md-imap-parcel-boundaries",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "me-geolibrary-parcels-organized-towns",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "ms-maris-mdeq-statewide-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "mt-msl-msdi-cadastral-parcels-cama",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "nj-ogis-parcels-modiv-composite",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "nj-taxation-sr1a-sales-file",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, coverage"
+  },
+  {
+   "key": "oh-franklin-auditor-outside-user-files",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation, coverage"
+  },
+  {
+   "key": "oh-ogrip-statewide-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "vt-vcgi-standardized-parcels-grand-list",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "wa-watech-statewide-parcels",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: automation"
+  },
+  {
+   "key": "wi-milwaukee-assessor-sales-mprop",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: coverage"
+  },
+  {
+   "key": "wi-milwaukee-delinquent-re-tax",
+   "action": "DOWNGRADED VERIFIED_AUTOMATED -> VERIFICATION_PENDING",
+   "reason": "official evidence does not establish: coverage"
+  }
+ ],
+ "derivedEvidence": [
+  {
+   "key": "ak-anchorage-property-information",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services2.arcgis.com/Ce3DhLRthdwbHlfF/arcgis/rest/services/PropertyInformation_Hosted/FeatureServer/0?f=json"
+  },
+  {
+   "key": "ak-fnsb-certified-cama",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://stpropertysearchv2prod.blob.core.windows.net/cama-certified/FNSB_certified_CAMA_2026.zip"
+  },
+  {
+   "key": "ar-gis-office-parcel-polygon-camp",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Planning_Cadastre/FeatureServer/6"
+  },
+  {
+   "key": "ar-gis-office-parcel-polygon-camp",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://gis.arkansas.gov/metadata/HTML/asdi.planning_cadastre.PARCEL_POLYGON_CAMP_export.html"
+  },
+  {
+   "key": "az-maricopa-assessor-sales-affidavits",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/f3484c72a938497286adc4e5de7e9963?f=json"
+  },
+  {
+   "key": "az-pima-parcels-regional",
+   "claim": "cost",
+   "how": "official quote states the data is free",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/d8f0599e6dd14fd69a00d982ad4fd985?f=json"
+  },
+  {
+   "key": "ca-la-county-assessor-parcel-roll",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Assessor%20Parcel%20Data%20Roll%202026/FeatureServer/0?f=json"
+  },
+  {
+   "key": "ca-la-county-assessor-parcel-roll",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/799d631faeae4703949b0061cef7a611/data?f=json"
+  },
+  {
+   "key": "ca-la-county-assessor-parcel-roll",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/0d3ac33a76e1495bb7fc522a8085729c?f=json"
+  },
+  {
+   "key": "ca-la-county-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0?f=json"
+  },
+  {
+   "key": "ca-la-county-parcels",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/799d631faeae4703949b0061cef7a611/data?f=json"
+  },
+  {
+   "key": "ca-sf-assessor-historical-secured-roll",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.sf.gov/api/views/wv5m-vpq2.json"
+  },
+  {
+   "key": "ca-sf-assessor-historical-secured-roll",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.sf.gov/api/views/wv5m-vpq2.json"
+  },
+  {
+   "key": "co-denver-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_PROP_PARCELS_A/FeatureServer/245?f=json"
+  },
+  {
+   "key": "co-denver-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_PROP_PARCELS_A/FeatureServer?f=json"
+  },
+  {
+   "key": "co-denver-real-property-sales-transfers",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_real_property_sales_and_transfers/FeatureServer/51?f=json"
+  },
+  {
+   "key": "co-oit-colorado-public-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://gis.colorado.gov/Public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/MapServer/0?f=json"
+  },
+  {
+   "key": "co-oit-colorado-public-parcels",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://gis.colorado.gov/Public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/MapServer?f=json"
+  },
+  {
+   "key": "co-oit-colorado-public-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://gis.colorado.gov/Public/rest/services/Address_and_Parcel/Colorado_Public_Parcels/MapServer?f=json"
+  },
+  {
+   "key": "ct-opm-cama-parcel-layer",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/arcgis/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0?f=json"
+  },
+  {
+   "key": "ct-opm-cama-parcel-layer",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/82a733423a244c43a9d4bf552954cea9?f=json"
+  },
+  {
+   "key": "ct-opm-real-estate-sales",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.ct.gov/api/views/5mzw-sjtu.json"
+  },
+  {
+   "key": "ct-opm-real-estate-sales",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.ct.gov/api/views/5mzw-sjtu.json"
+  },
+  {
+   "key": "dc-otr-cama-property-sales",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Property_and_Land_WebMercator/FeatureServer/57?f=json"
+  },
+  {
+   "key": "dc-otr-cama-property-sales",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/ee35b5aa5ca643679fb37c141c532a92?f=json"
+  },
+  {
+   "key": "dc-otr-cama-property-sales",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/ee35b5aa5ca643679fb37c141c532a92?f=json"
+  },
+  {
+   "key": "dc-otr-itspe-public-extract",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://www.arcgis.com/sharing/rest/search?q="
+  },
+  {
+   "key": "dc-otr-itspe-public-extract",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/7d5e6cabd2304e779c719a4d5515af77/info/metadata/metadata.xml"
+  },
+  {
+   "key": "de-firstmap-state-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_StateParcels/FeatureServer?f=json"
+  },
+  {
+   "key": "de-firstmap-state-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/35154346e73748ef915d863651839ccc?f=json"
+  },
+  {
+   "key": "hi-honolulu-rpa-cadastral-tables",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services.arcgis.com/tNJpAOha4mODLkXz/arcgis/rest/services/CadastralTables/FeatureServer?f=json"
+  },
+  {
+   "key": "hi-op-statewide-tmk-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://geodata.hawaii.gov/arcgis/rest/services/ParcelsZoning/MapServer/25?f=json"
+  },
+  {
+   "key": "hi-op-statewide-tmk-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://opendata.hawaii.gov/api/3/action/package_search?q=assessment%20honolulu&rows=10"
+  },
+  {
+   "key": "il-cook-assessor-open-data",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://datacatalog.cookcountyil.gov/api/views/pabr-t5kh.json"
+  },
+  {
+   "key": "il-cook-assessor-open-data",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://datacatalog.cookcountyil.gov/api/views/pabr-t5kh.json"
+  },
+  {
+   "key": "il-cook-assessor-parcel-sales",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://datacatalog.cookcountyil.gov/api/views/wvhk-k5uv.json"
+  },
+  {
+   "key": "il-cook-county-recorder-historical-2011-2015",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://datacatalog.cookcountyil.gov/api/views/4f2q-h3b7.json"
+  },
+  {
+   "key": "il-cook-county-recorder-historical-2011-2015",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://datacatalog.cookcountyil.gov/api/views/4f2q-h3b7.json"
+  },
+  {
+   "key": "il-cook-county-recorder-historical-2011-2015",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://datacatalog.cookcountyil.gov/api/views/4f2q-h3b7.json"
+  },
+  {
+   "key": "il-idor-mydec-ptax-203",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.illinois.gov/api/catalog/v1?q=PTAX"
+  },
+  {
+   "key": "il-idor-mydec-ptax-203",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.illinois.gov/api/views/it54-y4c6.json"
+  },
+  {
+   "key": "in-igio-parcel-boundaries-2025",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0?f=json"
+  },
+  {
+   "key": "in-igio-parcel-boundaries-2025",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/info/iteminfo?f=pjson"
+  },
+  {
+   "key": "md-imap-parcel-boundaries",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer?f=json"
+  },
+  {
+   "key": "md-imap-parcel-boundaries",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer?f=json"
+  },
+  {
+   "key": "md-sdat-real-property-assessments-sales",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://opendata.maryland.gov/api/views/ed4q-f8tm.json"
+  },
+  {
+   "key": "md-sdat-real-property-assessments-sales",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://opendata.maryland.gov/api/views/ed4q-f8tm.json"
+  },
+  {
+   "key": "md-sdat-real-property-assessments-sales",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://opendata.maryland.gov/api/views/ed4q-f8tm.json"
+  },
+  {
+   "key": "me-geolibrary-parcels-organized-towns",
+   "claim": "cost",
+   "how": "official quote states the data is free",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/346131b710a645ffb624f448a9cba6d4?f=json"
+  },
+  {
+   "key": "ms-maris-mdeq-statewide-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://gis.mississippi.edu/server/rest/services/Cadastral/MS_Parcels_August_2024/MapServer/layers?f=json"
+  },
+  {
+   "key": "mt-msl-msdi-cadastral-parcels-cama",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://gisservice.mt.gov/ArcGIS/rest/services/msdi_cadastral_map_v1/MapServer/1?f=json"
+  },
+  {
+   "key": "mt-msl-msdi-cadastral-parcels-cama",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://msl.mt.gov/geoinfo/msdi/cadastral/"
+  },
+  {
+   "key": "nc-onemap-statewide-parcels",
+   "claim": "cost",
+   "how": "official quote states the data is free",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/e60514c3b78542ef9902e3d7f7a671c1/data?f=json"
+  },
+  {
+   "key": "nd-gishub-statewide-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Parcels/FeatureServer?f=json"
+  },
+  {
+   "key": "nd-gishub-statewide-parcels",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/ac6da1176038457db16e8debe3f1abaf?f=json"
+  },
+  {
+   "key": "nd-gishub-statewide-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.gis.nd.gov/news/north-dakota-statewide-parcels"
+  },
+  {
+   "key": "nj-ogis-parcels-modiv-composite",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer/0?f=json"
+  },
+  {
+   "key": "nj-ogis-parcels-modiv-composite",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/533599bbfbaa4748bf39faf1375a8a9c?f=json"
+  },
+  {
+   "key": "nj-taxation-sr1a-sales-file",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://www.nj.gov/treasury/taxation/lpt/statdata/YTDSR1A2027.zip"
+  },
+  {
+   "key": "ny-nyc-dof-rolling-annualized-sales",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.cityofnewyork.us/api/views/w2pb-icbu.json"
+  },
+  {
+   "key": "ny-nyc-dof-rolling-annualized-sales",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.nyc.gov/opendata/get-started/FAQs"
+  },
+  {
+   "key": "ny-orpts-local-assessment-rolls",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.ny.gov/api/views/7vem-aaz7.json"
+  },
+  {
+   "key": "ny-orpts-local-assessment-rolls",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.ny.gov/download/77gx-ii52/application/pdf"
+  },
+  {
+   "key": "nyc-acris-real-property",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.cityofnewyork.us/api/views/{bnx9-e6tj,8h5j-fqxa,636b-3b5g,pwkr-dpni,7isb-wh4c}.json"
+  },
+  {
+   "key": "nyc-acris-real-property",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.nyc.gov/opendata/get-started/FAQs"
+  },
+  {
+   "key": "oh-franklin-auditor-outside-user-files",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://apps.franklincountyauditor.com/"
+  },
+  {
+   "key": "oh-ogrip-statewide-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services2.arcgis.com/MlJ0G8iWUyC7jAmu/arcgis/rest/services/OhioStatewidePacels_full_view/FeatureServer/0?f=json"
+  },
+  {
+   "key": "pa-allegheny-property-sale-transactions",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.wprdc.org/api/3/action/package_show?id=real-estate-sales"
+  },
+  {
+   "key": "pa-allegheny-property-sale-transactions",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.wprdc.org/api/3/action/package_show?id=real-estate-sales"
+  },
+  {
+   "key": "pa-allegheny-tax-liens-wprdc",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.wprdc.org/api/3/action/package_search?q=tax%20lien&rows=10"
+  },
+  {
+   "key": "pa-allegheny-tax-liens-wprdc",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://data.wprdc.org/api/3/action/package_show?id=allegheny-county-tax-liens-filed-and-satisfied"
+  },
+  {
+   "key": "ut-ugrc-lir-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/Parcels_Utah_LIR/FeatureServer/0?f=json"
+  },
+  {
+   "key": "ut-ugrc-lir-parcels",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://gis.utah.gov/data/cadastre/parcels"
+  },
+  {
+   "key": "va-vgin-statewide-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0"
+  },
+  {
+   "key": "va-vgin-statewide-parcels",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/29627d7c051a47dc8ce71b4484531ab3?f=json"
+  },
+  {
+   "key": "va-vgin-statewide-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/29627d7c051a47dc8ce71b4484531ab3?f=json"
+  },
+  {
+   "key": "vt-vcgi-standardized-parcels-grand-list",
+   "claim": "cost",
+   "how": "official quote states the data is free",
+   "url": "https://files.vcgi.vermont.gov/other/policies/vermont-open-geodata-policy.html"
+  },
+  {
+   "key": "vt-vcgi-standardized-parcels-grand-list",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://www.arcgis.com/sharing/rest/content/items/09cf47e1cf82465e99164762a04f3ce6?f=json"
+  },
+  {
+   "key": "wa-watech-statewide-parcels",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://services.arcgis.com/jsIt88o09Q0r1j8h/ArcGIS/rest/services/Current_Parcels/FeatureServer/0?f=json"
+  },
+  {
+   "key": "wi-milwaukee-assessor-sales-mprop",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.milwaukee.gov/api/3/action/package_show?id=property-sales-data"
+  },
+  {
+   "key": "wi-milwaukee-assessor-sales-mprop",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.milwaukee.gov/api/3/action/package_show?id=property-sales-data"
+  },
+  {
+   "key": "wi-milwaukee-delinquent-re-tax",
+   "claim": "cost",
+   "how": "retrieved without account, session or payment (access test result quoted)",
+   "url": "https://data.milwaukee.gov/api/3/action/datastore_search?resource_id=8f1367e1-...&limit=0"
+  },
+  {
+   "key": "wi-milwaukee-delinquent-re-tax",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://data.milwaukee.gov/api/3/action/package_show?id=delinquent-real-estate-tax-accounts"
+  },
+  {
+   "key": "wv-statewide-surface-tax-parcels",
+   "claim": "cost",
+   "how": "official quote states the data is free",
+   "url": "https://mapwv.gov/parcel/template/helpPanel.html"
+  },
+  {
+   "key": "wv-statewide-surface-tax-parcels",
+   "claim": "automation",
+   "how": "open licence on data the publisher serves through a public machine interface",
+   "url": "https://mapwv.gov/parcel/template/helpPanel.html"
+  },
+  {
+   "key": "wv-statewide-surface-tax-parcels",
+   "claim": "coverage",
+   "how": "official statement naming the covered jurisdiction",
+   "url": "https://mapwv.gov/parcel/template/helpPanel.html"
+  }
+ ],
+ "unresearchedLeads": [],
+ "matrixCellChanges": [
+  {
+   "state": "IL",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "il-cook-assessor-open-data"
+  },
+  {
+   "state": "IL",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "il-cook-assessor-open-data"
+  },
+  {
+   "state": "MN",
+   "field": "strongestCandidateKey",
+   "from": "mn-dor-ecrv",
+   "to": null
+  },
+  {
+   "state": "OH",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "oh-ogrip-statewide-parcels"
+  },
+  {
+   "state": "OH",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "oh-franklin-auditor-outside-user-files"
+  },
+  {
+   "state": "OH",
+   "category": "sales",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "oh-franklin-auditor-outside-user-files"
+  },
+  {
+   "state": "WI",
+   "category": "sales",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "wi-milwaukee-assessor-sales-mprop"
+  },
+  {
+   "state": "WI",
+   "category": "taxDelinquency",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "wi-milwaukee-delinquent-re-tax"
+  },
+  {
+   "state": "MD",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "md-imap-parcel-boundaries"
+  },
+  {
+   "state": "FL",
+   "field": "strongestCandidateKey",
+   "from": "fl-dor-cadastral-nal-sdf-known",
+   "to": null
+  },
+  {
+   "state": "GA",
+   "field": "strongestCandidateKey",
+   "from": "ga-gsccca-statewide-indexes-pointer",
+   "to": null
+  },
+  {
+   "state": "MS",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "ms-maris-mdeq-statewide-parcels"
+  },
+  {
+   "state": "MS",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "ms-maris-mdeq-statewide-parcels"
+  },
+  {
+   "state": "AK",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "ak-anchorage-property-information"
+  },
+  {
+   "state": "AK",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "ak-anchorage-property-information"
+  },
+  {
+   "state": "AZ",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "az-maricopa-assessor-data-downloads"
+  },
+  {
+   "state": "AZ",
+   "category": "sales",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "az-maricopa-assessor-sales-affidavits"
+  },
+  {
+   "state": "CA",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "ca-la-county-parcels"
+  },
+  {
+   "state": "CO",
+   "category": "sales",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "co-denver-real-property-sales-transfers"
+  },
+  {
+   "state": "HI",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "hi-op-statewide-tmk-parcels"
+  },
+  {
+   "state": "HI",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "hi-honolulu-rpa-cadastral-tables"
+  },
+  {
+   "state": "ID",
+   "category": "parcel",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "id-ada-assessor-gis-downloads"
+  },
+  {
+   "state": "MT",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "mt-msl-msdi-cadastral-parcels-cama"
+  },
+  {
+   "state": "TX",
+   "category": "taxDelinquency",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "tx-dallas-county-trw-tax-roll"
+  },
+  {
+   "state": "WA",
+   "category": "assessment",
+   "from": "VERIFIED_AUTOMATED",
+   "to": "VERIFICATION_PENDING",
+   "record": "wa-king-assessor-data-download"
+  }
+ ]
+}
