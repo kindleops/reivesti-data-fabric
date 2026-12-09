@@ -1,6 +1,6 @@
 # NYC ACRIS recorded-instrument intelligence (DF-0R)
 
-**Status: see §12 (certification).** Source: New York City Department of Finance,
+**Status: certified for release 2026-11-10 (§12).** Source: New York City Department of Finance,
 Office of the City Register — ACRIS on NYC Open Data. Counties: Bronx (36005),
 Kings (36047), New York (36061), Queens (36081). Staten Island (36085) records with
 the Richmond County Clerk and is not in ACRIS.
@@ -35,8 +35,12 @@ The next high-priority acquisition after this one remains **Illinois PTAX-203**
 Reusable for every Socrata source (Illinois PTAX-203 next):
 
 - `fetchViewMetadata` / `parseViewMetadata` — release facts and the schema
-  (system `:` columns excluded), `columnsDigest`, the publisher's cached row
-  count from the first real column.
+  (system `:` columns excluded), `columnsDigest`, and the publisher's cached
+  row count from the first real column — advisory only: it lags (§4), and is
+  used to size the preflight, never to reconcile.
+- `countSocrataRows` — `$select=count(*)`, stamped with the
+  `X-SODA2-Truth-Last-Modified` of the state it counted: the publisher's
+  authoritative row count.
 - `downloadSocrataExport` — streams the export into the content-addressed
   artifact store (sha256 as the bytes pass), then reads the metadata again;
   `changedDuringRead` when rowsUpdatedAt or the schema moved.
@@ -65,8 +69,14 @@ activates, links and diffs with nobody watching. `df acris run --acquire-only`
 stops after pinning the exports. `df acris replay <manifest>` rebuilds from
 retained bytes with the network off.
 
-- **Same publication** (same fingerprint in the ledger): `NOOP_SAME_RELEASE`,
-  nothing read.
+- **Same publication, same code** (the fingerprint is in the ledger and the
+  run id — over the five artifact sha256s and the connector, parser,
+  normalization and schema versions — is the one that ingested it):
+  `NOOP_SAME_RELEASE`, nothing read. **Same publication, newer code**: the
+  release is re-derived from its pinned exports (`acris.rederive`), nothing
+  downloaded. A forced re-derivation of an unchanged run id writes the next
+  free generation name (`…-r2`) and never rewrites the generation CURRENT
+  points at; output digests cover content only, so the name changes no digest.
 - **Pinned as it lands**: each table's acquisition is pinned the moment its
   artifact is stored, so an interrupted acquisition keeps the tables it
   finished. At most two tables download at once.
@@ -94,8 +104,15 @@ may refresh. The run refuses (`REFUSED_INCONSISTENT_SNAPSHOT`) unless all hold:
 4. referential integrity is measured: child rows whose document has no Master
    row are quarantined as `ORPHAN_NO_MASTER` and counted, never joined.
 
-Each table's export row count is reconciled against the publisher's own cached
-count.
+Every relational table must then **reconcile exactly**: the rows read equal
+the publisher's `count(*)` for the same state — counted after the read, with
+rowsUpdatedAt and schema unchanged around the count and, for a paged table,
+the same truth timestamp its pages carried — or the run is refused
+(`REFUSED_UNRECONCILED`). The count is pinned with the table. The metadata's
+cached count is reported beside it and not used: for the certified release it
+said 46,614,049 Parties rows, while count(*) at the very truth timestamp of the
+pages said 46,772,868 — the number of distinct `:id` rows retrieved (no `:id`
+repeats in the 6.3 GB artifact).
 
 ## 5. Bounded memory at ~95 million rows
 
@@ -128,6 +145,28 @@ is buffered (`flatString`); Master then Legals stage at 70–106 MB of heap, and
 a regression test reproduces the pinning in miniature. The page ledger had
 the same flaw (§2).
 
+It came back a third time through the cross-reference resolution keys (§8),
+written during the join into 46 buckets (`D_2019`, `C_2019`, `R_3_19`…): a key
+line is a template over a document id sliced from a joined line, so each
+buffered ~40-character key held a line hundreds of characters wide. The second
+certification re-derive died at a 1 GiB heap after 7.3 of 17.1 million
+documents. The fix went into the bucket set itself rather than one more
+caller. Every buffered line is copied flat. All buckets together are also
+bounded at 32 Mi characters, and the fullest bucket is flushed when that bound
+is reached, so memory no longer grows with the number of buckets. The
+regression test (60 buckets, keys sliced from 4 KB lines) grows the heap by
+253 MB without the fix and by under 16 MB with it.
+
+A process killed mid-join leaves an uncommitted generation behind: per-table
+files with no `manifest.json`, never named by `CURRENT`, and so never read.
+The next run never deletes it. With no lock across runs, the pipeline cannot
+tell an abandoned generation from one that a concurrent run is still writing.
+Instead the next run takes the next free name (`-r2`). Abandoned generations
+are removed by the operator for now. Automatic removal needs the ownership
+proof that scratch directories carry (`.owner.json`, same host and boot, pid
+not running), which is a follow-up. The one abandoned generation from
+certification was removed after its process was confirmed gone.
+
 ## 6. Taxonomy (`taxonomy.ts`)
 
 All 126 published control codes are mapped **one by one** (pinned list:
@@ -152,9 +191,11 @@ contracts of sale and corrections.
   economics, no `transfer` capability.
 - **A mortgage's amount is not a balance.** `PRINCIPAL_STATED_AT_RECORDING`.
 - **A satisfaction is not proof of no remaining debt.** A release names the
-  mortgage it releases (References → `SATISFIES` + target DOCUMENT ID) and says
-  nothing about any other mortgage, unrecorded debt, or what remains after a
-  partial release (PSAT/PREL/CERR are flagged `partial`).
+  mortgage it releases (References → `SATISFIES`, by DOCUMENT ID, CRFN or
+  reel/page; resolved in §8) and says nothing about any other mortgage,
+  unrecorded debt, or what remains after a partial release (PSAT/PREL/CERR
+  are flagged `partial`). A resolved satisfaction links two recorded
+  documents; it is not a statement about a loan's status.
 - **No foreclosure notices.** ACRIS has no lis pendens code; those are filed
   with the County Clerks.
 
@@ -169,6 +210,19 @@ read-only. Condominium unit lots (lot ≥ 1001) are units, not the billing lots
 the parcel layer carries, and are reported separately. A lot is never used to
 create a property.
 
+### Cross-references (`reference_resolutions`)
+
+A References row names its target by DOCUMENT ID, else CRFN (City Register
+File Number, 2003 onward), else reel/page — the older index, where one page
+can hold several documents. Every document contributes its keys
+(`D_<document id>`, `C_<crfn>`, `R_<borough>_<year>_<reel>_<page>`, numbers
+without leading zeros) and every reference its one key; the keys are bucketed
+by six characters, sorted, and joined. One candidate document: `RESOLVED`
+(with the target's family). Several: `AMBIGUOUS`, with up to ten candidate
+ids, and never chosen between. None: `NOT_FOUND` — outside this release, or a
+document quarantined as a differing duplicate. No pointer: `NO_TARGET`. One
+resolution row per reference, public (ids, codes and counts only).
+
 ## 9. Restricted data
 
 Parties (names, addresses) are written only to
@@ -177,6 +231,26 @@ Parties (names, addresses) are written only to
 Parties export artifact is marked `carriesRestrictedContact`. Lot street
 addresses are property locations and stay public. Scratch buckets and spills
 are owner-only.
+
+Every run audits the public rows it writes, two independent ways:
+
+- **Sentinel, every document with parties**: the document is normalized again
+  with every party column (name, both address lines, city, state, zip,
+  country) replaced by a marker, and its public rows must be byte-identical
+  (`sentinelLeaks` = 0). The content digest covers the party rows by design
+  (change detection) and is the one field set aside.
+- **Search**: each party value of four or more characters is searched for in
+  the public fields copied from publisher text — an exhaustive, type-checked
+  map classifies every public field as `copied` or `derived`
+  (`ACRIS_PUBLIC_FIELD_ORIGIN`). A hit must be explained by the document's own
+  public source columns (an owner whose mailing line is the lot's street);
+  unexplained hits are `leaks` and must be 0. A short value occurring inside a
+  derived field — a date, an id, a digest, a vocabulary word — is counted as
+  `coincidentalInDerivedFields`, not hidden.
+
+`tools/acris-git-audit.ts` checks the repository side: a sample of restricted
+values searched in every tracked file; exact public agency and place names
+are classified, anything else introduced by the branch must be 0.
 
 ## 10. The instrument plane, and zero writes to property partitions
 
@@ -192,9 +266,150 @@ for writing.
 Run ids are deterministic over (source, release fingerprint, the five artifact
 sha256s, connector/parser/normalization/schema versions). The pinned release
 manifest records, per table, the URL, sha256, bytes, rowsUpdatedAt,
-columnsDigest, the publisher's count and the retrieval instant. Replay verifies
+columnsDigest, the publisher's count(*) with its truth timestamp, the cached
+count, the page ledger for a paged table, and the retrieval instant. Replay verifies
 every artifact by sha256 and touches no network.
 
 ## 12. Certification
 
-(Filled from the certified run's evidence in `reference/nyc-acris/<period>/`.)
+Release **2026-11-10** (fingerprint `126bb7645f7c…`), certified 2026-12-08 on
+the unattended path, with no manual step. Evidence, aggregates only:
+`reference/nyc-acris/2026-11-10/` (`run-report.json`, `release.json`,
+`generations.json`, `capacity.json`, `idempotency.json`,
+`replay-network-off.json`, `isolation.json`, `audit.json`, `git-audit.json`).
+Paths in the evidence are written as `$DF_VAR`, `$REPLAY_VAR` and `$REPO`.
+
+**Acquisition.** All five tables were acquired by the scheduled run itself:
+Master by SODA3 export, and Legals, Parties, References and Control Codes by
+SODA2 keyset paging, every page under one truth timestamp. Each table was
+pinned with its sha256. The tables were updated within 201 s of each other,
+and each is good through 2026-10-31. The certified run (run1) found that the
+release had been ingested under an older normalization version, so it
+re-derived from the pinned exports (`acris.rederive`, five tables
+`REUSED`, nothing downloaded). The pinned records already carried the
+`count(*)` witnesses, which had been backfilled on reuse without downloading
+any rows (§4).
+
+| Gate | Result |
+|---|---|
+| Snapshot consistency | consistent; update spread 201 s; max GOOD THROUGH 2026-10-31 in all four |
+| Reconciliation vs `count(*)` | Master 17,143,212 · Legals 22,833,692 · Parties 46,772,868 · References 8,766,106 — every difference **0** (Parties' `cachedRowCount` still says 46,614,049) |
+| Header drift, staging quarantine | none; 0 rows refused in staging |
+| Control codes | 126 published, 126 mapped, 0 unmapped document types |
+| Documents | 17,127,595 groups → **17,112,205** emitted; 15,390 `DUPLICATE_MASTER` quarantined; 0 orphans |
+| Amount semantics (independent audit) | 0 violations; 0 forbidden public keys |
+| Restricted-data audit | 17,112,205 documents and 81,067,614 party values searched: 15,324 found in copied public fields, **all** explained by public columns; **0 leaks**; 313 coincidental hits in derived fields; sentinel on 17,112,042 documents: **0** |
+| Repository audit | 509,007 sampled party strings vs 383 tracked files: 14 introduced matches, all public entities (exact match), **0 unclassified** |
+| Isolation | 63 property partitions and 1 index: 0 added, removed or changed — after run1 and after all four runs (the replay used hard links) |
+
+**Documents by family:** mortgage 4,306,828 · conveyance 3,817,886 · other
+3,053,459 · mortgage release 2,935,814 · mortgage assignment 2,214,004 ·
+lease-related 436,359 · lien release 180,835 · title-related 91,064 ·
+correction 46,198 · lien 29,747 · foreclosure-related 11. By capability:
+`mortgage` 6,520,832 · `deed` 3,817,886 · `mortgage_release` 2,935,814 ·
+`lien` 210,582. By county: Bronx 1,588,414 · Kings 4,332,561 · New York
+6,266,624 · Queens 4,924,606. Rows: 22,619,659 lots, 46,687,317 parties
+(restricted plane), 8,739,273 references, one resolution row per reference.
+
+**Recorded dates before coverage.** `coverageStart` is 1966, the year ACRIS's
+own index begins. A small tail of documents carries earlier recorded dates
+back to the 1900s (for example 1,312 mortgages from the 1950s and 129 from the
+1920s; the counts by decade are in `audit.json`). These are kept as the
+publisher states them. They are older instruments indexed later, not evidence
+of complete coverage before 1966.
+
+**Linkage.** 14,738,920 of the 22,619,659 lot rows (65.2%) fall on a property
+already in the New York partitions. All lot rows carry a BBL. The estate
+holds 731,134 NYC properties: 702,596 have at least one deed, 673,015 a
+mortgage, 623,157 a mortgage release and 129,259 a lien. Most of the
+unlinked rows are condominium units. 6,415,322 lot rows name a unit lot, and
+only 38,524 of them reach a property, because the parcel layer carries the
+billing lot. Manhattan links 38,085 of its 202,104 distinct BBLs for the same
+reason. No property was created from a lot.
+
+**Cross-references.** Of 8,739,273 references: by CRFN 4,910,997 resolved and
+32,227 not found; by document id 1,368,429 resolved and 10,169 not found; by
+reel/page 2,027,107 resolved, 245,639 not found and 1 ambiguous; 144,704 name
+no usable target. **Satisfactions:** 3,042,965 of 3,125,771 (97.4%) resolve
+to one document. 2,464,530 of those are mortgages and 231,065 mortgage
+assignments. The rest are other families, such as 224,463 `OTHER` and
+102,575 lease-related, because a satisfaction can release instruments other
+than a mortgage. The independent audit found 0 target families that
+contradict the instrument plane. Before resolution only 279,287 satisfactions
+carried a document id, which is why the table exists. A resolved satisfaction
+is still only a link between two recorded documents (§7).
+
+**Change detection.** Against the generation the earlier normalization wrote
+for the same release: 0 new, 0 revised, 0 removed, and 17,112,205 unchanged.
+The document content digests are stable across the normalization change.
+
+**Idempotency and replay.**
+
+| Run | Outcome | Output digest |
+|---|---|---|
+| run1, scheduled (re-derive) | `INGESTED`, `gen-3d6485f871d619130c8b4faa` | `1dc5cd0ce8f9…a733` |
+| run2, same release | `NOOP_SAME_RELEASE`, nothing downloaded | — |
+| run3, `--force` (tables reused, nothing downloaded) | `INGESTED`, `gen-3d6485f871d619130c8b4faa-r2`: the active generation was not rewritten | `1dc5cd0ce8f9…a733`, **identical**, per county too |
+| run4, `acris replay <pinned manifest>` under `unshare -n` | `INGESTED` into a fresh var root (property partitions hard-linked, archive shared) | `1dc5cd0ce8f9…a733`, **identical**, per county too |
+
+The replay ran in its own network namespace (`net:[4026532263]`, distinct
+from the worker's). Its only interface was `lo`, and the publisher was
+unreachable from it, checked at 2026-12-09T03:05:31Z
+(`replay-network-off.json`). It read only the pinned release manifest and the
+archived exports, each verified by sha256. run3 and run4 ran concurrently, at
+a peak RSS of 756 MB and 521 MB. A host reboot killed the first two attempts
+at that pair mid-join. They were rerun from scratch after their uncommitted
+generations were removed (§5).
+
+**Capacity, planned vs measured (run1).**
+
+| | Plan | Measured |
+|---|---|---|
+| Exports (archive) | 11.15 GB | **12.12 GB** (sum of the pinned artifacts) |
+| Instrument plane | 4.80 GB | 4.32 GB |
+| Restricted plane | 2.10 GB | 1.63 GB |
+| Scratch | 5.60 GB | 3.12 GB peak (sampled every 20 s) |
+| Heap / RSS | 1 GiB limit | 298 MB heap · 631 MB RSS peak |
+
+The export estimate was 8% low. It came from 1,000-row samples of the export
+form, but four tables are acquired as paged CSV, which carries `:id` and is
+wider. Only the 10% preflight margin covered the gap (12.26 GB). The per-row
+figures are now the measured ones (`ACRIS_FOOTPRINT`: Master 118 B, Legals
+127, Parties 135, References 104). The plane and scratch estimates were
+conservative, and scratch peaked at 56% of plan.
+
+Timings: stage 477 s (Master 146 s, Legals 97 s, Parties 200 s, References
+34 s); join, normalize and write 6,460 s; resolve references 1,439 s; diff
+18 s; linkage 205 s. Preflight passed with a 10% margin (26.0 GB needed,
+34.0 GB available).
+
+**Incidents found and fixed during certification.**
+
+1. **Export stalls, 503s and 400 `no-secondaries-for-all-datasets`.** The
+   Legals export never starts within the portal's ≈ 300 s gateway limit. With
+   the portal degraded, the References export sent no byte in 20 minutes and
+   then answered 400, as did Control Codes. Legals, Parties, References and
+   Control Codes now use SODA2 keyset paging by `:id`, one page retried at a
+   time, every page under one truth timestamp. An export's 400 is retried like
+   a 5xx (§1–2).
+2. **Master export dates in `MM/DD/YYYY`.** The export served US-format dates
+   with no time, unlike the paged form. `parseAcrisDate` accepts every form
+   the publisher serves and refuses a date the calendar does not have. Tests
+   stage the export and paged forms to identical lines.
+3. **Out of memory while staging Legals.** A buffered sliced string pinned its
+   read chunk (§5).
+4. **Stale `cachedRowCount`.** Parties differed by 158,819 rows. There were 0
+   duplicate `:id` values, and `count(*)` under the same truth timestamp
+   matched the export exactly. Reconciliation now uses `count(*)` as its
+   witness, with its own gate (§4).
+5. **290 false-positive "leaks".** Every hit was a short party value
+   appearing inside a derived field (ids, digests, codes). The audit now
+   searches copied fields only, counts coincidences separately, and runs the
+   sentinel on every document (§9).
+6. **Low satisfaction linkage.** Only 279,287 of 3,125,771 satisfactions
+   carried a document id. Resolution by CRFN and reel/page was added (§8).
+7. **A no-op run ignored code versions, and a forced run rewrote the active
+   generation.** The no-op check now compares run ids, and a forced run takes
+   the next free generation name (§3).
+8. **Out of memory in the join.** The resolution keys pinned their parent
+   lines (§5). Run1 above is the run after that fix.

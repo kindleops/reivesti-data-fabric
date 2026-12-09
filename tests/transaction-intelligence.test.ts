@@ -77,11 +77,14 @@ function verified(overrides: Partial<SourceCandidate> = {}): SourceCandidate {
 // 1. The coverage audit, computed
 // ---------------------------------------------------------------------------
 
-test('audit: merged-main automated-core coverage per capability is what the DF-0Q report states', () => {
+test('audit: automated-core coverage per capability is the DF-0Q report plus the four ACRIS counties (DF-0R)', () => {
   const expected: Record<(typeof DASHBOARD_CAPABILITIES)[number], number> = {
     PARCEL: 260, ASSESSOR: 260, OWNERSHIP_CURRENT: 260, TAX: 198,
     SALE_OBSERVATION: 126, SALE_ECONOMICS: 67,
-    TRANSFER: 0, DEED: 0, MORTGAGE: 0, MORTGAGE_RELEASE: 0, LIEN: 0, FORECLOSURE_NOTICE: 0,
+    // DF-0R: Bronx, Kings, New York and Queens. A recorded deed is not a
+    // transfer declaration and a stated amount is not a price, so TRANSFER and
+    // SALE_ECONOMICS do not move.
+    TRANSFER: 0, DEED: 4, MORTGAGE: 4, MORTGAGE_RELEASE: 4, LIEN: 4, FORECLOSURE_NOTICE: 0,
   };
   for (const capability of DASHBOARD_CAPABILITIES) {
     assert.equal(automatedCoreJurisdictions(registry, capability), expected[capability], capability);
@@ -296,14 +299,19 @@ test('priority: gap closure is zero where the capability is already automated co
   assert.equal(flDeeds.components.gapClosure, 1, 'and no recorded instruments anywhere');
 });
 
-test('priority: deterministic, decomposable, weights sum to 100, and the strongest recorded-instrument lead leads the queue', () => {
+test('priority: deterministic, decomposable, weights sum to 100, and an activated source closes its own gap', () => {
   const a = rankTransactionCandidates(ALL, registry);
   assert.equal(canonicalJson(a), canonicalJson(rankTransactionCandidates(ALL, registry)));
   assert.equal(Object.values(TRANSACTION_WEIGHTS).reduce((x, y) => x + y, 0), 100);
   for (const r of a) assert.equal(Object.keys(r.components).length, Object.keys(TRANSACTION_WEIGHTS).length);
   const queue = a.filter((r) => r.eligibility === 'VERIFICATION_QUEUE');
-  const acris = queue.findIndex((r) => r.sourceName.startsWith('ACRIS'));
-  assert.equal(acris, 0, queue.slice(0, 3).map((r) => `${r.sourceName} ${r.score}`).join(' | '));
+  // ACRIS led this queue until DF-0R activated it; its counties are automated
+  // core for every capability it offers now, so it closes no gap and leaves the top.
+  const acris = queue.find((r) => r.sourceName.startsWith('ACRIS'));
+  assert.ok(acris !== undefined);
+  assert.equal(acris.components.gapClosure, 0);
+  assert.ok(queue[0]!.semanticClasses.includes('RECORDED_INSTRUMENT'), `${queue[0]!.sourceName} leads`);
+  assert.equal(queue[0]!.components.gapClosure, 1);
   // Every echo and assessor observation sits below every recorded instrument in the queue.
   const worstInstrument = Math.max(...queue.map((r, i) => (r.semanticClasses.includes('RECORDED_INSTRUMENT') ? i : -1)));
   const bestEcho = queue.findIndex((r) => r.semanticClasses.every((k) => k === 'TAX_ROLL_SALE_ECHO'));

@@ -1,6 +1,8 @@
 # National acquisition roadmap (DF-0Q.1)
 
-**Status: research complete; DF-0R recommended, not started.** Retrieval date for
+**Status: research complete. DF-0R (NYC ACRIS) delivered and certified — see
+[NYC-ACRIS.md](NYC-ACRIS.md) §12; its measured numbers supersede the estimates
+in §6. Next: DF-0S, Illinois PTAX-203 (§7).** Retrieval date for
 every claim: **2026-12-08**. Machine-readable evidence:
 `reference/national-source-research/`. Run `df sources research` and
 `df sources transactions` to regenerate every count below from that data.
@@ -174,7 +176,7 @@ current events. Row 2 is one county. Row 1 is statewide but a transfer
 
 | Family | Reuse status | Evidence and boundary |
 |---|---|---|
-| `socrata_soda` | **VERIFIED transport reuse** | `/api/views/<id>.json` and `/resource/<id>.json?$limit` worked unchanged on data.cityofnewyork.us, data.ny.gov, data.illinois.gov, data.ct.gov, opendata.maryland.gov, datacatalog.cookcountyil.gov. Boundary: the licence field is null on NYC and Cook (terms must be read per portal); the national discovery API does not index data.illinois.gov; large ACRIS tables return 503 or time out on aggregate queries, so a connector must page by `:id` and use the export endpoint, never full-table counts. |
+| `socrata_soda` | **VERIFIED transport reuse** | `/api/views/<id>.json` and `/resource/<id>.json?$limit` worked unchanged on data.cityofnewyork.us, data.ny.gov, data.illinois.gov, data.ct.gov, opendata.maryland.gov, datacatalog.cookcountyil.gov. Boundary: the licence field is null on NYC and Cook (terms must be read per portal); the national discovery API does not index data.illinois.gov; large ACRIS tables return 503 or time out on aggregate queries, so a connector must page by `:id` and use the export endpoint. (DF-0R: retried with the page outage window, `count(*)` did answer for all five tables and is now the reconciliation witness; the cached count lags.) |
 | `arcgis_rest` (FeatureServer/MapServer) | **VERIFIED transport reuse; legal reuse NOT** | Statewide parcel services answered `?f=json` / `returnCountOnly` in ~20 states. But Nevada DCNR, Idaho IDWR and Michigan publish queryable statewide compilations whose terms forbid sharing; licence must be read from the item's `licenseInfo`, and most disclaimers do not grant use. Same platform ≠ same permission. |
 | `ckan_datastore` | **VERIFIED transport reuse** (WPRDC, Milwaukee) | `package_show` + `datastore_search`; WPRDC robots.txt welcomes API use and exposes ETL fingerprints (`last_etl_update`). catalog.data.gov's CKAN API returned an error in this session. |
 | `carto_sql` | hypothetical | One deployment (Philadelphia), legally unresolved. |
@@ -188,7 +190,10 @@ current events. Row 2 is one county. Row 1 is statewide but a transfer
 
 ## 6. DF-0R recommendation — **NYC ACRIS recorded-instrument connector**
 
-**Recommended. Not started.**
+**Recommended; delivered in DF-0R.** The table below is the pre-build research
+record, kept as written. Measured at certification (NYC-ACRIS.md §12): Parties
+is 46,772,868 rows by `count(*)` — the cached 46,614,049 lags — and the full-table
+counts that timed out here answered once retried (§2 of NYC-ACRIS.md).
 
 Why ACRIS over the higher-scoring Illinois PTAX-203: the brief's first priority is
 deeds and transfers, and second mortgages. ACRIS is the only verified source of

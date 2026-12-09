@@ -144,17 +144,27 @@ test('registry: NOT_SUPPORTED wherever no source claims a capability, and every 
   assert.deepEqual([...new Set(coverage.map((c) => c.capability))], [...DASHBOARD_CAPABILITIES]);
 });
 
-test('registry: no transfer, deed, mortgage, lien or foreclosure is claimed live anywhere; sale economics only where published', () => {
+test('registry: no transfer or foreclosure is claimed live anywhere; recorded instruments only where ACRIS certified; sale economics only where published', () => {
   // Florida's SDF price is the publisher's doc-stamp derivation (SALE_ECONOMICS),
   // and only there: a sale observation is never a transfer, deed or declaration.
   assert.equal(automatedCoreJurisdictions(registry, 'SALE_ECONOMICS'), 67);
   for (const c of capabilityCoverage(registry).filter((x) => x.capability === 'SALE_ECONOMICS' && x.stateCode !== 'FL')) {
     assert.equal(c.byLifecycle.ACTIVE_AUTOMATED_CORE, undefined, `${c.stateCode} SALE_ECONOMICS`);
   }
-  for (const capability of ['TRANSFER', 'DEED', 'MORTGAGE', 'MORTGAGE_RELEASE', 'LIEN', 'FORECLOSURE_NOTICE'] as const) {
+  // Transfers and foreclosure notices are live nowhere.
+  for (const capability of ['TRANSFER', 'FORECLOSURE_NOTICE'] as const) {
     assert.equal(automatedCoreJurisdictions(registry, capability), 0, capability);
     for (const c of capabilityCoverage(registry).filter((x) => x.capability === capability)) {
       assert.equal(c.byLifecycle.ACTIVE_AUTOMATED_CORE, undefined, `${c.stateCode} ${capability}`);
+    }
+  }
+  // Recorded instruments are live in exactly the four counties whose documents
+  // the New York City Register records (DF-0R, ACRIS): not Richmond, which
+  // records its own, and nowhere else in any state.
+  for (const capability of ['DEED', 'MORTGAGE', 'MORTGAGE_RELEASE', 'LIEN'] as const) {
+    assert.equal(automatedCoreJurisdictions(registry, capability), 4, capability);
+    for (const c of capabilityCoverage(registry).filter((x) => x.capability === capability)) {
+      assert.equal(c.byLifecycle.ACTIVE_AUTOMATED_CORE, c.stateCode === 'NY' ? 4 : undefined, `${c.stateCode} ${capability}`);
     }
   }
 });

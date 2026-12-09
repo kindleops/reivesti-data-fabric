@@ -1,0 +1,124 @@
+{
+ "sample": "every 97th restricted ACRIS party row: name, address1, address2 values of 12+ characters, matched case-insensitively (whitespace-normalized) against every file tracked at HEAD",
+ "partyRowsScanned": 46687317,
+ "sampledStrings": 509007,
+ "trackedFiles": 383,
+ "filesContainingSampledStrings": 44,
+ "distinctMatchedStrings": 29,
+ "matchesAlreadyInBase": 77,
+ "matchesIntroducedByBranch": 14,
+ "introducedPublicEntityMatches": 14,
+ "introducedUnclassifiedMatches": 0,
+ "publicEntities": [
+  "department of finance",
+  "new york city",
+  "new york city department of finance",
+  "new york state",
+  "nyc department of finance",
+  "staten island"
+ ],
+ "introducedBy": [
+  {
+   "file": "docs/NATIONAL-COVERAGE.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NATIONAL-COVERAGE.md",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "src/connectors/nyc-acris/normalize.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "src/connectors/nyc-acris/pipeline.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "src/connectors/nyc-acris/tables.ts",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "src/registry/sources.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "tests/national-integration.test.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true
+  }
+ ]
+}

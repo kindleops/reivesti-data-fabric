@@ -1,0 +1,318 @@
+{
+ "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+ "outcome": "INGESTED",
+ "reason": "release 2026-11-10 ingested",
+ "consistency": {
+  "consistent": true,
+  "reasons": [],
+  "updateSpreadSeconds": 201,
+  "maxGoodThroughByTable": {
+   "master": "2026-10-31",
+   "legals": "2026-10-31",
+   "parties": "2026-10-31",
+   "references": "2026-10-31"
+  }
+ },
+ "stage": {
+  "master": {
+   "table": "master",
+   "rows": 17143212,
+   "quarantined": {},
+   "maxGoodThrough": "2026-10-31",
+   "headerDrift": [],
+   "goodThroughDistinct": 136
+  },
+  "legals": {
+   "table": "legals",
+   "rows": 22833692,
+   "quarantined": {},
+   "maxGoodThrough": "2026-10-31",
+   "headerDrift": [],
+   "goodThroughDistinct": 136
+  },
+  "parties": {
+   "table": "parties",
+   "rows": 46772868,
+   "quarantined": {},
+   "maxGoodThrough": "2026-10-31",
+   "headerDrift": [],
+   "goodThroughDistinct": 136
+  },
+  "references": {
+   "table": "references",
+   "rows": 8766106,
+   "quarantined": {},
+   "maxGoodThrough": "2026-10-31",
+   "headerDrift": [],
+   "goodThroughDistinct": 136
+  }
+ },
+ "reconciliation": {
+  "master": {
+   "publisherCount": 17143212,
+   "countTruthLastModified": "Tue, 10 Nov 2026 17:37:57 GMT",
+   "cachedRowCount": 17143212,
+   "exportRows": 17143212,
+   "difference": 0
+  },
+  "legals": {
+   "publisherCount": 22833692,
+   "countTruthLastModified": "Tue, 10 Nov 2026 17:34:46 GMT",
+   "cachedRowCount": 22833692,
+   "exportRows": 22833692,
+   "difference": 0
+  },
+  "parties": {
+   "publisherCount": 46772868,
+   "countTruthLastModified": "Tue, 10 Nov 2026 17:35:29 GMT",
+   "cachedRowCount": 46614049,
+   "exportRows": 46772868,
+   "difference": 0
+  },
+  "references": {
+   "publisherCount": 8766106,
+   "countTruthLastModified": "Tue, 10 Nov 2026 17:37:05 GMT",
+   "cachedRowCount": 8766106,
+   "exportRows": 8766106,
+   "difference": 0
+  }
+ },
+ "documents": {
+  "groups": 17127595,
+  "emitted": 17112205,
+  "quarantined": {
+   "DUPLICATE_MASTER": 15390
+  },
+  "byFamily": {
+   "MORTGAGE_RELEASE": 2935814,
+   "OTHER": 3053459,
+   "MORTGAGE": 4306828,
+   "MORTGAGE_ASSIGNMENT": 2214004,
+   "CONVEYANCE": 3817886,
+   "LEASE_RELATED": 436359,
+   "TITLE_RELATED": 91064,
+   "LIEN_RELEASE": 180835,
+   "CORRECTION": 46198,
+   "LIEN": 29747,
+   "FORECLOSURE_RELATED": 11
+  },
+  "byCapability": {
+   "mortgage_release": 2935814,
+   "mortgage": 6520832,
+   "deed": 3817886,
+   "lien": 210582
+  },
+  "unmappedDocTypes": {},
+  "byCounty": {
+   "36005": 1588414,
+   "36047": 4332561,
+   "36061": 6266624,
+   "36081": 4924606
+  },
+  "lotRows": 22619659,
+  "partyRows": 46687317,
+  "referenceRows": 8739273,
+  "orphanChildRows": 0
+ },
+ "leakAudit": {
+  "documentsInspected": 17112205,
+  "partyValuesSearched": 81067614,
+  "foundInCopiedFields": 15324,
+  "explainedByPublicColumns": 15324,
+  "leaks": 0,
+  "coincidentalInDerivedFields": 313,
+  "sentinelDocuments": 17112042,
+  "sentinelLeaks": 0
+ },
+ "referenceResolution": {
+  "references": 8739273,
+  "byMethod": {
+   "NONE": {
+    "NO_TARGET": 144704
+   },
+   "CRFN": {
+    "NOT_FOUND": 32227,
+    "RESOLVED": 4910997
+   },
+   "DOCUMENT_ID": {
+    "NOT_FOUND": 10169,
+    "RESOLVED": 1368429
+   },
+   "REEL": {
+    "NOT_FOUND": 245639,
+    "RESOLVED": 2027107,
+    "AMBIGUOUS": 1
+   }
+  },
+  "byType": {
+   "ASSIGNS": {
+    "NO_TARGET": 2333,
+    "NOT_FOUND": 70215,
+    "RESOLVED": 1886663
+   },
+   "REFERENCES": {
+    "NO_TARGET": 138376,
+    "NOT_FOUND": 128310,
+    "RESOLVED": 3257717
+   },
+   "SATISFIES": {
+    "NO_TARGET": 3732,
+    "NOT_FOUND": 79074,
+    "RESOLVED": 3042965
+   },
+   "RELEASES": {
+    "NO_TARGET": 205,
+    "RESOLVED": 77261,
+    "NOT_FOUND": 3903
+   },
+   "AMENDS": {
+    "NO_TARGET": 58,
+    "RESOLVED": 41927,
+    "NOT_FOUND": 6533,
+    "AMBIGUOUS": 1
+   }
+  },
+  "satisfiesResolvedByTargetFamily": {
+   "MORTGAGE_RELEASE": 8848,
+   "MORTGAGE": 2464530,
+   "OTHER": 224463,
+   "MORTGAGE_ASSIGNMENT": 231065,
+   "LEASE_RELATED": 102575,
+   "CONVEYANCE": 3132,
+   "TITLE_RELATED": 3903,
+   "CORRECTION": 4041,
+   "LIEN_RELEASE": 43,
+   "LIEN": 365
+  }
+ },
+ "controlCodes": {
+  "published": 126,
+  "mapped": 126,
+  "unmappedPublished": []
+ },
+ "generation": "gen-3d6485f871d619130c8b4faa",
+ "outputDigest": "1dc5cd0ce8f939332246752293455b366b28fef9163e2a118f43cfbd5482a733",
+ "linkage": [
+  {
+   "countyFips": "36005",
+   "lotRows": 2437878,
+   "lotRowsWithBbl": 2437878,
+   "lotRowsInEstate": 1822127,
+   "distinctBbls": 123788,
+   "distinctBblsInEstate": 87676,
+   "condoUnitLotRows": 478533,
+   "condoUnitLotRowsInEstate": 19972,
+   "estatePropertyIds": 89229
+  },
+  {
+   "countyFips": "36047",
+   "lotRows": 7404741,
+   "lotRowsWithBbl": 7404741,
+   "lotRowsInEstate": 5523312,
+   "distinctBbls": 404901,
+   "distinctBblsInEstate": 268078,
+   "condoUnitLotRows": 1406307,
+   "condoUnitLotRowsInEstate": 11463,
+   "estatePropertyIds": 275680
+  },
+  {
+   "countyFips": "36061",
+   "lotRows": 5489796,
+   "lotRowsWithBbl": 5489796,
+   "lotRowsInEstate": 1519059,
+   "distinctBbls": 202104,
+   "distinctBblsInEstate": 38085,
+   "condoUnitLotRows": 3591507,
+   "condoUnitLotRowsInEstate": 50,
+   "estatePropertyIds": 42061
+  },
+  {
+   "countyFips": "36081",
+   "lotRows": 7076952,
+   "lotRowsWithBbl": 7076952,
+   "lotRowsInEstate": 5874422,
+   "distinctBbls": 418412,
+   "distinctBblsInEstate": 319609,
+   "condoUnitLotRows": 938975,
+   "condoUnitLotRowsInEstate": 7039,
+   "estatePropertyIds": 324164
+  }
+ ],
+ "changes": [
+  {
+   "countyFips": "36005",
+   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "newDocuments": 0,
+   "revisedDocuments": 0,
+   "unchangedDocuments": 1588414,
+   "removedDocuments": 0
+  },
+  {
+   "countyFips": "36047",
+   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "newDocuments": 0,
+   "revisedDocuments": 0,
+   "unchangedDocuments": 4332561,
+   "removedDocuments": 0
+  },
+  {
+   "countyFips": "36061",
+   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "newDocuments": 0,
+   "revisedDocuments": 0,
+   "unchangedDocuments": 6266624,
+   "removedDocuments": 0
+  },
+  {
+   "countyFips": "36081",
+   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "newDocuments": 0,
+   "revisedDocuments": 0,
+   "unchangedDocuments": 4924606,
+   "removedDocuments": 0
+  }
+ ],
+ "capacity": {
+  "ok": true,
+  "label": "nyc_acris 2026-11-10",
+  "marginFraction": 0.1,
+  "durableBytes": 18046751773,
+  "scratchBytes": 5599691006,
+  "varRoot": {
+   "path": "$DF_VAR",
+   "availableBytes": 33966841856,
+   "needBytes": 26011087057
+  },
+  "scratchTarget": {
+   "path": "$DF_VAR/scratch",
+   "sameFilesystem": true,
+   "tmpfs": false,
+   "availableBytes": 33966841856,
+   "needBytes": 6159660107,
+   "freeMemoryBytes": null,
+   "memoryNeedBytes": null
+  },
+  "breakdown": {
+   "exports": 11149020208,
+   "instrumentPlane": 4800099360,
+   "restrictedPlane": 2097632205,
+   "scratch": 5599691006
+  },
+  "reasons": []
+ },
+ "timings": {
+  "discover": 4490,
+  "stage.master": 145692,
+  "stage.legals": 96599,
+  "stage.parties": 200437,
+  "stage.references": 33844,
+  "join_normalize_write": 6459986,
+  "resolve_references": 1439111,
+  "diff": 17950,
+  "linkage": 205010
+ },
+ "memory": {
+  "peakHeapBytes": 297889184,
+  "peakRssBytes": 631017472
+ }
+}

@@ -786,8 +786,8 @@ export const MAPPINGS: readonly SourceJurisdictionMapping[] = [
     capabilities: ['deed', 'mortgage', 'mortgage_release', 'lien'],
     coverageStart: '1966-01-01',
     coverageEnd: null,
-    // Activated by DF-0R certification only.
-    status: 'planned',
+    // Activated by DF-0R certification (reference/nyc-acris/2026-11-10/).
+    status: 'active',
     adapterKey: NYC_ACRIS_ADAPTER_KEY,
     config: {
       domain: 'data.cityofnewyork.us',

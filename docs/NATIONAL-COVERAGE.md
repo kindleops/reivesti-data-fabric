@@ -396,3 +396,34 @@ economics: 67 (Florida's doc-stamp-derived price only). Transfer, deed,
 mortgage, release, lien and foreclosure stay at **0**. The full tables are in
 [NATIONAL-INTEGRATION-CERTIFICATION.md](NATIONAL-INTEGRATION-CERTIFICATION.md)
 §4 and §15. DF-0O itself acquired no new state.
+
+## Recorded instruments in New York City (DF-0R)
+
+DF-0R activates NYC ACRIS for the four counties that record with the City
+Register — Bronx, Kings, New York and Queens; Staten Island records with the
+Richmond County Clerk and is not in ACRIS. See [NYC-ACRIS.md](NYC-ACRIS.md),
+whose §12 holds the certified run.
+
+| Automated-core jurisdictions | DF-0O | DF-0R |
+|---|---:|---:|
+| Parcel, assessor, ownership | 260 | 260 |
+| Tax | 198 | 198 |
+| Sale observation / sale economics | 126 / 67 | 126 / 67 |
+| **Deed** | 0 | **4** |
+| **Mortgage** | 0 | **4** |
+| **Mortgage release** | 0 | **4** |
+| **Lien** | 0 | **4** |
+| Transfer | 0 | **0** |
+| Foreclosure notice | 0 | **0** |
+
+`df national` computes these from the registry; `tests/national-integration.test.ts`
+asserts them, and that the four come only from New York.
+
+**What the four mean.** Each is a *recorded document class* observed with its
+recording date, stated amount and lots. Not a transfer: a deed's DOC. AMOUNT is
+stated consideration, unverified, so no sale or sale economics is derived from
+it. Not a balance: a mortgage's amount is the principal stated at recording. Not
+a payoff: a satisfaction links two recorded documents and says nothing about any
+other debt. No foreclosure notices: lis pendens are filed with the County Clerks,
+not recorded in ACRIS. Instruments live in their own plane and add nothing to any
+property, transaction or organization partition.
