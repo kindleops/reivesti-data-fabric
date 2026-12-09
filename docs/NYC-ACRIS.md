@@ -299,7 +299,7 @@ any rows (§4).
 | Documents | 17,127,595 groups → **17,112,205** emitted; 15,390 `DUPLICATE_MASTER` quarantined; 0 orphans |
 | Amount semantics (independent audit) | 0 violations; 0 forbidden public keys |
 | Restricted-data audit | 17,112,205 documents and 81,067,614 party values searched: 15,324 found in copied public fields, **all** explained by public columns; **0 leaks**; 313 coincidental hits in derived fields; sentinel on 17,112,042 documents: **0** |
-| Repository audit | 509,007 sampled party strings vs 383 tracked files: 14 introduced matches, all public entities (exact match), **0 unclassified** |
+| Repository audit (final tree) | 509,007 sampled party strings vs 392 tracked files: 15 introduced matches, all public entities (exact match), **0 unclassified** |
 | Isolation | 63 property partitions and 1 index: 0 added, removed or changed — after run1 and after all four runs (the replay used hard links) |
 
 **Documents by family:** mortgage 4,306,828 · conveyance 3,817,886 · other

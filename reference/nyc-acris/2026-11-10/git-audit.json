@@ -2,12 +2,12 @@
  "sample": "every 97th restricted ACRIS party row: name, address1, address2 values of 12+ characters, matched case-insensitively (whitespace-normalized) against every file tracked at HEAD",
  "partyRowsScanned": 46687317,
  "sampledStrings": 509007,
- "trackedFiles": 383,
- "filesContainingSampledStrings": 44,
+ "trackedFiles": 392,
+ "filesContainingSampledStrings": 45,
  "distinctMatchedStrings": 29,
  "matchesAlreadyInBase": 77,
- "matchesIntroducedByBranch": 14,
- "introducedPublicEntityMatches": 14,
+ "matchesIntroducedByBranch": 15,
+ "introducedPublicEntityMatches": 15,
  "introducedUnclassifiedMatches": 0,
  "publicEntities": [
   "department of finance",
@@ -76,6 +76,14 @@
    "publicEntity": true
   },
   {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true
+  },
+  {
    "file": "src/connectors/nyc-acris/normalize.ts",
    "kinds": [
     "name"
@@ -120,5 +128,6 @@
    ],
    "publicEntity": true
   }
- ]
+ ],
+ "auditedTree": "final branch tree, after the certification evidence and documentation were committed"
 }
