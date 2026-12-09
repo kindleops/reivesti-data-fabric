@@ -1,5 +1,5 @@
 {
- "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+ "runId": "run_5738f32d65d5dc563253335c73ebbf03",
  "outcome": "INGESTED",
  "reason": "release 2026-11-10 ingested",
  "consistency": {
@@ -124,6 +124,7 @@
   "sentinelDocuments": 17112042,
   "sentinelLeaks": 0
  },
+ "durable": null,
  "referenceResolution": {
   "references": 8739273,
   "byMethod": {
@@ -190,8 +191,8 @@
   "mapped": 126,
   "unmappedPublished": []
  },
- "generation": "gen-3d6485f871d619130c8b4faa",
- "outputDigest": "1dc5cd0ce8f939332246752293455b366b28fef9163e2a118f43cfbd5482a733",
+ "generation": "gen-5738f32d65d5dc563253335c",
+ "outputDigest": "6b2ff76265015071c786adcc2dbe2db664f96780d45a9dfefc7bea56b227e1b1",
  "linkage": [
   {
    "countyFips": "36005",
@@ -241,7 +242,7 @@
  "changes": [
   {
    "countyFips": "36005",
-   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "previousGeneration": "gen-3d6485f871d619130c8b4faa-r2",
    "newDocuments": 0,
    "revisedDocuments": 0,
    "unchangedDocuments": 1588414,
@@ -249,7 +250,7 @@
   },
   {
    "countyFips": "36047",
-   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "previousGeneration": "gen-3d6485f871d619130c8b4faa-r2",
    "newDocuments": 0,
    "revisedDocuments": 0,
    "unchangedDocuments": 4332561,
@@ -257,7 +258,7 @@
   },
   {
    "countyFips": "36061",
-   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "previousGeneration": "gen-3d6485f871d619130c8b4faa-r2",
    "newDocuments": 0,
    "revisedDocuments": 0,
    "unchangedDocuments": 6266624,
@@ -265,7 +266,7 @@
   },
   {
    "countyFips": "36081",
-   "previousGeneration": "gen-2a3f7e21ac67216ded2b2f95",
+   "previousGeneration": "gen-3d6485f871d619130c8b4faa-r2",
    "newDocuments": 0,
    "revisedDocuments": 0,
    "unchangedDocuments": 4924606,
@@ -276,43 +277,43 @@
   "ok": true,
   "label": "nyc_acris 2026-11-10",
   "marginFraction": 0.1,
-  "durableBytes": 18046751773,
-  "scratchBytes": 5599691006,
+  "durableBytes": 6897731565,
+  "scratchBytes": 6000811611,
   "varRoot": {
    "path": "$DF_VAR",
-   "availableBytes": 33966841856,
-   "needBytes": 26011087057
+   "availableBytes": 33654788096,
+   "needBytes": 14188397494
   },
   "scratchTarget": {
    "path": "$DF_VAR/scratch",
    "sameFilesystem": true,
    "tmpfs": false,
-   "availableBytes": 33966841856,
-   "needBytes": 6159660107,
+   "availableBytes": 33654788096,
+   "needBytes": 6600892773,
    "freeMemoryBytes": null,
    "memoryNeedBytes": null
   },
   "breakdown": {
-   "exports": 11149020208,
+   "exports": 0,
    "instrumentPlane": 4800099360,
    "restrictedPlane": 2097632205,
-   "scratch": 5599691006
+   "scratch": 6000811611
   },
   "reasons": []
  },
  "timings": {
-  "discover": 4490,
-  "stage.master": 145692,
-  "stage.legals": 96599,
-  "stage.parties": 200437,
-  "stage.references": 33844,
-  "join_normalize_write": 6459986,
-  "resolve_references": 1439111,
-  "diff": 17950,
-  "linkage": 205010
+  "discover": 33787,
+  "stage.master": 115751,
+  "stage.legals": 79787,
+  "stage.parties": 166015,
+  "stage.references": 26866,
+  "join_normalize_write": 5454645,
+  "resolve_references": 1252836,
+  "diff": 52046,
+  "linkage": 245246
  },
  "memory": {
-  "peakHeapBytes": 297889184,
-  "peakRssBytes": 631017472
+  "peakHeapBytes": 288524336,
+  "peakRssBytes": 714285056
  }
 }

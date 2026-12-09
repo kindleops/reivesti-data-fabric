@@ -56,8 +56,15 @@ Reusable for every Socrata source (Illinois PTAX-203 next):
   minute — page 88 of 115, an hour into the table — and the same page answered
   normally when asked again.
 - `politeRequest` — one request in flight per download, `SOCRATA_MIN_INTERVAL_MS` between
-  requests, 429/5xx/network faults retried with exponential backoff that never
-  waits less than `Retry-After`; 401/403/404 are answers and are never retried.
+  requests, 429/5xx/network faults retried with exponential backoff; 401/403/404 are
+  answers and are never retried. **One rate limiter spaces a whole run**
+  (`withSharedRateLimiter`: discovery, metadata, counts, exports, pages). Before,
+  each request made its own limiter, and a new limiter's first acquire never
+  waits. The limiter reserves each slot before it waits, so the two concurrent
+  table downloads take consecutive slots and never send at the same moment. **`Retry-After` is honoured in full**: the wait is the longer of the
+  capped backoff and the publisher's delay, and the delay is never cut to the
+  cap. A delay beyond an hour fails the request, because asking early spends
+  the attempt budget and waiting in-process would hold a scheduled run for days.
 - `socrataReleaseFingerprint` — order-independent over (view, rowsUpdatedAt,
   columnsDigest): Socrata exports carry no ETag.
 - `checkSnapshotConsistency` — the metadata half of the four-table rule (§4).
@@ -72,16 +79,40 @@ retained bytes with the network off.
 - **Same publication, same code** (the fingerprint is in the ledger and the
   run id — over the five artifact sha256s and the connector, parser,
   normalization and schema versions — is the one that ingested it):
-  `NOOP_SAME_RELEASE`, nothing read. **Same publication, newer code**: the
+  `NOOP_SAME_RELEASE`, nothing read, provided the live state agrees: every
+  county's CURRENT manifest must carry that run id and this release's
+  fingerprint. A replay of an older release into the same var root activates
+  it without touching the ledger, so the ledger alone is not trusted; a
+  county that differs is re-derived. **Same publication, newer code**: the
   release is re-derived from its pinned exports (`acris.rederive`), nothing
-  downloaded. A forced re-derivation of an unchanged run id writes the next
-  free generation name (`…-r2`) and never rewrites the generation CURRENT
-  points at; output digests cover content only, so the name changes no digest.
+  downloaded.
+- **Generations are reserved, never shared**: before anything is staged, the
+  run claims its generation name with an exclusive mkdir in every county, and
+  rolls the claim back if any county already has it. Generation files are
+  created `wx` and never truncated. CURRENT is renamed into place from a
+  temporary file unique to the writer. A forced re-derivation of an unchanged
+  run id therefore takes the next free name (`…-r2`, `…-r3` for two
+  concurrent runs) and never touches the generation CURRENT points at. A run
+  that ends without activating releases its reservation. Output digests cover
+  content only, so the name changes no digest.
+- **Durable before derived**: with a durable artifact store configured
+  (`DF_ARTIFACT_*`), every export is committed there, re-read and re-hashed,
+  before anything is derived. With `DF_ARTIFACT_DURABILITY=required`, a
+  missing backend is refused at start and a failed commit activates nothing.
+  A durable backend's receipt (key, sha256) is recorded per table in the
+  pinned release manifest; a disposable store's receipt never is. A replay
+  commits nothing. Under required durability it accepts only a manifest
+  whose every table carries a receipt for its sha256. The check is offline,
+  so a network-off replay remains possible.
+  With none configured, which is the interim workflow and the one used in this
+  certification, the workspace archive holds the pinned exports.
 - **Pinned as it lands**: each table's acquisition is pinned the moment its
   artifact is stored, so an interrupted acquisition keeps the tables it
   finished. At most two tables download at once.
 - **Incremental at table granularity**: a table whose (rowsUpdatedAt, schema)
-  matches a retained, sha256-verified export is `REUSED`, not downloaded. The
+  matches a retained, sha256-verified export is `REUSED`, not downloaded, and
+  the capacity preflight does not charge it again. An acquire-only run is
+  charged for the exports it must fetch, with no scratch or outputs. The
   control-code table refreshes on its own schedule and is normally reused.
 - **Incremental at document granularity**: every county generation carries a
   sorted `document_index` (DOCUMENT ID → digest over the document's rows in all
@@ -157,12 +188,13 @@ is reached, so memory no longer grows with the number of buckets. The
 regression test (60 buckets, keys sliced from 4 KB lines) grows the heap by
 253 MB without the fix and by under 16 MB with it.
 
-A process killed mid-join leaves an uncommitted generation behind: per-table
-files with no `manifest.json`, never named by `CURRENT`, and so never read.
-The next run never deletes it. With no lock across runs, the pipeline cannot
-tell an abandoned generation from one that a concurrent run is still writing.
-Instead the next run takes the next free name (`-r2`). Abandoned generations
-are removed by the operator for now. Automatic removal needs the ownership
+A run that ends without activating, whether refused or failed, releases its
+reserved generation (§3). A process killed outright gets no chance to. It
+leaves an uncommitted generation: per-table files with no `manifest.json`,
+never named by `CURRENT`, and so never read. Its reservation still stands, and
+the next run cannot tell an abandoned reservation from one a live run holds.
+It takes the next free name rather than delete it. Abandoned generations are
+removed by the operator for now. Automatic removal needs the ownership
 proof that scratch directories carry (`.owner.json`, same host and boot, pid
 not running), which is a follow-up. The one abandoned generation from
 certification was removed after its process was confirmed gone.
@@ -183,6 +215,17 @@ contracts of sale and corrections.
 | LIEN, LIEN_RELEASE | `lien` | FL, FTL, NTXL, CNFL, AMFL, TLS, ATL, AMTL, LOCC; RFL, RFTL, DTL, TOLCC, RTXL… |
 | not conveyances | — | CORRD (correction), TODD (transfer on death), IDED (in rem deed), LEAS, EASE, CNTR, RPTT/RETT (transfer tax returns) |
 | not real-property liens | — | INIC/UCC1 (co-op shares, personal property) |
+
+**Party roles come from the document type, not the family**, exactly as the
+publisher's Control Codes label PARTY 1 and PARTY 2 of that type
+(`ACRIS_PARTY_ROLES`). Within one family the labels differ. MMTG (mortgage
+spreader) names the **mortgagee/lender** as party 1. REL and PREL say only
+"PARTY 1/PARTY 2", so their parties are `OTHER`, never presumed to be the
+borrower and the lender. A type whose labels name no role, and every party 3,
+is `OTHER`, with the raw PARTY TYPE kept beside it. A test checks the table
+against all 126 pinned codes. A family-wide rule, used until PR #9 review,
+called MMTG lenders mortgagors (normalization `nyc_acris_norm_3` corrects
+it).
 
 ## 7. What the instruments may and may not be read as
 
@@ -230,7 +273,11 @@ Parties (names, addresses) are written only to
 (directory 0700, file 0600). The public instrument carries role counts. The
 Parties export artifact is marked `carriesRestrictedContact`. Lot street
 addresses are property locations and stay public. Scratch buckets and spills
-are owner-only.
+are owner-only. A malformed CSV record fails with its table and position only:
+the parser's message, which quotes the surrounding text (a name, in Parties),
+is withheld, as is a V8 JSON error in the join. CSV is read losslessly: an
+empty line inside a quoted field is part of the value. Only between records is
+it formatting.
 
 Every run audits the public rows it writes, two independent ways:
 
@@ -248,9 +295,18 @@ Every run audits the public rows it writes, two independent ways:
   derived field — a date, an id, a digest, a vocabulary word — is counted as
   `coincidentalInDerivedFields`, not hidden.
 
-`tools/acris-git-audit.ts` checks the repository side: a sample of restricted
-values searched in every tracked file; exact public agency and place names
-are classified, anything else introduced by the branch must be 0.
+`tools/acris-git-audit.ts` checks the repository side. It samples restricted
+values and searches the **committed blobs of the pinned commit**, never the
+working tree. Text is normalized: lowercase, with quotes, commas, brackets,
+pipes, colons and line breaks as hard boundaries and other punctuation as a
+space. A value is therefore found inside JSON, CSV or markup as well as prose,
+on whole words, but never stitched together across two separate strings.
+Matches introduced by the branch are classified. A **public entity** is an
+exact public agency or place name. **Publisher vocabulary** is a value that
+occurs verbatim in the publisher's own control-code list, such as a party
+recorded under a role label. Anything else must be 0. The audit refuses an
+invalid sampling interval, and reports a run that read no party rows as
+incomplete, not clean.
 
 ## 10. The instrument plane, and zero writes to property partitions
 
@@ -268,12 +324,22 @@ sha256s, connector/parser/normalization/schema versions). The pinned release
 manifest records, per table, the URL, sha256, bytes, rowsUpdatedAt,
 columnsDigest, the publisher's count(*) with its truth timestamp, the cached
 count, the page ledger for a paged table, and the retrieval instant. Replay verifies
-every artifact by sha256 and touches no network.
+every artifact by sha256 and touches no network. `tools/acris-audit.ts` pins
+every read to the generation its manifest names, so an activation during an
+audit cannot mix two generations into one report.
 
 ## 12. Certification
 
-Release **2026-11-10** (fingerprint `126bb7645f7c…`), certified 2026-12-08 on
-the unattended path, with no manual step. Evidence, aggregates only:
+Release **2026-11-10** (fingerprint `126bb7645f7c…`), certified 2026-12-09 on
+the unattended path, with no manual step, under normalization
+`nyc_acris_norm_3` (run `run_5738f32d65d5dc563253335c73ebbf03`). This is the
+second certification round. The first, on 2026-12-08 under `nyc_acris_norm_2`
+(output digest `1dc5cd0ce8f9…a733`, every gate below also passed), was
+superseded when PR #9 review found that party roles were assigned by family
+(§6, incident 9). Every code change in that review is covered by the round
+below. The one exception is the durable-receipt bookkeeping (373fab5,
+092c935), which landed while run1 was in progress; with no durable store
+configured, that path is inert. run2–run4 ran on the final code. Evidence, aggregates only:
 `reference/nyc-acris/2026-11-10/` (`run-report.json`, `release.json`,
 `generations.json`, `capacity.json`, `idempotency.json`,
 `replay-network-off.json`, `isolation.json`, `audit.json`, `git-audit.json`).
@@ -299,7 +365,7 @@ any rows (§4).
 | Documents | 17,127,595 groups → **17,112,205** emitted; 15,390 `DUPLICATE_MASTER` quarantined; 0 orphans |
 | Amount semantics (independent audit) | 0 violations; 0 forbidden public keys |
 | Restricted-data audit | 17,112,205 documents and 81,067,614 party values searched: 15,324 found in copied public fields, **all** explained by public columns; **0 leaks**; 313 coincidental hits in derived fields; sentinel on 17,112,042 documents: **0** |
-| Repository audit (final tree) | 509,007 sampled party strings vs 392 tracked files: 15 introduced matches, all public entities (exact match), **0 unclassified** |
+| Repository audit (final tree) | TBD_GITAUDIT |
 | Isolation | 63 property partitions and 1 index: 0 added, removed or changed — after run1 and after all four runs (the replay used hard links) |
 
 **Documents by family:** mortgage 4,306,828 · conveyance 3,817,886 · other
@@ -334,54 +400,62 @@ no usable target. **Satisfactions:** 3,042,965 of 3,125,771 (97.4%) resolve
 to one document. 2,464,530 of those are mortgages and 231,065 mortgage
 assignments. The rest are other families, such as 224,463 `OTHER` and
 102,575 lease-related, because a satisfaction can release instruments other
-than a mortgage. The independent audit found 0 target families that
-contradict the instrument plane. Before resolution only 279,287 satisfactions
+than a mortgage. The independent audit looked up the target of **every**
+resolved satisfaction in the plane: all 3,042,965 were found, with the
+recorded family, 0 contradicted and 0 missing. Before resolution only 279,287 satisfactions
 carried a document id, which is why the table exists. A resolved satisfaction
 is still only a link between two recorded documents (§7).
 
-**Change detection.** Against the generation the earlier normalization wrote
-for the same release: 0 new, 0 revised, 0 removed, and 17,112,205 unchanged.
-The document content digests are stable across the normalization change.
+**Party roles.** Under `nyc_acris_norm_3`, 291,383 documents carry different
+roles than under the family rule. 171,478 REL and 119,815 PREL documents now
+report their 665,862 parties as `OTHER`, because the publisher's labels name
+no role. 90 MMTG documents report 93 lenders as `MORTGAGEE`, where the family
+rule had called them mortgagors.
+
+**Change detection.** Against the round-1 generation of the same release:
+0 new, 0 revised, 0 removed, and 17,112,205 unchanged. The content digests are
+over the publisher's rows, so they are stable across a normalization change,
+including the role correction, which touches derived fields only.
 
 **Idempotency and replay.**
 
 | Run | Outcome | Output digest |
 |---|---|---|
-| run1, scheduled (re-derive) | `INGESTED`, `gen-3d6485f871d619130c8b4faa` | `1dc5cd0ce8f9…a733` |
-| run2, same release | `NOOP_SAME_RELEASE`, nothing downloaded | — |
-| run3, `--force` (tables reused, nothing downloaded) | `INGESTED`, `gen-3d6485f871d619130c8b4faa-r2`: the active generation was not rewritten | `1dc5cd0ce8f9…a733`, **identical**, per county too |
-| run4, `acris replay <pinned manifest>` under `unshare -n` | `INGESTED` into a fresh var root (property partitions hard-linked, archive shared) | `1dc5cd0ce8f9…a733`, **identical**, per county too |
+| run1, scheduled (re-derive) | `INGESTED`, `gen-5738f32d65d5dc563253335c` | `6b2ff7626501…e1b1` |
+| run2, same release | `NOOP_SAME_RELEASE` (ledger and every county's live manifest agree), nothing downloaded | — |
+| run3, `--force` (tables reused, nothing downloaded) | `INGESTED`, `gen-5738f32d65d5dc563253335c-r2`: the active generation was not rewritten | `6b2ff7626501…e1b1`, **identical**, per county too |
+| run4, `acris replay <pinned manifest>` under `unshare -n` | `INGESTED` into a fresh var root (property partitions hard-linked, archive shared) | `6b2ff7626501…e1b1`, **identical**, per county too |
 
 The replay ran in its own network namespace (`net:[4026532263]`, distinct
 from the worker's). Its only interface was `lo`, and the publisher was
-unreachable from it, checked at 2026-12-09T03:05:31Z
+unreachable from it, checked at 2026-12-09T08:31:39Z
 (`replay-network-off.json`). It read only the pinned release manifest and the
 archived exports, each verified by sha256. run3 and run4 ran concurrently, at
-a peak RSS of 756 MB and 521 MB. A host reboot killed the first two attempts
-at that pair mid-join. They were rerun from scratch after their uncommitted
-generations were removed (§5).
+peak RSS of 535 MB and 539 MB. run1 ran on a9768af. run2, run3 and run4 ran
+on 092c935, the final code, and reproduced run1's output byte for byte.
 
 **Capacity, planned vs measured (run1).**
 
 | | Plan | Measured |
 |---|---|---|
-| Exports (archive) | 11.15 GB | **12.12 GB** (sum of the pinned artifacts) |
+| Exports (archive) | 12.13 GB (charged 0: all five retained) | 12.12 GB (sum of the pinned artifacts) |
 | Instrument plane | 4.80 GB | 4.32 GB |
 | Restricted plane | 2.10 GB | 1.63 GB |
-| Scratch | 5.60 GB | 3.12 GB peak (sampled every 20 s) |
-| Heap / RSS | 1 GiB limit | 298 MB heap · 631 MB RSS peak |
+| Scratch | 6.00 GB | 3.12 GB peak (sampled every 20 s) |
+| Heap / RSS | 1 GiB limit | 289 MB heap · 714 MB RSS peak |
 
-The export estimate was 8% low. It came from 1,000-row samples of the export
-form, but four tables are acquired as paged CSV, which carries `:id` and is
-wider. Only the 10% preflight margin covered the gap (12.26 GB). The per-row
-figures are now the measured ones (`ACRIS_FOOTPRINT`: Master 118 B, Legals
-127, Parties 135, References 104). The plane and scratch estimates were
-conservative, and scratch peaked at 56% of plan.
+The first plan put the exports at 11.15 GB, 8% low. It came from 1,000-row
+samples of the export form, but four tables are acquired as paged CSV, which
+carries `:id` and is wider. Only the 10% preflight margin covered the gap.
+The per-row figures are now the measured ones (`ACRIS_FOOTPRINT`: Master
+118 B, Legals 127, Parties 135, References 104). The plan now matches the
+artifacts to 0.1%. Because every export was retained, this run was charged
+nothing for exports. The plane and scratch estimates are conservative:
+scratch peaked at 52% of plan.
 
-Timings: stage 477 s (Master 146 s, Legals 97 s, Parties 200 s, References
-34 s); join, normalize and write 6,460 s; resolve references 1,439 s; diff
-18 s; linkage 205 s. Preflight passed with a 10% margin (26.0 GB needed,
-34.0 GB available).
+Timings (run1): discovery 34 s; stage 388 s (Master 116 s, Legals 80 s, Parties 166 s,
+References 27 s); join, normalize and write 5,455 s; resolve references
+1,253 s; diff 52 s; linkage 245 s.
 
 **Incidents found and fixed during certification.**
 
@@ -412,4 +486,36 @@ Timings: stage 477 s (Master 146 s, Legals 97 s, Parties 200 s, References
    generation.** The no-op check now compares run ids, and a forced run takes
    the next free generation name (§3).
 8. **Out of memory in the join.** The resolution keys pinned their parent
-   lines (§5). Run1 above is the run after that fix.
+   lines (§5).
+9. **Party roles assigned by family (PR #9 review).** MMTG names the lender
+   as party 1, and REL and PREL name no roles, but the family rule called the
+   former mortgagors and asserted mortgagor and mortgagee for the latter.
+   Roles now follow each document type's published labels, with a test over
+   all 126 codes (§6). This required normalization `nyc_acris_norm_3` and
+   the second certification round.
+10. **The rest of the PR #9 review**, all fixed before round 2 and each with a
+    test:
+    - CSV is read losslessly (an empty line inside a quoted field);
+    - parser errors carry positions, not row text;
+    - a NOOP requires the live generations to agree with the ledger;
+    - generation names are reserved atomically, files are created `wx`, and
+      pointers are renamed from writer-unique files;
+    - exports are committed durably before derivation, and a replay under
+      required durability requires recorded receipts;
+    - retained exports are not charged twice, and acquire-only runs are
+      charged no scratch;
+    - one rate limiter per run reserves its slots, and `Retry-After` is
+      honoured in full;
+    - both audit tools pin what they read, check every target family,
+      refuse empty or invalid input, read committed blobs, and match inside
+      quoted text without stitching strings together.
+
+    The broader repository matching surfaced a synthetic test-fixture address
+    that happened to equal a real address line, so the fixture was made
+    unmistakably synthetic.
+11. **Host reboots.** The worker rebooted three times during certification,
+    each time killing the run in progress: the first run3/run4 pair twice,
+    and round 2's first run1 eleven minutes in. A fourth container restart
+    left the run alive. Each run was repeated
+    from scratch after its abandoned generation was confirmed ownerless and
+    removed (§5). The certified runs are the complete ones above.

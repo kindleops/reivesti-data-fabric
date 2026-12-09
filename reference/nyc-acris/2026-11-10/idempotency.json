@@ -1,22 +1,22 @@
 {
  "run1": {
-  "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
   "outcome": "INGESTED",
-  "outputDigest": "1dc5cd0ce8f939332246752293455b366b28fef9163e2a118f43cfbd5482a733",
-  "generation": "gen-3d6485f871d619130c8b4faa",
+  "outputDigest": "6b2ff76265015071c786adcc2dbe2db664f96780d45a9dfefc7bea56b227e1b1",
+  "generation": "gen-5738f32d65d5dc563253335c",
   "rederived": [
    {
-    "previousRunId": "run_2a3f7e21ac67216ded2b2f950d4f2cc3",
-    "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+    "previousRunId": "run_3d6485f871d619130c8b4faa500eb6d6",
+    "runId": "run_5738f32d65d5dc563253335c73ebbf03",
     "reason": "versions changed since this release was ingested"
    }
   ],
   "tablesReused": [
+   "master",
    "legals",
-   "parties",
    "references",
    "control_codes",
-   "master"
+   "parties"
   ],
   "tablesDownloaded": [],
   "tablesCountedThisRun": [],
@@ -47,6 +47,14 @@
    }
   },
   "acquisition": {
+   "master": {
+    "mode": "export",
+    "retrievedAt": "2026-12-08T10:18:51.095Z",
+    "byteLength": 2014945250,
+    "pages": null,
+    "sha256": "8aa060f4dbcdb87bee8ca43749f6b8a845b73de1bdda782a857e72aa6ad64b0b",
+    "rowsUpdatedAt": "2026-11-10T17:38:14.000Z"
+   },
    "legals": {
     "mode": "paged",
     "retrievedAt": "2026-12-08T13:52:21.668Z",
@@ -54,14 +62,6 @@
     "pages": 115,
     "sha256": "a9198ac9855c9d3f6774f82d43089256ffc70f65735088d086f51ba0ff78dc01",
     "rowsUpdatedAt": "2026-11-10T17:34:53.000Z"
-   },
-   "parties": {
-    "mode": "paged",
-    "retrievedAt": "2026-12-08T11:20:17.317Z",
-    "byteLength": 6305180500,
-    "pages": 234,
-    "sha256": "bd26c2b01143e30fc282bf4e25c7244598ed87aa930b12c32c8add1e3ec2df2d",
-    "rowsUpdatedAt": "2026-11-10T17:36:54.000Z"
    },
    "references": {
     "mode": "paged",
@@ -79,27 +79,27 @@
     "sha256": "e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac",
     "rowsUpdatedAt": "2026-08-05T13:49:57.000Z"
    },
-   "master": {
-    "mode": "export",
-    "retrievedAt": "2026-12-08T10:18:51.095Z",
-    "byteLength": 2014945250,
-    "pages": null,
-    "sha256": "8aa060f4dbcdb87bee8ca43749f6b8a845b73de1bdda782a857e72aa6ad64b0b",
-    "rowsUpdatedAt": "2026-11-10T17:38:14.000Z"
+   "parties": {
+    "mode": "paged",
+    "retrievedAt": "2026-12-08T11:20:17.317Z",
+    "byteLength": 6305180500,
+    "pages": 234,
+    "sha256": "bd26c2b01143e30fc282bf4e25c7244598ed87aa930b12c32c8add1e3ec2df2d",
+    "rowsUpdatedAt": "2026-11-10T17:36:54.000Z"
    }
   }
  },
  "run2SameRelease": {
   "runId": "",
   "outcome": "NOOP_SAME_RELEASE",
-  "reason": "release 2026-11-10 (126bb7645f7c) already ingested by run run_3d6485f871d619130c8b4faa500eb6d6",
+  "reason": "release 2026-11-10 (126bb7645f7c) already ingested by run run_5738f32d65d5dc563253335c73ebbf03",
   "downloadedTables": 0
  },
  "run3Forced": {
-  "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
   "outcome": "INGESTED",
-  "outputDigest": "1dc5cd0ce8f939332246752293455b366b28fef9163e2a118f43cfbd5482a733",
-  "generation": "gen-3d6485f871d619130c8b4faa-r2",
+  "outputDigest": "6b2ff76265015071c786adcc2dbe2db664f96780d45a9dfefc7bea56b227e1b1",
+  "generation": "gen-5738f32d65d5dc563253335c-r2",
   "tablesReused": [
    "master",
    "legals",

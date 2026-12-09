@@ -5,6 +5,26 @@
  "schemaVersion": "nyc_acris_export_v1",
  "schemaDigest": "b7b844b7bc04d327246e402e431b5490fad51808117baac838645491afa12f8e",
  "tables": {
+  "master": {
+   "action": "REUSED",
+   "byteLength": 2014945250,
+   "cachedRowCount": 17143212,
+   "changedDuringRead": false,
+   "columnsDigest": "71702852f6cb223a01b301769b3a6629ddcb634eafaee49fc9a48e8f531d466b",
+   "ms": 0,
+   "publisherRowCount": {
+    "count": 17143212,
+    "truthLastModified": "Tue, 10 Nov 2026 17:37:57 GMT",
+    "url": "https://data.cityofnewyork.us/resource/bnx9-e6tj.json?%24select=count%28*%29"
+   },
+   "retrievedAt": "2026-12-08T10:18:51.095Z",
+   "rowsUpdatedAt": "2026-11-10T17:38:14.000Z",
+   "sha256": "8aa060f4dbcdb87bee8ca43749f6b8a845b73de1bdda782a857e72aa6ad64b0b",
+   "storagePath": "data-fabric/nyc_acris_real_property/2026-11-10/sha256-8aa060f4dbcdb87bee8ca43749f6b8a845b73de1bdda782a857e72aa6ad64b0b/source-original.csv",
+   "table": "master",
+   "url": "https://data.cityofnewyork.us/api/v3/views/bnx9-e6tj/export.csv",
+   "viewId": "bnx9-e6tj"
+  },
   "legals": {
    "action": "REUSED",
    "byteLength": 2895323291,
@@ -833,6 +853,369 @@
    "truthLastModified": "Tue, 10 Nov 2026 17:34:46 GMT",
    "url": "https://data.cityofnewyork.us/resource/8h5j-fqxa.csv?%24select=*%2C%3Aid&%24order=%3Aid&%24limit=200000",
    "viewId": "8h5j-fqxa"
+  },
+  "references": {
+   "action": "REUSED",
+   "byteLength": 907341445,
+   "cachedRowCount": 8766106,
+   "changedDuringRead": false,
+   "columnsDigest": "b49c921396438040efd9f614ecdae7ca78ebf6171700754f26c91a28490744ab",
+   "mode": "paged",
+   "ms": 0,
+   "pages": [
+    {
+     "bytes": 20656285,
+     "index": 0,
+     "lastId": "row-sfm3-9ppe-wjda",
+     "rows": 200000,
+     "sha256": "83c89c76434f8867e00d31f8c2c9a177c47f2536906ef02849583344fdbab367"
+    },
+    {
+     "bytes": 20652563,
+     "index": 1,
+     "lastId": "row-n5nf~xrs7~9g9x",
+     "rows": 200000,
+     "sha256": "b6514f8b95d857c4475639c9f9d40f35c6701069787677388a394288534a7a6e"
+    },
+    {
+     "bytes": 20652650,
+     "index": 2,
+     "lastId": "row-5q98~7ve7.mj2m",
+     "rows": 200000,
+     "sha256": "29e3766a0c9515ebea4690baf0eab41c88def5b4cd9210308a436c130be59643"
+    },
+    {
+     "bytes": 20650729,
+     "index": 3,
+     "lastId": "row-v3c4-zhxn_ujnk",
+     "rows": 200000,
+     "sha256": "b0e22c3b02baaae66fa6212fa1b538a387edea80448e1b0dcea8602c629e0a59"
+    },
+    {
+     "bytes": 20652697,
+     "index": 4,
+     "lastId": "row-5jca-zwgt~94m5",
+     "rows": 200000,
+     "sha256": "0e092a9573aba196c19f52c9e32041a2d3d83dbf99bf9821250dc69c314a2bc3"
+    },
+    {
+     "bytes": 20652377,
+     "index": 5,
+     "lastId": "row-wyfq-su8d_sj2i",
+     "rows": 200000,
+     "sha256": "5ec97681dacad10a3dc340bef2d810af5a2872a545222aafc4d9fad2eece3ed9"
+    },
+    {
+     "bytes": 20652504,
+     "index": 6,
+     "lastId": "row-8yjc-55gk-u2sk",
+     "rows": 200000,
+     "sha256": "92e8657519c041abd6dc26612483cc578401bbafaa22e29dc91d1699f71ff5ef"
+    },
+    {
+     "bytes": 20653214,
+     "index": 7,
+     "lastId": "row-jpwm~j4t3~ugyj",
+     "rows": 200000,
+     "sha256": "ac79e6462ae45a1302d2bee10f24f25779f01c7ef8f4996727ece93ab250785d"
+    },
+    {
+     "bytes": 20653232,
+     "index": 8,
+     "lastId": "row-hrnj_j7xu.qq98",
+     "rows": 200000,
+     "sha256": "4fd8cd56a59536b556cb68529738d5e8a45b1ecde0b59df6d95f51712cbdc684"
+    },
+    {
+     "bytes": 20652150,
+     "index": 9,
+     "lastId": "row-s8qr~5q8f-4r5w",
+     "rows": 200000,
+     "sha256": "ae651daaedce8ff137c7f39db3d4cd901ff1a56b3939889bc2df175b63b54fb1"
+    },
+    {
+     "bytes": 20654809,
+     "index": 10,
+     "lastId": "row-uyrb-svif-2h7w",
+     "rows": 200000,
+     "sha256": "ef794b91d8bc60ccbc839e6728e8f5b66d6859b4c921e5e7d51e9a5b646f59ec"
+    },
+    {
+     "bytes": 20655884,
+     "index": 11,
+     "lastId": "row-9vd2.ze2i_48d4",
+     "rows": 200000,
+     "sha256": "a44024f7b07a07b1da4f0a21a5ec6d3ffa71f4683a520fd58f37f0059fa3db16"
+    },
+    {
+     "bytes": 20652383,
+     "index": 12,
+     "lastId": "row-tyxv~eimt.xwas",
+     "rows": 200000,
+     "sha256": "960491ca1ce6841f57dee29fb44af0b810c3ba24f2bcd1aea0c5bde80cc0c868"
+    },
+    {
+     "bytes": 20653737,
+     "index": 13,
+     "lastId": "row-fw2f~bs72.qcns",
+     "rows": 200000,
+     "sha256": "cf5910cbbce0358e243526f858755ec560ebcb38ad1fd29d03945d6a47d32b0d"
+    },
+    {
+     "bytes": 20652622,
+     "index": 14,
+     "lastId": "row-2ys2~86z7-bgm7",
+     "rows": 200000,
+     "sha256": "c7e7d68d0242c3d59c52152c516c88e2863c76caf50ffe35e74438293eb37c96"
+    },
+    {
+     "bytes": 20655305,
+     "index": 15,
+     "lastId": "row-8nnx-mzz8~tyg2",
+     "rows": 200000,
+     "sha256": "f849d7b4b825e4189303a2176aa5b37aa2307bf03bfc0845069b5b1cf6e3c806"
+    },
+    {
+     "bytes": 20656669,
+     "index": 16,
+     "lastId": "row-aa95.ra4d_9qti",
+     "rows": 200000,
+     "sha256": "c01072af27a67986f4d4dabed4627cd4aa6dee580b68c7ab9e74d27bcff13e4b"
+    },
+    {
+     "bytes": 20654622,
+     "index": 17,
+     "lastId": "row-crgr.wr2e.ffcw",
+     "rows": 200000,
+     "sha256": "eb455d46fc7af6e6155bb1b212bb34c9b13fcafdd2bb3143db5c7749a5465bb1"
+    },
+    {
+     "bytes": 20651805,
+     "index": 18,
+     "lastId": "row-xz27~r8fq-4bwp",
+     "rows": 200000,
+     "sha256": "c8c82c5aa4495029262749b13fcdd898946ae2d7acd5f775239c6764fcaedb5b"
+    },
+    {
+     "bytes": 20654012,
+     "index": 19,
+     "lastId": "row-nnf9.8be9~ehce",
+     "rows": 200000,
+     "sha256": "32ea9952787ae1224fa694264936b4c3da6e5ca3b9a1d5456d87e3754e281f78"
+    },
+    {
+     "bytes": 20654577,
+     "index": 20,
+     "lastId": "row-znni_v5tw.n98b",
+     "rows": 200000,
+     "sha256": "77159bc0fbf53d9cbbe49b11beedfb99c2fea0e5eef5b06e207d062acad7b3b3"
+    },
+    {
+     "bytes": 20651392,
+     "index": 21,
+     "lastId": "row-jd8d_mf4r_dfyq",
+     "rows": 200000,
+     "sha256": "110574b4c1f98c870c1556f456525b30560950bfe232326287fb01c1ba1f2b7d"
+    },
+    {
+     "bytes": 20652643,
+     "index": 22,
+     "lastId": "row-3n7a_p56x_23a5",
+     "rows": 200000,
+     "sha256": "f5f707a3e85829907278ea1531b79cc417bbd9e6d3327ca39525d5714d45787c"
+    },
+    {
+     "bytes": 20651850,
+     "index": 23,
+     "lastId": "row-4war.qwvd_gz85",
+     "rows": 200000,
+     "sha256": "91868ca952e5885540c9e7e06321f86ae5f1f0b59ce5211512484c9428e03644"
+    },
+    {
+     "bytes": 20654828,
+     "index": 24,
+     "lastId": "row-5gt2_fzkn~u5tp",
+     "rows": 200000,
+     "sha256": "564db40f019b9fb61ea55a0b4d06a530c7c333e2352c8fb7c97060f200543c45"
+    },
+    {
+     "bytes": 20687398,
+     "index": 25,
+     "lastId": "row-32qp-fn63_ae6e",
+     "rows": 200000,
+     "sha256": "3fbd232d325f5fe2dae5801094708c053eefa8fc2e9cb83f6dc58fb951debced"
+    },
+    {
+     "bytes": 20704989,
+     "index": 26,
+     "lastId": "row-z3p9-r6cn-6fzi",
+     "rows": 200000,
+     "sha256": "f82c658377e1acc9d76ee66eb70e05c2588fd891db191a4ee68739ebc0ff8918"
+    },
+    {
+     "bytes": 20716267,
+     "index": 27,
+     "lastId": "row-995b_pbbm.wsaw",
+     "rows": 200000,
+     "sha256": "0a8de149272137340ec2f1babbc8b9b9ef8f258b42110b3cf58a48e6421915ed"
+    },
+    {
+     "bytes": 20729764,
+     "index": 28,
+     "lastId": "row-jb2j_sgfm_tyg5",
+     "rows": 200000,
+     "sha256": "0454507bcb5c30621a643823f8d00576114ecfc9001e02b3d0dad79a4d28126f"
+    },
+    {
+     "bytes": 20738592,
+     "index": 29,
+     "lastId": "row-b6p5-7sv9~79zf",
+     "rows": 200000,
+     "sha256": "35db314aef874e83a7dfef4bd30153cb2e33184d079dc4aade94302c6e824338"
+    },
+    {
+     "bytes": 20646764,
+     "index": 30,
+     "lastId": "row-sncu.5xsd-jgxm",
+     "rows": 200000,
+     "sha256": "e8716b7faffddf14c33d575e2c72252d2bd44053aaf0600c0a172e1210510e6e"
+    },
+    {
+     "bytes": 20738423,
+     "index": 31,
+     "lastId": "row-5qye~izy5.x5pb",
+     "rows": 200000,
+     "sha256": "8e438dc6e47084c921ba7b5740609c5d242e45204c071482ca5db59c26001bf3"
+    },
+    {
+     "bytes": 20775126,
+     "index": 32,
+     "lastId": "row-yn57_wekw_n9ia",
+     "rows": 200000,
+     "sha256": "2fcf8ed2e5ea60b910d24894cd3876471c9746cdde0079847e3c594ac35247b6"
+    },
+    {
+     "bytes": 20809488,
+     "index": 33,
+     "lastId": "row-js7k~axd6~aig9",
+     "rows": 200000,
+     "sha256": "f27f7a6a905569a2498ad14746902dcedf8b60a3da1a124de05a6a125c49d202"
+    },
+    {
+     "bytes": 20834282,
+     "index": 34,
+     "lastId": "row-acke-d3gc-cmcm",
+     "rows": 200000,
+     "sha256": "09ef2c25e99f0acd6504b9e6fd40bbeb0f2255a0a140747ec8cf8efc5132970d"
+    },
+    {
+     "bytes": 20830065,
+     "index": 35,
+     "lastId": "row-w57d.cjf9~cp29",
+     "rows": 200000,
+     "sha256": "b9e582867ca17c02fbd26117b32bde084af56ec1d35a231819b8514b49880e4a"
+    },
+    {
+     "bytes": 20811353,
+     "index": 36,
+     "lastId": "row-sn8p.wb4q~777k",
+     "rows": 200000,
+     "sha256": "d1ec08c3c1836c93856de38d0a12229c29472b93276391d1dd3c74b8222c966e"
+    },
+    {
+     "bytes": 20834380,
+     "index": 37,
+     "lastId": "row-jz6u_p49c-q2td",
+     "rows": 200000,
+     "sha256": "594e22b3401e549043c56f79fa0e41fb1195f808f24bc8bde7beb1adfd727b61"
+    },
+    {
+     "bytes": 20794581,
+     "index": 38,
+     "lastId": "row-e8bw~w9ha~tzdj",
+     "rows": 200000,
+     "sha256": "28b4a80f66957ee18e1ad8533fd8cea3f453f1669d5391f8b853210839437c0c"
+    },
+    {
+     "bytes": 20773045,
+     "index": 39,
+     "lastId": "row-wvjx.i8iv-x97c",
+     "rows": 200000,
+     "sha256": "4706fe4d402f6fc5a49fb1c09b9200c1cfa91cf16b062a278cdb73486cde305b"
+    },
+    {
+     "bytes": 20776924,
+     "index": 40,
+     "lastId": "row-t36t-y3f8-pcqm",
+     "rows": 200000,
+     "sha256": "76d14bdee3b2585eedcb7b9d5fc3e2df2716dc0c9e2620cc492e918fae967009"
+    },
+    {
+     "bytes": 20766540,
+     "index": 41,
+     "lastId": "row-9btq-7d64-9qik",
+     "rows": 200000,
+     "sha256": "5db897d08e8a44a955b5cb3c94c8d104f2e0963d1d3cec0a82ff4466c246eae9"
+    },
+    {
+     "bytes": 20782019,
+     "index": 42,
+     "lastId": "row-vw6e~nz4a.yayp",
+     "rows": 200000,
+     "sha256": "eeb10b000950658b9e69451f5e97d8197c1032b76a5a626c66f801901c12b716"
+    },
+    {
+     "bytes": 17265581,
+     "index": 43,
+     "lastId": "row-3ica-j8fn~2mrf",
+     "rows": 166106,
+     "sha256": "ee2c6234ec03585935d52ac15df59281939e3cf8f15fe5bf4a6a27cc97048ac6"
+    }
+   ],
+   "publisherRowCount": {
+    "count": 8766106,
+    "truthLastModified": "Tue, 10 Nov 2026 17:37:05 GMT",
+    "url": "https://data.cityofnewyork.us/resource/pwkr-dpni.json?%24select=count%28*%29"
+   },
+   "retrievedAt": "2026-12-08T14:58:31.754Z",
+   "rowsUpdatedAt": "2026-11-10T17:37:13.000Z",
+   "sha256": "235702e705c87a9f067cebd74d98990145f98c9fed9ec3607c8f9dd07b2ba42c",
+   "storagePath": "data-fabric/nyc_acris_real_property/2026-11-10/sha256-235702e705c87a9f067cebd74d98990145f98c9fed9ec3607c8f9dd07b2ba42c/source-original.csv",
+   "table": "references",
+   "truthLastModified": "Tue, 10 Nov 2026 17:37:05 GMT",
+   "url": "https://data.cityofnewyork.us/resource/pwkr-dpni.csv?%24select=*%2C%3Aid&%24order=%3Aid&%24limit=200000",
+   "viewId": "pwkr-dpni"
+  },
+  "control_codes": {
+   "action": "REUSED",
+   "byteLength": 13587,
+   "cachedRowCount": 126,
+   "changedDuringRead": false,
+   "columnsDigest": "c3ab339cb71567bf6d0ae85cfc4002cce8be425dacc33f44f91c6486d09bda7e",
+   "mode": "paged",
+   "ms": 0,
+   "pages": [
+    {
+     "bytes": 13587,
+     "index": 0,
+     "lastId": "row-2dnj~m4ms.qsks",
+     "rows": 126,
+     "sha256": "e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac"
+    }
+   ],
+   "publisherRowCount": {
+    "count": 126,
+    "truthLastModified": "Wed, 05 Aug 2026 13:49:57 GMT",
+    "url": "https://data.cityofnewyork.us/resource/7isb-wh4c.json?%24select=count%28*%29"
+   },
+   "retrievedAt": "2026-12-08T15:24:42.661Z",
+   "rowsUpdatedAt": "2026-08-05T13:49:57.000Z",
+   "sha256": "e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac",
+   "storagePath": "data-fabric/nyc_acris_real_property/2026-11-10/sha256-e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac/source-original.csv",
+   "table": "control_codes",
+   "truthLastModified": "Wed, 05 Aug 2026 13:49:57 GMT",
+   "url": "https://data.cityofnewyork.us/resource/7isb-wh4c.csv?%24select=*%2C%3Aid&%24order=%3Aid&%24limit=200000",
+   "viewId": "7isb-wh4c"
   },
   "parties": {
    "action": "REUSED",
@@ -2495,389 +2878,6 @@
    "truthLastModified": "Tue, 10 Nov 2026 17:35:29 GMT",
    "url": "https://data.cityofnewyork.us/resource/636b-3b5g.csv?%24select=*%2C%3Aid&%24order=%3Aid&%24limit=200000",
    "viewId": "636b-3b5g"
-  },
-  "references": {
-   "action": "REUSED",
-   "byteLength": 907341445,
-   "cachedRowCount": 8766106,
-   "changedDuringRead": false,
-   "columnsDigest": "b49c921396438040efd9f614ecdae7ca78ebf6171700754f26c91a28490744ab",
-   "mode": "paged",
-   "ms": 0,
-   "pages": [
-    {
-     "bytes": 20656285,
-     "index": 0,
-     "lastId": "row-sfm3-9ppe-wjda",
-     "rows": 200000,
-     "sha256": "83c89c76434f8867e00d31f8c2c9a177c47f2536906ef02849583344fdbab367"
-    },
-    {
-     "bytes": 20652563,
-     "index": 1,
-     "lastId": "row-n5nf~xrs7~9g9x",
-     "rows": 200000,
-     "sha256": "b6514f8b95d857c4475639c9f9d40f35c6701069787677388a394288534a7a6e"
-    },
-    {
-     "bytes": 20652650,
-     "index": 2,
-     "lastId": "row-5q98~7ve7.mj2m",
-     "rows": 200000,
-     "sha256": "29e3766a0c9515ebea4690baf0eab41c88def5b4cd9210308a436c130be59643"
-    },
-    {
-     "bytes": 20650729,
-     "index": 3,
-     "lastId": "row-v3c4-zhxn_ujnk",
-     "rows": 200000,
-     "sha256": "b0e22c3b02baaae66fa6212fa1b538a387edea80448e1b0dcea8602c629e0a59"
-    },
-    {
-     "bytes": 20652697,
-     "index": 4,
-     "lastId": "row-5jca-zwgt~94m5",
-     "rows": 200000,
-     "sha256": "0e092a9573aba196c19f52c9e32041a2d3d83dbf99bf9821250dc69c314a2bc3"
-    },
-    {
-     "bytes": 20652377,
-     "index": 5,
-     "lastId": "row-wyfq-su8d_sj2i",
-     "rows": 200000,
-     "sha256": "5ec97681dacad10a3dc340bef2d810af5a2872a545222aafc4d9fad2eece3ed9"
-    },
-    {
-     "bytes": 20652504,
-     "index": 6,
-     "lastId": "row-8yjc-55gk-u2sk",
-     "rows": 200000,
-     "sha256": "92e8657519c041abd6dc26612483cc578401bbafaa22e29dc91d1699f71ff5ef"
-    },
-    {
-     "bytes": 20653214,
-     "index": 7,
-     "lastId": "row-jpwm~j4t3~ugyj",
-     "rows": 200000,
-     "sha256": "ac79e6462ae45a1302d2bee10f24f25779f01c7ef8f4996727ece93ab250785d"
-    },
-    {
-     "bytes": 20653232,
-     "index": 8,
-     "lastId": "row-hrnj_j7xu.qq98",
-     "rows": 200000,
-     "sha256": "4fd8cd56a59536b556cb68529738d5e8a45b1ecde0b59df6d95f51712cbdc684"
-    },
-    {
-     "bytes": 20652150,
-     "index": 9,
-     "lastId": "row-s8qr~5q8f-4r5w",
-     "rows": 200000,
-     "sha256": "ae651daaedce8ff137c7f39db3d4cd901ff1a56b3939889bc2df175b63b54fb1"
-    },
-    {
-     "bytes": 20654809,
-     "index": 10,
-     "lastId": "row-uyrb-svif-2h7w",
-     "rows": 200000,
-     "sha256": "ef794b91d8bc60ccbc839e6728e8f5b66d6859b4c921e5e7d51e9a5b646f59ec"
-    },
-    {
-     "bytes": 20655884,
-     "index": 11,
-     "lastId": "row-9vd2.ze2i_48d4",
-     "rows": 200000,
-     "sha256": "a44024f7b07a07b1da4f0a21a5ec6d3ffa71f4683a520fd58f37f0059fa3db16"
-    },
-    {
-     "bytes": 20652383,
-     "index": 12,
-     "lastId": "row-tyxv~eimt.xwas",
-     "rows": 200000,
-     "sha256": "960491ca1ce6841f57dee29fb44af0b810c3ba24f2bcd1aea0c5bde80cc0c868"
-    },
-    {
-     "bytes": 20653737,
-     "index": 13,
-     "lastId": "row-fw2f~bs72.qcns",
-     "rows": 200000,
-     "sha256": "cf5910cbbce0358e243526f858755ec560ebcb38ad1fd29d03945d6a47d32b0d"
-    },
-    {
-     "bytes": 20652622,
-     "index": 14,
-     "lastId": "row-2ys2~86z7-bgm7",
-     "rows": 200000,
-     "sha256": "c7e7d68d0242c3d59c52152c516c88e2863c76caf50ffe35e74438293eb37c96"
-    },
-    {
-     "bytes": 20655305,
-     "index": 15,
-     "lastId": "row-8nnx-mzz8~tyg2",
-     "rows": 200000,
-     "sha256": "f849d7b4b825e4189303a2176aa5b37aa2307bf03bfc0845069b5b1cf6e3c806"
-    },
-    {
-     "bytes": 20656669,
-     "index": 16,
-     "lastId": "row-aa95.ra4d_9qti",
-     "rows": 200000,
-     "sha256": "c01072af27a67986f4d4dabed4627cd4aa6dee580b68c7ab9e74d27bcff13e4b"
-    },
-    {
-     "bytes": 20654622,
-     "index": 17,
-     "lastId": "row-crgr.wr2e.ffcw",
-     "rows": 200000,
-     "sha256": "eb455d46fc7af6e6155bb1b212bb34c9b13fcafdd2bb3143db5c7749a5465bb1"
-    },
-    {
-     "bytes": 20651805,
-     "index": 18,
-     "lastId": "row-xz27~r8fq-4bwp",
-     "rows": 200000,
-     "sha256": "c8c82c5aa4495029262749b13fcdd898946ae2d7acd5f775239c6764fcaedb5b"
-    },
-    {
-     "bytes": 20654012,
-     "index": 19,
-     "lastId": "row-nnf9.8be9~ehce",
-     "rows": 200000,
-     "sha256": "32ea9952787ae1224fa694264936b4c3da6e5ca3b9a1d5456d87e3754e281f78"
-    },
-    {
-     "bytes": 20654577,
-     "index": 20,
-     "lastId": "row-znni_v5tw.n98b",
-     "rows": 200000,
-     "sha256": "77159bc0fbf53d9cbbe49b11beedfb99c2fea0e5eef5b06e207d062acad7b3b3"
-    },
-    {
-     "bytes": 20651392,
-     "index": 21,
-     "lastId": "row-jd8d_mf4r_dfyq",
-     "rows": 200000,
-     "sha256": "110574b4c1f98c870c1556f456525b30560950bfe232326287fb01c1ba1f2b7d"
-    },
-    {
-     "bytes": 20652643,
-     "index": 22,
-     "lastId": "row-3n7a_p56x_23a5",
-     "rows": 200000,
-     "sha256": "f5f707a3e85829907278ea1531b79cc417bbd9e6d3327ca39525d5714d45787c"
-    },
-    {
-     "bytes": 20651850,
-     "index": 23,
-     "lastId": "row-4war.qwvd_gz85",
-     "rows": 200000,
-     "sha256": "91868ca952e5885540c9e7e06321f86ae5f1f0b59ce5211512484c9428e03644"
-    },
-    {
-     "bytes": 20654828,
-     "index": 24,
-     "lastId": "row-5gt2_fzkn~u5tp",
-     "rows": 200000,
-     "sha256": "564db40f019b9fb61ea55a0b4d06a530c7c333e2352c8fb7c97060f200543c45"
-    },
-    {
-     "bytes": 20687398,
-     "index": 25,
-     "lastId": "row-32qp-fn63_ae6e",
-     "rows": 200000,
-     "sha256": "3fbd232d325f5fe2dae5801094708c053eefa8fc2e9cb83f6dc58fb951debced"
-    },
-    {
-     "bytes": 20704989,
-     "index": 26,
-     "lastId": "row-z3p9-r6cn-6fzi",
-     "rows": 200000,
-     "sha256": "f82c658377e1acc9d76ee66eb70e05c2588fd891db191a4ee68739ebc0ff8918"
-    },
-    {
-     "bytes": 20716267,
-     "index": 27,
-     "lastId": "row-995b_pbbm.wsaw",
-     "rows": 200000,
-     "sha256": "0a8de149272137340ec2f1babbc8b9b9ef8f258b42110b3cf58a48e6421915ed"
-    },
-    {
-     "bytes": 20729764,
-     "index": 28,
-     "lastId": "row-jb2j_sgfm_tyg5",
-     "rows": 200000,
-     "sha256": "0454507bcb5c30621a643823f8d00576114ecfc9001e02b3d0dad79a4d28126f"
-    },
-    {
-     "bytes": 20738592,
-     "index": 29,
-     "lastId": "row-b6p5-7sv9~79zf",
-     "rows": 200000,
-     "sha256": "35db314aef874e83a7dfef4bd30153cb2e33184d079dc4aade94302c6e824338"
-    },
-    {
-     "bytes": 20646764,
-     "index": 30,
-     "lastId": "row-sncu.5xsd-jgxm",
-     "rows": 200000,
-     "sha256": "e8716b7faffddf14c33d575e2c72252d2bd44053aaf0600c0a172e1210510e6e"
-    },
-    {
-     "bytes": 20738423,
-     "index": 31,
-     "lastId": "row-5qye~izy5.x5pb",
-     "rows": 200000,
-     "sha256": "8e438dc6e47084c921ba7b5740609c5d242e45204c071482ca5db59c26001bf3"
-    },
-    {
-     "bytes": 20775126,
-     "index": 32,
-     "lastId": "row-yn57_wekw_n9ia",
-     "rows": 200000,
-     "sha256": "2fcf8ed2e5ea60b910d24894cd3876471c9746cdde0079847e3c594ac35247b6"
-    },
-    {
-     "bytes": 20809488,
-     "index": 33,
-     "lastId": "row-js7k~axd6~aig9",
-     "rows": 200000,
-     "sha256": "f27f7a6a905569a2498ad14746902dcedf8b60a3da1a124de05a6a125c49d202"
-    },
-    {
-     "bytes": 20834282,
-     "index": 34,
-     "lastId": "row-acke-d3gc-cmcm",
-     "rows": 200000,
-     "sha256": "09ef2c25e99f0acd6504b9e6fd40bbeb0f2255a0a140747ec8cf8efc5132970d"
-    },
-    {
-     "bytes": 20830065,
-     "index": 35,
-     "lastId": "row-w57d.cjf9~cp29",
-     "rows": 200000,
-     "sha256": "b9e582867ca17c02fbd26117b32bde084af56ec1d35a231819b8514b49880e4a"
-    },
-    {
-     "bytes": 20811353,
-     "index": 36,
-     "lastId": "row-sn8p.wb4q~777k",
-     "rows": 200000,
-     "sha256": "d1ec08c3c1836c93856de38d0a12229c29472b93276391d1dd3c74b8222c966e"
-    },
-    {
-     "bytes": 20834380,
-     "index": 37,
-     "lastId": "row-jz6u_p49c-q2td",
-     "rows": 200000,
-     "sha256": "594e22b3401e549043c56f79fa0e41fb1195f808f24bc8bde7beb1adfd727b61"
-    },
-    {
-     "bytes": 20794581,
-     "index": 38,
-     "lastId": "row-e8bw~w9ha~tzdj",
-     "rows": 200000,
-     "sha256": "28b4a80f66957ee18e1ad8533fd8cea3f453f1669d5391f8b853210839437c0c"
-    },
-    {
-     "bytes": 20773045,
-     "index": 39,
-     "lastId": "row-wvjx.i8iv-x97c",
-     "rows": 200000,
-     "sha256": "4706fe4d402f6fc5a49fb1c09b9200c1cfa91cf16b062a278cdb73486cde305b"
-    },
-    {
-     "bytes": 20776924,
-     "index": 40,
-     "lastId": "row-t36t-y3f8-pcqm",
-     "rows": 200000,
-     "sha256": "76d14bdee3b2585eedcb7b9d5fc3e2df2716dc0c9e2620cc492e918fae967009"
-    },
-    {
-     "bytes": 20766540,
-     "index": 41,
-     "lastId": "row-9btq-7d64-9qik",
-     "rows": 200000,
-     "sha256": "5db897d08e8a44a955b5cb3c94c8d104f2e0963d1d3cec0a82ff4466c246eae9"
-    },
-    {
-     "bytes": 20782019,
-     "index": 42,
-     "lastId": "row-vw6e~nz4a.yayp",
-     "rows": 200000,
-     "sha256": "eeb10b000950658b9e69451f5e97d8197c1032b76a5a626c66f801901c12b716"
-    },
-    {
-     "bytes": 17265581,
-     "index": 43,
-     "lastId": "row-3ica-j8fn~2mrf",
-     "rows": 166106,
-     "sha256": "ee2c6234ec03585935d52ac15df59281939e3cf8f15fe5bf4a6a27cc97048ac6"
-    }
-   ],
-   "publisherRowCount": {
-    "count": 8766106,
-    "truthLastModified": "Tue, 10 Nov 2026 17:37:05 GMT",
-    "url": "https://data.cityofnewyork.us/resource/pwkr-dpni.json?%24select=count%28*%29"
-   },
-   "retrievedAt": "2026-12-08T14:58:31.754Z",
-   "rowsUpdatedAt": "2026-11-10T17:37:13.000Z",
-   "sha256": "235702e705c87a9f067cebd74d98990145f98c9fed9ec3607c8f9dd07b2ba42c",
-   "storagePath": "data-fabric/nyc_acris_real_property/2026-11-10/sha256-235702e705c87a9f067cebd74d98990145f98c9fed9ec3607c8f9dd07b2ba42c/source-original.csv",
-   "table": "references",
-   "truthLastModified": "Tue, 10 Nov 2026 17:37:05 GMT",
-   "url": "https://data.cityofnewyork.us/resource/pwkr-dpni.csv?%24select=*%2C%3Aid&%24order=%3Aid&%24limit=200000",
-   "viewId": "pwkr-dpni"
-  },
-  "control_codes": {
-   "action": "REUSED",
-   "byteLength": 13587,
-   "cachedRowCount": 126,
-   "changedDuringRead": false,
-   "columnsDigest": "c3ab339cb71567bf6d0ae85cfc4002cce8be425dacc33f44f91c6486d09bda7e",
-   "mode": "paged",
-   "ms": 0,
-   "pages": [
-    {
-     "bytes": 13587,
-     "index": 0,
-     "lastId": "row-2dnj~m4ms.qsks",
-     "rows": 126,
-     "sha256": "e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac"
-    }
-   ],
-   "publisherRowCount": {
-    "count": 126,
-    "truthLastModified": "Wed, 05 Aug 2026 13:49:57 GMT",
-    "url": "https://data.cityofnewyork.us/resource/7isb-wh4c.json?%24select=count%28*%29"
-   },
-   "retrievedAt": "2026-12-08T15:24:42.661Z",
-   "rowsUpdatedAt": "2026-08-05T13:49:57.000Z",
-   "sha256": "e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac",
-   "storagePath": "data-fabric/nyc_acris_real_property/2026-11-10/sha256-e69b00202412664da17046087f5b5976f6407042d98551d33f83deae3f3c35ac/source-original.csv",
-   "table": "control_codes",
-   "truthLastModified": "Wed, 05 Aug 2026 13:49:57 GMT",
-   "url": "https://data.cityofnewyork.us/resource/7isb-wh4c.csv?%24select=*%2C%3Aid&%24order=%3Aid&%24limit=200000",
-   "viewId": "7isb-wh4c"
-  },
-  "master": {
-   "action": "REUSED",
-   "byteLength": 2014945250,
-   "cachedRowCount": 17143212,
-   "changedDuringRead": false,
-   "columnsDigest": "71702852f6cb223a01b301769b3a6629ddcb634eafaee49fc9a48e8f531d466b",
-   "ms": 0,
-   "publisherRowCount": {
-    "count": 17143212,
-    "truthLastModified": "Tue, 10 Nov 2026 17:37:57 GMT",
-    "url": "https://data.cityofnewyork.us/resource/bnx9-e6tj.json?%24select=count%28*%29"
-   },
-   "retrievedAt": "2026-12-08T10:18:51.095Z",
-   "rowsUpdatedAt": "2026-11-10T17:38:14.000Z",
-   "sha256": "8aa060f4dbcdb87bee8ca43749f6b8a845b73de1bdda782a857e72aa6ad64b0b",
-   "storagePath": "data-fabric/nyc_acris_real_property/2026-11-10/sha256-8aa060f4dbcdb87bee8ca43749f6b8a845b73de1bdda782a857e72aa6ad64b0b/source-original.csv",
-   "table": "master",
-   "url": "https://data.cityofnewyork.us/api/v3/views/bnx9-e6tj/export.csv",
-   "viewId": "bnx9-e6tj"
   }
  },
  "metadata": {
@@ -3190,7 +3190,7 @@
    "attribution": "Department of Finance (DOF)",
    "licenseId": null,
    "rowsUpdatedAt": "2026-08-05T13:49:57.000Z",
-   "viewLastModified": "2026-11-08T20:20:56.000Z",
+   "viewLastModified": "2026-12-08T20:23:36.000Z",
    "columns": [
     {
      "fieldName": "record_type",

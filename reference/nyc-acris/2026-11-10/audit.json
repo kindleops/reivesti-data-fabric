@@ -2,8 +2,8 @@
  "generations": [
   {
    "scope": "us-county-36005",
-   "generation": "gen-3d6485f871d619130c8b4faa",
-   "outputDigest": "c85643e617cd62809467a1d5e852fbd70e243a08167ed322584ff98054bd0040",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "39ec12f067dd9fe7e659e1a1965060918a52f0e285324703be20bed93c9f91cf",
    "rows": {
     "document_index": 1588414,
     "instruments": 1588414,
@@ -15,8 +15,8 @@
   },
   {
    "scope": "us-county-36047",
-   "generation": "gen-3d6485f871d619130c8b4faa",
-   "outputDigest": "472913199006731e680716ce886c5c5e6e8bae971cad63cfd389b57034de2c2f",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "43f4e2a40676a1bba87e23f5c17fd503ec6e4066040c59687c000443cef214f9",
    "rows": {
     "document_index": 4332561,
     "instruments": 4332561,
@@ -28,8 +28,8 @@
   },
   {
    "scope": "us-county-36061",
-   "generation": "gen-3d6485f871d619130c8b4faa",
-   "outputDigest": "de1ef8346368ba1c5d2bfcc2263df98686fbd04a402a7b55464dc921addb48d2",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "2fbd41e8a62d6c0fa07cbbd46928fced47a49950b33266135927af8b39616e96",
    "rows": {
     "document_index": 6266624,
     "instruments": 6266624,
@@ -41,8 +41,8 @@
   },
   {
    "scope": "us-county-36081",
-   "generation": "gen-3d6485f871d619130c8b4faa",
-   "outputDigest": "2db55d916dda13b2129abbd63377be9678a5fdaaa69ca41fc254b3dd0dc1a744",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "dc6c08e02735a060074397bc3a7f3e34ce6d965de31bfcf5d824b580039ef4c0",
    "rows": {
     "document_index": 4924606,
     "instruments": 4924606,
@@ -205,8 +205,9 @@
    "rows": 3125771,
    "resolved": 3042965,
    "resolvedToMortgage": 2464530,
-   "targetFamilyConfirmedByPlane": 2473378,
+   "targetFamilyConfirmedByPlane": 3042965,
    "targetFamilyContradicted": 0,
+   "targetMissingFromPlane": 0,
    "ambiguous": 0,
    "notFound": 79074,
    "noTarget": 3732

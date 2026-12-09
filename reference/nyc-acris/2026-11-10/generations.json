@@ -2,14 +2,14 @@
  {
   "sourceId": "nyc_acris_real_property",
   "scopeId": "us-county-36005",
-  "generation": "gen-3d6485f871d619130c8b4faa",
-  "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
   "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
-  "normalizationVersion": "nyc_acris_norm_2",
+  "normalizationVersion": "nyc_acris_norm_3",
   "tables": {
    "instruments": {
     "rows": 1588414,
-    "digest": "7cd782e32988f24ff4309fd8d37779d9c8909bcb73bff9166818f3949dd7cbe7"
+    "digest": "a5bffc15635dff9b20bddf70b44d1eadd666998e36dba98259c3afb91cb2f53a"
    },
    "property_links": {
     "rows": 2054600,
@@ -31,22 +31,22 @@
   "restricted": {
    "parties": {
     "rows": 4383332,
-    "digest": "ad10ac0292f91b0202cd35b36ab8d04c7077b6fa8e5cb82a8e051c0700a654c5"
+    "digest": "00e3df438dcb7d24195313cd3bde5660e5140af9e01261c28ec463466d0ea9aa"
    }
   },
-  "outputDigest": "c85643e617cd62809467a1d5e852fbd70e243a08167ed322584ff98054bd0040"
+  "outputDigest": "39ec12f067dd9fe7e659e1a1965060918a52f0e285324703be20bed93c9f91cf"
  },
  {
   "sourceId": "nyc_acris_real_property",
   "scopeId": "us-county-36047",
-  "generation": "gen-3d6485f871d619130c8b4faa",
-  "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
   "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
-  "normalizationVersion": "nyc_acris_norm_2",
+  "normalizationVersion": "nyc_acris_norm_3",
   "tables": {
    "instruments": {
     "rows": 4332561,
-    "digest": "969f8efee8319377c69c5d9f278ec7c7306e9bf99cc7de5b2253c2a5f0e54b84"
+    "digest": "c674166efbdcf490664b2f3048c5f23302bbb7a7614a32491a10ea2202ac8f45"
    },
    "property_links": {
     "rows": 5320617,
@@ -68,22 +68,22 @@
   "restricted": {
    "parties": {
     "rows": 11954367,
-    "digest": "50959fa04b3c3d2a88d54dde4ea0cb6dcc807c39aada07fc9f6c7a9864f98b1d"
+    "digest": "333699663f0b8501f445c668d41aa1f766c2186e2c9850ef1e4b4520e57cf435"
    }
   },
-  "outputDigest": "472913199006731e680716ce886c5c5e6e8bae971cad63cfd389b57034de2c2f"
+  "outputDigest": "43f4e2a40676a1bba87e23f5c17fd503ec6e4066040c59687c000443cef214f9"
  },
  {
   "sourceId": "nyc_acris_real_property",
   "scopeId": "us-county-36061",
-  "generation": "gen-3d6485f871d619130c8b4faa",
-  "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
   "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
-  "normalizationVersion": "nyc_acris_norm_2",
+  "normalizationVersion": "nyc_acris_norm_3",
   "tables": {
    "instruments": {
     "rows": 6266624,
-    "digest": "2e24c98319b18370d825385835b51322fcab1d3ba8bd2eea6a5e4bbfcf48172f"
+    "digest": "0372c1c30bb2a41fea439d5f882f5a25acb05171184fadc089fb7ebe0282da0d"
    },
    "property_links": {
     "rows": 9687203,
@@ -105,22 +105,22 @@
   "restricted": {
    "parties": {
     "rows": 16970811,
-    "digest": "e5f0012bd24f89641a571ab946474e42e55ea943e2b88536d0574326ad396227"
+    "digest": "ec34ac8068ed850097e00eb6b25927071fbfdb146fab249c5260287067a21699"
    }
   },
-  "outputDigest": "de1ef8346368ba1c5d2bfcc2263df98686fbd04a402a7b55464dc921addb48d2"
+  "outputDigest": "2fbd41e8a62d6c0fa07cbbd46928fced47a49950b33266135927af8b39616e96"
  },
  {
   "sourceId": "nyc_acris_real_property",
   "scopeId": "us-county-36081",
-  "generation": "gen-3d6485f871d619130c8b4faa",
-  "runId": "run_3d6485f871d619130c8b4faa500eb6d6",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
   "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
-  "normalizationVersion": "nyc_acris_norm_2",
+  "normalizationVersion": "nyc_acris_norm_3",
   "tables": {
    "instruments": {
     "rows": 4924606,
-    "digest": "df7893fedda55b8b56b732ed32ddf16726a7c994b62a4f8ca14ebfc04f09d2a8"
+    "digest": "099b62db2fdadbc6ca227a98db7550b8ea628da7a9f1c3715a4ea78101ed64a3"
    },
    "property_links": {
     "rows": 5557239,
@@ -142,9 +142,9 @@
   "restricted": {
    "parties": {
     "rows": 13378807,
-    "digest": "f9c8137407313137231b6bd50124953a406dd9a6fb260c604b279a23ab4cf1e6"
+    "digest": "7fad55886c44c23622a87787ebbd0c6892d1fa1094169f9ce994a3d0fe26443f"
    }
   },
-  "outputDigest": "2db55d916dda13b2129abbd63377be9678a5fdaaa69ca41fc254b3dd0dc1a744"
+  "outputDigest": "dc6c08e02735a060074397bc3a7f3e34ce6d965de31bfcf5d824b580039ef4c0"
  }
 ]
