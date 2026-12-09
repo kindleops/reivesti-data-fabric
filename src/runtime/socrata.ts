@@ -95,6 +95,8 @@ export type SocrataDeps = {
   /** Rows per SODA2 keyset page (default 200,000). */
   readonly pageSize?: number;
   readonly sleep?: Sleep;
+  /** The clock the shared rate limiter reads (tests drive it with `sleep`). */
+  readonly now?: () => number;
   readonly userAgent?: string;
   /** Shared across every request of one acquisition, so the portal sees one polite client. */
   readonly rateLimiter?: RateLimiter;

@@ -72,9 +72,14 @@ export function createRateLimiter(
   return {
     async acquire() {
       if (minIntervalMs <= 0) return;
-      const wait = nextAllowedAt - now();
-      if (wait > 0) await sleep(wait);
-      nextAllowedAt = Math.max(now(), nextAllowedAt) + minIntervalMs;
+      // The slot is reserved before waiting, synchronously: concurrent callers
+      // each take the next slot in turn. Reading the deadline, awaiting it and
+      // only then advancing it let two concurrent callers wait for the same
+      // moment and send together.
+      const t = now();
+      const slot = Math.max(t, nextAllowedAt);
+      nextAllowedAt = slot + minIntervalMs;
+      if (slot > t) await sleep(slot - t);
     },
   };
 }

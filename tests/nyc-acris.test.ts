@@ -1027,6 +1027,13 @@ test('durability: every export is committed to the durable store before activati
   // The pinned manifest records each table's durable receipt ...
   const pinned = ok.release as NonNullable<typeof ok.release>;
   for (const t of ['master', 'legals', 'parties', 'references', 'control_codes'] as const) assert.equal(pinned.tables[t].durable?.sha256, pinned.tables[t].sha256, t);
+  // A non-durable backend can accept a commit, but its receipt is never recorded.
+  const rootNd = tempRoot('df-acris-durable-nd-');
+  await estate(rootNd);
+  const disposable = createLocalBackend(tempRoot('df-acris-disposable-'), { durable: false });
+  const nd = await run(rootNd, portal(), { durable: { backend: disposable, prefix: 'df', required: false } });
+  assert.equal(nd.outcome, 'INGESTED', nd.reason);
+  assert.ok(Object.values((nd.release as NonNullable<typeof nd.release>).tables).every((v) => v.durable == null), 'no receipt from a disposable store');
   // ... so a replay under required durability can check it offline, and activates.
   const replayed = await run(root, p, { replayManifest: pinned, durable: { backend, prefix: 'df', required: true } });
   assert.equal(replayed.outcome, 'INGESTED', replayed.reason);
@@ -1055,8 +1062,22 @@ test('throttling: Retry-After is honoured in full past the backoff cap, refused 
   assert.equal(retryDelayMs(10, 2_000, 120_000, null, 'u'), 120_000);
   assert.equal(retryDelayMs(1, 2_000, 120_000, 300_000, 'u'), 300_000, 'the publisher asked for 300 s: not cut to the 120 s cap');
   assert.throws(() => retryDelayMs(1, 2_000, 120_000, SOCRATA_MAX_RETRY_AFTER_MS + 1, 'u'), /asked to retry after/);
-  // Discovery's five metadata requests share one limiter: each after the first waits.
-  const waits: number[] = [];
-  await discoverAcris({ fetchImpl: mockFetch(portal()), sleep: async (ms: number) => { waits.push(ms); } });
-  assert.ok(waits.length >= 4 && waits.every((w) => w > 900), `waits ${JSON.stringify(waits)}`);
+  // Discovery's five metadata requests share one limiter, on a controlled clock
+  // that only sleep advances: every request is at least 1 s after the previous one.
+  let clock = 0;
+  const sent: number[] = [];
+  const f = mockFetch(portal());
+  await discoverAcris({
+    fetchImpl: (async (...args: Parameters<typeof fetch>) => { sent.push(clock); return f(...args); }) as typeof fetch,
+    sleep: async (ms: number) => { clock += ms; },
+    now: () => clock,
+  });
+  assert.equal(sent.length, 5);
+  for (let i = 1; i < sent.length; i++) assert.ok(sent[i]! - sent[i - 1]! >= 1000, `requests at ${JSON.stringify(sent)}`);
+  // Concurrent callers each reserve the next slot before waiting: never the same moment.
+  const { createRateLimiter } = await import('../src/runtime/retry.ts');
+  const slept: number[] = [];
+  const limiter = createRateLimiter(1000, { now: () => 0, sleep: async (ms: number) => { slept.push(ms); } });
+  await Promise.all([limiter.acquire(), limiter.acquire(), limiter.acquire()]);
+  assert.deepEqual(slept.sort((a, b) => a - b), [1000, 2000]);
 });

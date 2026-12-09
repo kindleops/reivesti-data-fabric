@@ -36,12 +36,20 @@ const baseRef = baseArg ?? 'origin/main';
  * still matches the same text.
  */
 const B = '\u0001';
-const norm = (s: string): string => s.toLowerCase()
+/** Drops leading and trailing boundary tokens with a linear scan (an anchored regex backtracks quadratically over a long run of them). */
+function trimBoundaryTokens(words: string[]): string[] {
+  let a = 0;
+  let b = words.length;
+  while (a < b && words[a] === B) a++;
+  while (b > a && words[b - 1] === B) b--;
+  return words.slice(a, b);
+}
+const norm = (s: string): string => trimBoundaryTokens(s.toLowerCase()
   .replace(/["'`,;|()[\]{}<>:=\r\n\t]+/g, ` ${B} `)
   .replace(/[^a-z0-9\u0001]+/g, ' ')
   .replace(/ +/g, ' ')
-  .replace(new RegExp(`^(${B} )+|( ${B})+$`, 'g'), '')
-  .trim();
+  .trim()
+  .split(' ')).join(' ');
 /** Letters, digits and single spaces only: the length a value is judged by, and the form public entities are compared in. */
 const plain = (n: string): string => n.split(' ').filter((w) => w !== B).join(' ');
 /**

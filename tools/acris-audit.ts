@@ -33,6 +33,8 @@ const byCapability: Record<string, number> = {};
 let instruments = 0; let semanticViolations = 0; let forbiddenKeys = 0;
 const mortgageIds = new Set<string>();
 const manifests = await store.manifests();
+// No activated generation is no audit at all, never a clean one.
+if (manifests.length === 0) { process.stderr.write(`incomplete audit: no activated ACRIS generation under ${varRoot}\n`); process.exit(1); }
 // Every read below is of the generation the manifest names, never of CURRENT-now.
 const read = (m: (typeof manifests)[number], table: Parameters<typeof store.readTableAt>[2]) => store.readTableAt(m.scopeId, m.generation, table);
 for (const m of manifests) {

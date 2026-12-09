@@ -326,7 +326,10 @@ function isPaged(e: SocrataExport | SocrataPagedExport): e is SocrataPagedExport
  * metadata requests went back to back instead of a second apart.
  */
 export function withSharedRateLimiter(http: SocrataDeps): SocrataDeps {
-  return http.rateLimiter !== undefined ? http : { ...http, rateLimiter: createRateLimiter(SOCRATA_MIN_INTERVAL_MS, http.sleep ? { sleep: http.sleep } : {}) };
+  return http.rateLimiter !== undefined ? http : {
+    ...http,
+    rateLimiter: createRateLimiter(SOCRATA_MIN_INTERVAL_MS, { ...(http.sleep ? { sleep: http.sleep } : {}), ...(http.now ? { now: http.now } : {}) }),
+  };
 }
 
 export async function discoverAcris(httpIn: SocrataDeps = {}): Promise<AcrisRelease> {
@@ -604,7 +607,10 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
           manifestPath: join(dirname(a.storagePath), 'manifest.json'), created: false, manifest: retrieval,
         } as ArchivedArtifact, { role: 'publisher_raw', contentType: 'text/csv' });
         durable[t] = { sha256: c.sha256, key: c.key, created: c.created };
-        acquired[t] = { ...acquired[t], durable: { key: c.key, sha256: c.sha256 } };
+        // A receipt only from a durable backend: a disposable local store can
+        // accept the commit, and its receipt must never satisfy a replay
+        // under required durability.
+        if (options.durable.backend.describe().durable) acquired[t] = { ...acquired[t], durable: { key: c.key, sha256: c.sha256 } };
         logger.info('acris.durable', { table: t, sha256: c.sha256, created: c.created, ms: Date.now() - t0 });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -622,7 +628,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     const missing = ACRIS_ALL_TABLES.filter((t) => replay.tables[t].durable?.sha256 !== replay.tables[t].sha256);
     if (missing.length > 0) {
       fail('CONFIG', `replay under DF_ARTIFACT_DURABILITY=required: no durable commit is recorded for ${missing.join(', ')} in the pinned manifest`, {
-        remedy: 'replay a manifest written by a run with the durable store configured, or push the exports first (df artifacts push)',
+        remedy: 'with the durable store configured, run `df acris run --force`: it commits the retained exports and pins a release manifest carrying their receipts; replay that manifest',
       });
     }
   }
