@@ -432,7 +432,10 @@ unreachable from it, checked at 2026-12-09T08:31:39Z
 (`replay-network-off.json`). It read only the pinned release manifest and the
 archived exports, each verified by sha256. run3 and run4 ran concurrently, at
 peak RSS of 535 MB and 539 MB. run1 ran on a9768af. run2, run3 and run4 ran
-on 092c935, the final code, and reproduced run1's output byte for byte.
+on 092c935 and reproduced run1's output byte for byte. The one later change,
+2361f78, serializes the rate limiter's grants. That affects request spacing
+only and touches no derivation path. None of these runs made a publisher
+request beyond discovery and counts.
 
 **Capacity, planned vs measured (run1).**
 
