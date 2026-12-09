@@ -1024,6 +1024,19 @@ test('durability: every export is committed to the durable store before activati
   assert.equal(ok.outcome, 'INGESTED', ok.reason);
   assert.deepEqual(Object.keys(ok.durable ?? {}).sort(), ['control_codes', 'legals', 'master', 'parties', 'references']);
   for (const v of Object.values(ok.durable ?? {})) assert.ok('key' in v && v.created, JSON.stringify(v));
+  // The pinned manifest records each table's durable receipt ...
+  const pinned = ok.release as NonNullable<typeof ok.release>;
+  for (const t of ['master', 'legals', 'parties', 'references', 'control_codes'] as const) assert.equal(pinned.tables[t].durable?.sha256, pinned.tables[t].sha256, t);
+  // ... so a replay under required durability can check it offline, and activates.
+  const replayed = await run(root, p, { replayManifest: pinned, durable: { backend, prefix: 'df', required: true } });
+  assert.equal(replayed.outcome, 'INGESTED', replayed.reason);
+  // A manifest with no durable receipt is refused under required durability, before anything is reserved.
+  const unreceipted = { ...pinned, tables: Object.fromEntries(Object.entries(pinned.tables).map(([t, v]) => [t, { ...v, durable: null }])) } as typeof pinned;
+  const before = readdirSync(join(createInstrumentStore(root, ACRIS_SOURCE_ID).publicRoot, 'us-county-36061')).sort();
+  await assert.rejects(run(root, p, { replayManifest: unreceipted, durable: { backend, prefix: 'df', required: true } }), /no durable commit is recorded for master, legals, parties, references, control_codes/);
+  assert.deepEqual(readdirSync(join(createInstrumentStore(root, ACRIS_SOURCE_ID).publicRoot, 'us-county-36061')).sort(), before);
+  // With no durable store configured (the interim workflow), the same replay proceeds.
+  assert.equal((await run(root, p, { replayManifest: unreceipted })).outcome, 'INGESTED');
 
   const root2 = tempRoot('df-acris-durable2-');
   await estate(root2);

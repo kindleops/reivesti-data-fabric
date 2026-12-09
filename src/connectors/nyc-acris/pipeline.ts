@@ -142,6 +142,12 @@ export type AcrisTableAcquisition = {
   readonly changedDuringRead: boolean;
   /** export: one SODA3 export; paged: SODA2 keyset pages (see socrata.ts). */
   readonly mode?: 'export' | 'paged';
+  /**
+   * The durable store's receipt for these bytes, recorded when the run that
+   * acquired or reused them committed them (absent: no durable store was
+   * configured). A replay under required durability insists on it, offline.
+   */
+  readonly durable?: { readonly key: string; readonly sha256: string } | null;
   /** Paged only: the X-SODA2-Truth-Last-Modified every page stated, and the page ledger. */
   readonly truthLastModified?: string | null;
   readonly pages?: readonly { readonly index: number; readonly rows: number; readonly bytes: number; readonly sha256: string; readonly lastId: string }[];
@@ -585,15 +591,6 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
   // Results are collected per table and read back in table order.
   await withConcurrency(ACRIS_ALL_TABLES, options.acquisitionConcurrency ?? 2, acquireOne);
   for (const t of ACRIS_ALL_TABLES) exportsForConsistency.push(consistencyOf[t]);
-  const manifest: AcrisReleaseManifest = {
-    sourceId: ACRIS_SOURCE_ID, fingerprint: release.fingerprint, referencePeriod: release.referencePeriod,
-    schemaVersion: ACRIS_SCHEMA_VERSION, schemaDigest: ACRIS_SCHEMA_DIGEST, tables: acquired, metadata: release.tables,
-  };
-  if (replay === null) {
-    await mkdir(join(options.varRoot, 'acquisition', ACRIS_SOURCE_ID), { recursive: true, mode: 0o700 });
-    await writeFile(releaseManifestPath(options.varRoot, release.fingerprint), `${canonicalJson(manifest)}\n`, { mode: 0o600 });
-  }
-
   // --- durable commit: raw exports before anything derived --------------------
   if (options.durable && replay === null) {
     durable = {};
@@ -607,6 +604,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
           manifestPath: join(dirname(a.storagePath), 'manifest.json'), created: false, manifest: retrieval,
         } as ArchivedArtifact, { role: 'publisher_raw', contentType: 'text/csv' });
         durable[t] = { sha256: c.sha256, key: c.key, created: c.created };
+        acquired[t] = { ...acquired[t], durable: { key: c.key, sha256: c.sha256 } };
         logger.info('acris.durable', { table: t, sha256: c.sha256, created: c.created, ms: Date.now() - t0 });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -615,6 +613,27 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
         logger.warn('acris.durable_commit_failed', { table: t, message });
       }
     }
+  }
+
+  // A replay commits nothing (it reads); under required durability it may only
+  // activate bytes whose durable commit the pinned manifest records. Checked
+  // offline, so a network-off replay stays possible.
+  if (replay !== null && options.durable?.required === true) {
+    const missing = ACRIS_ALL_TABLES.filter((t) => replay.tables[t].durable?.sha256 !== replay.tables[t].sha256);
+    if (missing.length > 0) {
+      fail('CONFIG', `replay under DF_ARTIFACT_DURABILITY=required: no durable commit is recorded for ${missing.join(', ')} in the pinned manifest`, {
+        remedy: 'replay a manifest written by a run with the durable store configured, or push the exports first (df artifacts push)',
+      });
+    }
+  }
+
+  const manifest: AcrisReleaseManifest = {
+    sourceId: ACRIS_SOURCE_ID, fingerprint: release.fingerprint, referencePeriod: release.referencePeriod,
+    schemaVersion: ACRIS_SCHEMA_VERSION, schemaDigest: ACRIS_SCHEMA_DIGEST, tables: acquired, metadata: release.tables,
+  };
+  if (replay === null) {
+    await mkdir(join(options.varRoot, 'acquisition', ACRIS_SOURCE_ID), { recursive: true, mode: 0o700 });
+    await writeFile(releaseManifestPath(options.varRoot, release.fingerprint), `${canonicalJson(manifest)}\n`, { mode: 0o600 });
   }
 
   // --- consistency (metadata half) -------------------------------------------
