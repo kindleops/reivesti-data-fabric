@@ -1080,4 +1080,10 @@ test('throttling: Retry-After is honoured in full past the backoff cap, refused 
   const limiter = createRateLimiter(1000, { now: () => 0, sleep: async (ms: number) => { slept.push(ms); } });
   await Promise.all([limiter.acquire(), limiter.acquire(), limiter.acquire()]);
   assert.deepEqual(slept.sort((a, b) => a - b), [1000, 2000]);
+  // A timer that wakes late pushes the next grant out: grants stay >= 1 s apart.
+  let late = 0;
+  const granted: number[] = [];
+  const lagging = createRateLimiter(1000, { now: () => late, sleep: async (ms: number) => { late += ms + 500; } });
+  await Promise.all([0, 1, 2, 3].map(() => lagging.acquire().then(() => { granted.push(late); })));
+  for (let i = 1; i < granted.length; i++) assert.ok(granted[i]! - granted[i - 1]! >= 1000, `grants at ${JSON.stringify(granted)}`);
 });
