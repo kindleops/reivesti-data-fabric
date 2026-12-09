@@ -82,19 +82,24 @@ export const ACRIS_MAPPING_ID = 'nyc_acris__nyc_recording_counties';
 export const ACRIS_PUBLICATION_WINDOW_SECONDS = 6 * 3600;
 
 /**
- * Measured bytes per row (DF-0R): the export from 1,000-row samples of every
- * table and the full References export (728,800,435 B / 8,766,106 rows = 83.1).
- * Scratch is the gzip-1 buckets (≈ 0.30 of the export) plus one bucket's sort
- * spills; outputs are gzip NDJSON. Rounded up.
+ * Measured bytes per row (DF-0R), from the pinned 2026-11-10 artifacts in the
+ * form each table is acquired in: Master by export (2,014,945,250 B / 17,143,212
+ * = 117.5), the rest by paged CSV, which carries `:id` (Legals 2,895,323,291 B /
+ * 22,833,692 = 126.8; Parties 6,305,180,500 B / 46,772,868 = 134.8; References
+ * 907,341,445 B / 8,766,106 = 103.5; Control Codes 13,587 B / 126 = 107.8). The
+ * first plan, from 1,000-row export samples, put the total at 11.15 GB against
+ * 12.12 GB measured; only the 10% margin covered it. Scratch is the gzip-1
+ * buckets plus one bucket's sort spills (measured peak 3.12 GB, ≈ 0.26 of the
+ * exports); outputs are gzip NDJSON. Rounded up.
  */
 export const ACRIS_FOOTPRINT = {
-  exportBytesPerRow: { master: 163, legals: 105, parties: 112, references: 84, control_codes: 100 } as Record<AcrisTableName, number>,
+  exportBytesPerRow: { master: 118, legals: 127, parties: 135, references: 104, control_codes: 108 } as Record<AcrisTableName, number>,
   bucketBytesPerExportByte: 0.35,
   /** One bucket's spills, worst case: the largest prefix bucket is < 6% of all rows. */
   sortSpillFraction: 0.06,
   /**
-   * Measured at certification: 4,017,004,881 B of public plane for 17,143,212
-   * Master rows (234 B) before reference resolutions; +≈30 B for those.
+   * Measured at certification: 4,321,067,625 B of public plane, reference
+   * resolutions included, for 17,143,212 Master rows (252 B).
    */
   outputBytesPerMasterRow: 280,
   /** Measured: 1,628,844,571 B / 46,772,868 Parties rows = 34.8 B. */
