@@ -23,9 +23,10 @@
  * Replay reads only retained artifacts, verified by sha256, and touches no
  * network: same bytes in, byte-identical generation digests out.
  */
-import { access, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import type { StreamingArtifactStore } from '../../archive/artifact-store.ts';
+import { access, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import type { ArchivedArtifact, StreamingArtifactStore } from '../../archive/artifact-store.ts';
+import { commitDurable, type DurableStore } from '../../archive/durable-artifacts.ts';
 import { fail } from '../../core/errors.ts';
 import { canonicalJson, deterministicId, sha256 } from '../../core/hash.ts';
 import type { Logger } from '../../core/logging.ts';
@@ -36,6 +37,7 @@ import { preflightCapacity, assertCapacity, type CapacityProbe, type CapacityVer
 import { createInstrumentStore, type InstrumentScopeManifest } from '../../runtime/instrument-store.ts';
 import { createPartitionStore } from '../../runtime/partition-store.ts';
 import { claimScratch } from '../../runtime/scratch.ts';
+import { createRateLimiter } from '../../runtime/retry.ts';
 import {
   checkSnapshotConsistency,
   countSocrataRows,
@@ -43,6 +45,7 @@ import {
   downloadSocrataPaged,
   fetchViewMetadata,
   socrataReleaseFingerprint,
+  SOCRATA_MIN_INTERVAL_MS,
   type SocrataDeps,
   type SocrataExport,
   type SocrataPagedExport,
@@ -242,6 +245,8 @@ export type AcrisRunReport = {
     readonly sentinelDocuments: number;
     readonly sentinelLeaks: number;
   } | null;
+  /** Durable commits of the exports, by table; null when no durable store is configured (or on replay). */
+  readonly durable: Readonly<Record<string, { readonly sha256: string; readonly key: string; readonly created: boolean } | { readonly failed: string }>> | null;
   /** Reference resolution: counts by method and state; satisfactions by target family. */
   readonly referenceResolution: {
     readonly references: number;
@@ -264,6 +269,14 @@ export type AcrisRunReport = {
 export type AcrisPipelineOptions = {
   readonly varRoot: string;
   readonly artifactStore: StreamingArtifactStore;
+  /**
+   * The durable artifact store, from DF_ARTIFACT_* (null: none configured).
+   * When present, every acquired export is committed there, re-read and
+   * re-hashed, BEFORE anything is derived or activated. With `required` (the
+   * S3 default) a failed commit fails the run: nothing is activated on bytes
+   * that are only in the workspace. A replay reads; it never writes there.
+   */
+  readonly durable?: DurableStore | null;
   readonly logger?: Logger;
   readonly now?: () => string;
   readonly http?: SocrataDeps;
@@ -300,7 +313,18 @@ function isPaged(e: SocrataExport | SocrataPagedExport): e is SocrataPagedExport
   return (e as SocrataPagedExport).mode === 'paged';
 }
 
-export async function discoverAcris(http: SocrataDeps = {}): Promise<AcrisRelease> {
+/**
+ * The run's Socrata dependencies with ONE rate limiter shared by every request
+ * of the run (discovery, metadata, counts, exports, pages). Without it each
+ * request made its own limiter, whose first acquire never waits, so sequential
+ * metadata requests went back to back instead of a second apart.
+ */
+export function withSharedRateLimiter(http: SocrataDeps): SocrataDeps {
+  return http.rateLimiter !== undefined ? http : { ...http, rateLimiter: createRateLimiter(SOCRATA_MIN_INTERVAL_MS, http.sleep ? { sleep: http.sleep } : {}) };
+}
+
+export async function discoverAcris(httpIn: SocrataDeps = {}): Promise<AcrisRelease> {
+  const http = withSharedRateLimiter(httpIn);
   const tables = {} as Record<AcrisTableName, SocrataViewMeta>;
   for (const t of ACRIS_ALL_TABLES) tables[t] = await fetchViewMetadata(ACRIS_DOMAIN, ACRIS_TABLES[t].viewId, http);
   return { fingerprint: socrataReleaseFingerprint(Object.values(tables)), referencePeriod: referencePeriodOf(tables), tables };
@@ -363,15 +387,19 @@ async function pinTable(varRoot: string, a: AcrisTableAcquisition): Promise<void
   await writeFile(join(dir, `table-${a.viewId}-${a.sha256}.json`), `${canonicalJson(a)}\n`, { mode: 0o600 });
 }
 
-export function acrisCapacityPlan(release: AcrisRelease): { exportBytes: number; scratchBytes: number; outputBytes: number; restrictedBytes: number } {
+export function acrisCapacityPlan(release: AcrisRelease): { exportBytes: number; exportBytesByTable: Record<AcrisTableName, number>; scratchBytes: number; outputBytes: number; restrictedBytes: number } {
   const f = ACRIS_FOOTPRINT;
   let exportBytes = 0;
-  for (const t of ACRIS_ALL_TABLES) exportBytes += (release.tables[t].cachedRowCount ?? 0) * f.exportBytesPerRow[t];
+  const exportBytesByTable = {} as Record<AcrisTableName, number>;
+  for (const t of ACRIS_ALL_TABLES) {
+    exportBytesByTable[t] = Math.ceil((release.tables[t].cachedRowCount ?? 0) * f.exportBytesPerRow[t]);
+    exportBytes += (release.tables[t].cachedRowCount ?? 0) * f.exportBytesPerRow[t];
+  }
   const buckets = exportBytes * f.bucketBytesPerExportByte;
   const scratchBytes = Math.ceil(buckets + exportBytes * f.sortSpillFraction + (release.tables.master.cachedRowCount ?? 0) * f.resolveScratchBytesPerMasterRow);
   const outputBytes = (release.tables.master.cachedRowCount ?? 0) * f.outputBytesPerMasterRow;
   const restrictedBytes = (release.tables.parties.cachedRowCount ?? 0) * f.restrictedBytesPerPartyRow;
-  return { exportBytes: Math.ceil(exportBytes), scratchBytes, outputBytes, restrictedBytes };
+  return { exportBytes: Math.ceil(exportBytes), exportBytesByTable, scratchBytes, outputBytes, restrictedBytes };
 }
 
 function peakTracker() {
@@ -385,15 +413,16 @@ function peakTracker() {
 export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<AcrisRunReport> {
   const logger = options.logger ?? silentLogger();
   const now = options.now ?? (() => new Date().toISOString());
-  const http = options.http ?? {};
+  const http = withSharedRateLimiter(options.http ?? {});
   const timings: Record<string, number> = {};
   const mem = peakTracker();
   const time = async <T>(label: string, f: () => Promise<T>): Promise<T> => {
     const t0 = Date.now();
     try { return await f(); } finally { timings[label] = (timings[label] ?? 0) + (Date.now() - t0); }
   };
+  let durable: Record<string, { sha256: string; key: string; created: boolean } | { failed: string }> | null = null;
   const empty = (outcome: AcrisRunReport['outcome'], reason: string, release: AcrisReleaseManifest | null = null, capacity: CapacityVerdict | null = null): AcrisRunReport => ({
-    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, leakAudit: null, referenceResolution: null, controlCodes: null,
+    runId: '', outcome, reason, release, consistency: null, stage: null, reconciliation: null, documents: null, leakAudit: null, durable, referenceResolution: null, controlCodes: null,
     generation: null, manifests: [], outputDigest: null, linkage: [], changes: [], capacity, timings, memory: mem.stop(),
   });
 
@@ -416,27 +445,59 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       const pinned = await readPinnedRelease(options.varRoot, release.fingerprint);
       const current = pinned === null ? null : acrisRunId(release.fingerprint, pinned.tables);
       if (current === null || current === done.runId) {
-        return empty('NOOP_SAME_RELEASE', `release ${release.referencePeriod} (${release.fingerprint.slice(0, 12)}) already ingested by run ${done.runId ?? '?'}`);
+        // The ledger says it was ingested; the live state must still say so. A
+        // replay of an older release into this var root activates that release
+        // without touching the ledger, and a NOOP would then leave it live.
+        const liveStore = createInstrumentStore(options.varRoot, ACRIS_SOURCE_ID);
+        const stale: string[] = [];
+        for (const f of ACRIS_RECORDING_COUNTIES) {
+          const m = await liveStore.manifest(`us-county-${f}`);
+          if (m === null || m.runId !== done.runId || m.releaseFingerprint !== release.fingerprint) stale.push(f);
+        }
+        if (stale.length === 0) {
+          return empty('NOOP_SAME_RELEASE', `release ${release.referencePeriod} (${release.fingerprint.slice(0, 12)}) already ingested by run ${done.runId ?? '?'}`);
+        }
+        logger.info('acris.rederive', { fingerprint: release.fingerprint, previousRunId: done.runId, runId: current, reason: `the live generation of ${stale.join(', ')} is not this release's run`, counties: stale });
+      } else {
+        logger.info('acris.rederive', { fingerprint: release.fingerprint, previousRunId: done.runId, runId: current, reason: 'versions changed since this release was ingested' });
       }
-      logger.info('acris.rederive', { fingerprint: release.fingerprint, previousRunId: done.runId, runId: current, reason: 'versions changed since this release was ingested' });
     }
   }
   if (options.discoverOnly === true) return empty('DISCOVERED', `release ${release.referencePeriod} would be acquired`);
 
   // --- preflight -----------------------------------------------------------
+  // Exports are charged only for tables that must be acquired: a table whose
+  // pinned artifact is retained at its recorded size is reused (and verified
+  // by sha256 before use), so it needs no new space. An acquire-only run
+  // derives nothing, so it is charged no scratch and no outputs.
   const plan = acrisCapacityPlan(release);
+  const prior = replay === null ? await previousAcquisitions(options.varRoot) : [];
+  const reusableOf = (t: AcrisTableName): AcrisTableAcquisition | undefined => {
+    const meta = release.tables[t];
+    return prior.find((a) => a.viewId === meta.viewId && a.rowsUpdatedAt === meta.rowsUpdatedAt && a.columnsDigest === meta.columnsDigest && !a.changedDuringRead);
+  };
+  const retained = new Set<AcrisTableName>();
+  if (replay === null) {
+    for (const t of ACRIS_ALL_TABLES) {
+      const r = reusableOf(t);
+      if (r === undefined) continue;
+      const size = await stat(options.artifactStore.localPath(r)).then((st) => st.size, () => -1);
+      if (size === r.byteLength) retained.add(t);
+    }
+  }
+  const deriving = options.acquireOnly !== true;
+  const exportsToAcquire = replay !== null ? 0 : ACRIS_ALL_TABLES.filter((t) => !retained.has(t)).reduce((n, t) => n + plan.exportBytesByTable[t], 0);
   const capacity = await preflightCapacity(options.varRoot, {
     label: `nyc_acris ${release.referencePeriod}`,
-    durable: { exports: replay !== null ? 0 : plan.exportBytes, instrumentPlane: plan.outputBytes, restrictedPlane: plan.restrictedBytes },
-    scratch: plan.scratchBytes,
+    durable: { exports: exportsToAcquire, instrumentPlane: deriving ? plan.outputBytes : 0, restrictedPlane: deriving ? plan.restrictedBytes : 0 },
+    scratch: deriving ? plan.scratchBytes : 0,
   }, options.capacityProbe ? { probe: options.capacityProbe } : {});
-  logger.info('capacity.preflight', { ok: capacity.ok, reasons: capacity.reasons, plan });
+  logger.info('capacity.preflight', { ok: capacity.ok, reasons: capacity.reasons, plan, retainedExports: [...retained], exportsToAcquire, deriving });
   assertCapacity(capacity);
 
   // --- acquire -------------------------------------------------------------
   const acquired = {} as Record<AcrisTableName, AcrisTableAcquisition>;
   const exportsForConsistency: { table: AcrisTableName; before: SocrataViewMeta; after: SocrataViewMeta; changedDuringRead: boolean }[] = [];
-  const prior = replay === null ? await previousAcquisitions(options.varRoot) : [];
   const consistencyOf = {} as Record<AcrisTableName, (typeof exportsForConsistency)[number]>;
   // count(*) for exactly the state that was read, or null if it moved.
   const authoritativeCount = async (t: AcrisTableName, meta: SocrataViewMeta, readTruth: string | null): Promise<SocrataRowCount | null> => {
@@ -460,9 +521,19 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
       consistencyOf[t] = { table: t, before: meta, after: meta, changedDuringRead: pinned.changedDuringRead };
       return;
     }
-    const reusable = prior.find((a) => a.viewId === meta.viewId && a.rowsUpdatedAt === meta.rowsUpdatedAt && a.columnsDigest === meta.columnsDigest && !a.changedDuringRead);
+    const reusable = reusableOf(t);
     if (reusable !== undefined) {
       const ok = await options.artifactStore.verify({ storagePath: reusable.storagePath, sha256: reusable.sha256 }).then(() => true, () => false);
+      if (!ok && retained.has(t)) {
+        // Budgeted as retained, but the bytes failed verification: it must be
+        // downloaded after all, so its space is checked before it is.
+        logger.warn('acris.retained_export_failed_verification', { table: t, sha256: reusable.sha256 });
+        assertCapacity(await preflightCapacity(options.varRoot, {
+          label: `nyc_acris ${release.referencePeriod} (re-acquire ${t})`,
+          durable: { exports: plan.exportBytesByTable[t] },
+          scratch: 0,
+        }, options.capacityProbe ? { probe: options.capacityProbe } : {}));
+      }
       if (ok) {
         // A pin from before counts were recorded is counted now, against the
         // same state, and re-pinned: the bytes are not downloaded again.
@@ -523,6 +594,29 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     await writeFile(releaseManifestPath(options.varRoot, release.fingerprint), `${canonicalJson(manifest)}\n`, { mode: 0o600 });
   }
 
+  // --- durable commit: raw exports before anything derived --------------------
+  if (options.durable && replay === null) {
+    durable = {};
+    for (const t of ACRIS_ALL_TABLES) {
+      const a = acquired[t];
+      const t0 = Date.now();
+      try {
+        const retrieval = JSON.parse(await readFile(join(dirname(options.artifactStore.localPath(a)), 'manifest.json'), 'utf8')) as ArchivedArtifact['manifest'];
+        const c = await commitDurable(options.durable, options.artifactStore, {
+          artifactId: `artifact_${a.sha256}`, sha256: a.sha256, byteLength: a.byteLength, storagePath: a.storagePath,
+          manifestPath: join(dirname(a.storagePath), 'manifest.json'), created: false, manifest: retrieval,
+        } as ArchivedArtifact, { role: 'publisher_raw', contentType: 'text/csv' });
+        durable[t] = { sha256: c.sha256, key: c.key, created: c.created };
+        logger.info('acris.durable', { table: t, sha256: c.sha256, created: c.created, ms: Date.now() - t0 });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (options.durable.required) throw error;
+        durable[t] = { failed: message };
+        logger.warn('acris.durable_commit_failed', { table: t, message });
+      }
+    }
+  }
+
   // --- consistency (metadata half) -------------------------------------------
   // The control-code table is a code list on its own refresh schedule; the
   // four relational tables are the publication that must be one snapshot.
@@ -541,20 +635,22 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
 
   const runId = acrisRunId(release.fingerprint, acquired);
   const baseGeneration = `gen-${runId.replace(/^run_/, '').slice(0, 24)}`;
+  // The generation name is RESERVED (an exclusive mkdir in every county)
+  // before anything is staged: two runs can never pick the same free name and
+  // write into each other's files. A forced re-derivation of the same run id
+  // never touches the generation CURRENT may point at; it takes the next free
+  // name. Output digests cover content only, so the name never changes a digest.
+  const scopes = ACRIS_RECORDING_COUNTIES.map((f) => `us-county-${f}`);
+  const genStore = createInstrumentStore(options.varRoot, ACRIS_SOURCE_ID);
   let generation = `${baseGeneration}${options.generationSuffix ?? ''}`;
-  if (options.generationSuffix === undefined) {
-    // A forced re-derivation of the same run id never rewrites the generation
-    // CURRENT may point at: it takes the next free name. Output digests cover
-    // content only, so the name never changes a digest.
-    const publicRoot = createInstrumentStore(options.varRoot, ACRIS_SOURCE_ID).publicRoot;
-    const taken = async (g: string): Promise<boolean> => {
-      for (const f of ACRIS_RECORDING_COUNTIES) if (await access(join(publicRoot, `us-county-${f}`, g)).then(() => true, () => false)) return true;
-      return false;
-    };
-    for (let n = 2; await taken(generation); n++) generation = `${baseGeneration}-r${n}`;
+  if (options.generationSuffix !== undefined) {
+    if (!(await genStore.reserve(generation, scopes))) fail('CONFIG', `generation ${generation} already exists`);
+  } else {
+    for (let n = 2; !(await genStore.reserve(generation, scopes)); n++) generation = `${baseGeneration}-r${n}`;
   }
+  let activated = false;
 
-  const scratch = await claimScratch(options.varRoot, 'acris');
+  const scratch = await claimScratch(options.varRoot, 'acris').catch(async (e: unknown) => { await genStore.release(generation, scopes); throw e; });
   try {
     // --- control codes: the taxonomy must cover what the publisher defines ---
     const codes: string[] = [];
@@ -581,7 +677,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     for (const t of ACRIS_RELATIONAL_TABLES) {
       const a = acquired[t];
       stage[t] = await time(`stage.${t}`, () => stageTable(t as Exclude<AcrisTableName, 'control_codes'>,
-        options.artifactStore.readLinesVerified({ storagePath: a.storagePath, sha256: a.sha256 }),
+        options.artifactStore.readLinesVerified({ storagePath: a.storagePath, sha256: a.sha256 }, { keepEmpty: true }),
         (documentId, line) => buckets.write(documentId, line)));
       mem.sample();
       if (stage[t]!.headerDrift.length > 0) {
@@ -744,6 +840,7 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     // Previous generations, captured before activation, for change detection.
     const previous: Record<string, string | null> = {};
     for (const f of ACRIS_RECORDING_COUNTIES) previous[f] = await store.currentGeneration(`us-county-${f}`);
+    activated = true;
     const manifests = await writer.commit(
       { runId, releaseFingerprint: release.fingerprint, normalizationVersion: ACRIS_NORMALIZATION_VERSION },
       ACRIS_RECORDING_COUNTIES.map((f) => `us-county-${f}`),
@@ -765,11 +862,14 @@ export async function runAcrisPipeline(options: AcrisPipelineOptions): Promise<A
     }
     return {
       runId, outcome: 'INGESTED', reason: `release ${release.referencePeriod} ingested`, release: manifest, consistency,
-      stage: stageReport, reconciliation, documents: counts, leakAudit: audit, referenceResolution: resolution, controlCodes, generation, manifests, outputDigest,
+      stage: stageReport, reconciliation, documents: counts, leakAudit: audit, durable, referenceResolution: resolution, controlCodes, generation, manifests, outputDigest,
       linkage, changes, capacity, timings, memory: mem.stop(),
     };
   } finally {
     await rm(scratch, { recursive: true, force: true });
+    // A reserved generation that was never activated (a refusal, a failure) is
+    // this run's alone: give it back.
+    if (!activated) await genStore.release(generation, scopes).catch((e: unknown) => logger.warn('acris.release_failed', { generation, message: e instanceof Error ? e.message : String(e) }));
   }
 }
 

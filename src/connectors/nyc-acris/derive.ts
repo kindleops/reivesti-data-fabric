@@ -68,10 +68,22 @@ export async function stageTable(
   let header = true;
   let form: 'export' | 'paged' | null = null;
   let width = 0;
+  let physical = 0;
   for await (const line of lines) {
+    physical += 1;
+    // Lines arrive lossless (empty ones included): an empty line inside a
+    // quoted field is part of the value; between records it is formatting.
+    if (pending === '' && line === '') continue;
     pending = pending === '' ? line : `${pending}\n${line}`;
     if (pending.length > MAX_RECORD_CHARS) fail('PARSE', `${table}: a record exceeded ${MAX_RECORD_CHARS} characters (unterminated quote)`);
-    const cells = splitCsvRecord(pending);
+    let cells: string[] | null;
+    try {
+      cells = splitCsvRecord(pending);
+    } catch {
+      // The parser's own message quotes the text around the fault, and in
+      // Parties that text is a name or an address. Position only.
+      fail('PARSE', `${table}: malformed CSV record ending at physical line ${physical} (record ${stats.rows + 1}); row text withheld`);
+    }
     if (cells === null) continue;
     pending = '';
     if (header) {
@@ -269,7 +281,13 @@ export async function* documentGroups(sorted: AsyncIterable<string>): AsyncGener
     if (key < previousKey) fail('PARSE', `join stream out of order at ${documentId}`);
     previousKey = key;
     const rank = line.slice(t1 + 1, t2);
-    const cells = JSON.parse(line.slice(t2 + 1)) as string[];
+    let cells: string[];
+    try {
+      cells = JSON.parse(line.slice(t2 + 1)) as string[];
+    } catch {
+      // V8 quotes the offending text in its message; a Parties line holds names.
+      fail('PARSE', `join stream: unparseable staged line for document ${documentId}; text withheld`);
+    }
     if (current === null || current.documentId !== documentId) {
       if (current !== null) yield current;
       current = { documentId, masters: [], legals: [], parties: [], references: [] };

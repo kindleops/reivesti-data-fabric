@@ -215,15 +215,43 @@ export function amountSemanticsOf(family: InstrumentFamily): string {
   }
 }
 
+export type AcrisPartyRole = 'GRANTOR' | 'GRANTEE' | 'MORTGAGOR' | 'MORTGAGEE' | 'ASSIGNOR' | 'ASSIGNEE' | 'OTHER';
+
 /**
- * Party role by ACRIS PARTY TYPE (1, 2, 3), read through the family: party 1 of
- * a mortgage is the mortgagor, of a deed the grantor. Anything else is OTHER,
- * with the raw type kept.
+ * Party roles by DOCUMENT TYPE, as the publisher's Control Codes label PARTY 1
+ * and PARTY 2 of that type. Not by family: within one family the labels
+ * differ. MMTG (mortgage spreader) names the MORTGAGEE/LENDER as party 1, and
+ * REL and PREL say only "PARTY 1/PARTY 2". A family-wide rule called those
+ * lenders mortgagors and asserted roles the publisher does not state. Only
+ * types whose labels name a role are listed. Every other type, and every
+ * party 3, is OTHER, with the raw PARTY TYPE kept beside it. A test checks
+ * this table against every code in the pinned Control Codes
+ * (`reference/nyc-acris/control-codes.json`).
  */
-export function partyRoleOf(family: InstrumentFamily, partyType: string): 'GRANTOR' | 'GRANTEE' | 'MORTGAGOR' | 'MORTGAGEE' | 'ASSIGNOR' | 'ASSIGNEE' | 'OTHER' {
+export const ACRIS_PARTY_ROLES: Readonly<Record<string, readonly [AcrisPartyRole, AcrisPartyRole]>> = {
+  'DEED': ['GRANTOR', 'GRANTEE'],
+  'DEEDO': ['GRANTOR', 'GRANTEE'],
+  'DEEDP': ['GRANTOR', 'GRANTEE'],
+  'DEED, RC': ['GRANTOR', 'GRANTEE'],
+  'DEED, LE': ['GRANTOR', 'GRANTEE'],
+  'DEED, TS': ['GRANTOR', 'GRANTEE'],
+  'CONDEED': ['GRANTOR', 'GRANTEE'],
+  'REIT': ['GRANTOR', 'GRANTEE'],
+  'MTGE': ['MORTGAGOR', 'MORTGAGEE'],
+  'CMTG': ['MORTGAGOR', 'MORTGAGEE'],
+  'M&CON': ['MORTGAGOR', 'MORTGAGEE'],
+  'SMTG': ['MORTGAGOR', 'MORTGAGEE'],
+  'MMTG': ['MORTGAGEE', 'OTHER'],
+  'SAT': ['MORTGAGOR', 'MORTGAGEE'],
+  'PSAT': ['MORTGAGOR', 'MORTGAGEE'],
+  'CERR': ['MORTGAGOR', 'MORTGAGEE'],
+  'ASST': ['ASSIGNOR', 'ASSIGNEE'],
+};
+
+/** Party role for a document type and ACRIS PARTY TYPE (1, 2, 3); OTHER when the publisher names none. */
+export function partyRoleOf(docType: string | null, partyType: string): AcrisPartyRole {
+  const roles = docType === null ? undefined : ACRIS_PARTY_ROLES[docType.trim()];
+  if (roles === undefined) return 'OTHER';
   const t = partyType.trim();
-  if (family === 'CONVEYANCE') return t === '1' ? 'GRANTOR' : t === '2' ? 'GRANTEE' : 'OTHER';
-  if (family === 'MORTGAGE' || family === 'MORTGAGE_RELEASE') return t === '1' ? 'MORTGAGOR' : t === '2' ? 'MORTGAGEE' : 'OTHER';
-  if (family === 'MORTGAGE_ASSIGNMENT') return t === '1' ? 'ASSIGNOR' : t === '2' ? 'ASSIGNEE' : 'OTHER';
-  return 'OTHER';
+  return t === '1' ? roles[0] : t === '2' ? roles[1] : 'OTHER';
 }

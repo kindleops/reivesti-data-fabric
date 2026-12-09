@@ -275,6 +275,8 @@ export type StreamingArtifactStore = ArtifactStore & {
    */
   readLinesVerified(
     artifact: Pick<ArchivedArtifact, 'storagePath' | 'sha256'>,
+    /** `keepEmpty`: yield empty physical lines too (CSV: a quoted field may hold one). */
+    options?: { keepEmpty?: boolean },
   ): AsyncGenerator<string>;
 
   /**
@@ -346,9 +348,9 @@ export function createStreamingArtifactStore(store: StreamingObjectStore): Strea
       };
     },
 
-    async *readLinesVerified(artifact) {
+    async *readLinesVerified(artifact, options = {}) {
       await verify(artifact);
-      yield* readLines(store.pathOf(artifact.storagePath));
+      yield* readLines(store.pathOf(artifact.storagePath), options.keepEmpty === true ? { keepEmpty: true } : {});
     },
 
     localPath(artifact) {

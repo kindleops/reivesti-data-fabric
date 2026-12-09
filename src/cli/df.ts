@@ -676,6 +676,10 @@ async function main(): Promise<number> {
         }
         const report = await runAcrisPipeline({
           varRoot: VAR_ROOT, artifactStore, logger,
+          // Explicit, from DF_ARTIFACT_*; null when none is configured. With
+          // DF_ARTIFACT_DURABILITY=required a missing backend is refused here
+          // and a failed commit blocks activation.
+          durable: durableStoreFromEnv(),
           mode: flags['force'] === true ? 'force' : 'scheduled',
           acquireOnly: flags['acquire-only'] === true,
           ...(replayManifest ? { replayManifest } : {}),

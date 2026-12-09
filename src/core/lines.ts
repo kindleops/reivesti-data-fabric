@@ -25,11 +25,15 @@ const DEFAULT_HIGH_WATER_MARK = 1 << 20; // 1 MiB
  *
  * A final line without a trailing newline is yielded; blank lines are skipped,
  * because a trailing newline at EOF is formatting rather than a record.
+ * `keepEmpty` yields them: a CSV reader needs every physical line, because a
+ * quoted field may contain an empty line (`"FIRST\n\nSECOND"`), and dropping
+ * it would silently change the value.
  */
 export async function* readLines(
   path: string,
-  options: { highWaterMark?: number } = {},
+  options: { highWaterMark?: number; keepEmpty?: boolean } = {},
 ): AsyncGenerator<string> {
+  const keepEmpty = options.keepEmpty === true;
   // A `.gz` path is decompressed on the fly: the derived plane can be stored
   // compressed (DF-0K) without any reader knowing or caring.
   const raw = createReadStream(path, { highWaterMark: options.highWaterMark ?? DEFAULT_HIGH_WATER_MARK });
@@ -50,7 +54,7 @@ export async function* readLines(
         }
         const line = text.slice(start, nl);
         start = nl + 1;
-        if (line.length > 0) yield line;
+        if (line.length > 0 || keepEmpty) yield line;
       }
     }
     if (carry.length > 0) yield carry;

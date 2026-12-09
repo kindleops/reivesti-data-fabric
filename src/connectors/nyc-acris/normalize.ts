@@ -31,7 +31,7 @@ export const ACRIS_SOURCE_ID = NYC_ACRIS_SOURCE_ID;
  * norm_2: reference resolution (CRFN, reel/page, DOCUMENT ID → the target
  * document) as its own public table.
  */
-export const ACRIS_NORMALIZATION_VERSION = 'nyc_acris_norm_2';
+export const ACRIS_NORMALIZATION_VERSION = 'nyc_acris_norm_3';
 
 /** Public plane. */
 export type AcrisInstrument = {
@@ -309,7 +309,7 @@ export function normalizeAcrisDocument(group: AcrisDocumentGroup): NormalizedAcr
         documentId: group.documentId,
         ordinal: i + 1,
         partyType: (p[2] ?? '').trim(),
-        role: partyRoleOf(cls.family, p[2] ?? ''),
+        role: partyRoleOf(cls.docTypeRaw, p[2] ?? ''),
         name: text(p[3]),
         address1: text(p[4]),
         address2: text(p[5]),

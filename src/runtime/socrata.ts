@@ -110,6 +110,22 @@ const DEFAULT_BASE_DELAY_MS = 2_000;
 const DEFAULT_MAX_DELAY_MS = 120_000;
 /** Attempts per page of a paged download: backoff 2+4+…+120 s ≈ 8 minutes before a table is abandoned. */
 const PAGE_ATTEMPTS = 10;
+/**
+ * The longest `Retry-After` honoured. The publisher's delay is never cut short
+ * by the backoff cap (asking early spends the attempt budget against a server
+ * that said not yet); a delay beyond this is not waited out in-process but
+ * refused, so a scheduled run fails visibly instead of hanging for days.
+ */
+export const SOCRATA_MAX_RETRY_AFTER_MS = 3_600_000;
+
+/** Exponential backoff, capped; then the publisher's Retry-After, uncapped (up to the ceiling above). */
+export function retryDelayMs(attempt: number, base: number, cap: number, hinted: number | null, url: string): number {
+  const backoff = Math.min(cap, base * 2 ** (attempt - 1));
+  if (hinted !== null && hinted > SOCRATA_MAX_RETRY_AFTER_MS) {
+    fail('TRANSPORT', `GET ${url}: the publisher asked to retry after ${Math.round(hinted / 1000)} s, beyond the ${SOCRATA_MAX_RETRY_AFTER_MS / 1000} s this run waits`);
+  }
+  return Math.max(backoff, hinted ?? 0);
+}
 
 export function viewMetadataUrl(domain: string, viewId: string): string {
   assertDomainAndView(domain, viewId);
@@ -237,8 +253,7 @@ export async function politeRequest<T>(
       last = error;
       hinted = error instanceof RetryableHttpError ? error.retryAfterMs : null;
       if (attempt === attempts) break;
-      const backoff = Math.min(cap, base * 2 ** (attempt - 1));
-      await sleep(Math.min(cap, Math.max(backoff, hinted ?? 0)));
+      await sleep(retryDelayMs(attempt, base, cap, hinted, url));
     }
   }
   fail('TRANSPORT', `GET ${url} failed after ${attempts} attempts: ${last instanceof Error ? last.message : String(last)}`);
@@ -351,7 +366,7 @@ async function streamExport<T>(
       last = error;
       hinted = error instanceof RetryableHttpError ? error.retryAfterMs : null;
       if (attempt === attempts) break;
-      await sleep(Math.min(cap, Math.max(Math.min(cap, base * 2 ** (attempt - 1)), hinted ?? 0)));
+      await sleep(retryDelayMs(attempt, base, cap, hinted, url));
     }
   }
   fail('TRANSPORT', `GET ${url} failed after ${attempts} attempts: ${last instanceof Error ? last.message : String(last)}`);

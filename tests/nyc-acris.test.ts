@@ -18,11 +18,13 @@ import { createStreamingFilesystemObjectStore } from '../src/archive/object-stor
 import { countyPartition } from '../src/canonical/partitions.ts';
 import { nyParcelIdentity } from '../src/connectors/ny-statewide-parcels/identity.ts';
 import { bblOf, normalizeAcrisDocument, ACRIS_PUBLIC_FIELD_ORIGIN, ACRIS_SOURCE_ID, copiedPublicText, documentResolutionKeys, referenceResolutionKey } from '../src/connectors/nyc-acris/normalize.ts';
-import { runAcrisPipeline, type AcrisRunReport } from '../src/connectors/nyc-acris/pipeline.ts';
+import { discoverAcris, runAcrisPipeline, type AcrisRunReport } from '../src/connectors/nyc-acris/pipeline.ts';
+import { createInstrumentStore } from '../src/runtime/instrument-store.ts';
+import { createLocalBackend } from '../src/archive/artifact-backend.ts';
 import { ACRIS_BOROUGHS, ACRIS_TABLES, parseAcrisDate, splitCsvRecord } from '../src/connectors/nyc-acris/tables.ts';
-import { ACRIS_DOC_TYPE_FAMILY, classifyAcrisDocType } from '../src/connectors/nyc-acris/taxonomy.ts';
+import { ACRIS_DOC_TYPE_FAMILY, ACRIS_PARTY_ROLES, classifyAcrisDocType, partyRoleOf } from '../src/connectors/nyc-acris/taxonomy.ts';
 import { createPartitionStore } from '../src/runtime/partition-store.ts';
-import { checkSnapshotConsistency, exportCsvUrl, parseViewMetadata, politeRequest, socrataReleaseFingerprint } from '../src/runtime/socrata.ts';
+import { checkSnapshotConsistency, exportCsvUrl, parseViewMetadata, politeRequest, retryDelayMs, SOCRATA_MAX_RETRY_AFTER_MS, socrataReleaseFingerprint } from '../src/runtime/socrata.ts';
 import { tempRoot } from './helpers.ts';
 
 // ---------------------------------------------------------------------------
@@ -62,10 +64,10 @@ function fixtureTables(): Record<Table, string[][]> {
       ['2099999900000099', 'L', '1', '1', '1', 'N', '', 'N', 'N', 'A1', '1', 'NOWHERE', '', GT],
     ],
     parties: [
-      ['2024010100000001', 'P', '1', 'SELLER PERSON', '1 PRIVATE LANE', '', 'US', 'NEW YORK', 'NY', '10001', GT],
-      ['2024010100000001', 'P', '2', 'BUYER PERSON', '2 PRIVATE LANE', 'APT 3', 'US', 'NEW YORK', 'NY', '10002', GT],
-      ['2024010100000002', 'P', '1', 'BUYER PERSON', '2 PRIVATE LANE', '', 'US', 'NEW YORK', 'NY', '10002', GT],
-      ['2024010100000002', 'P', '2', 'EXAMPLE BANK NA', '3 BANK PLAZA', '', 'US', 'CHARLOTTE', 'NC', '28202', GT],
+      ['2024010100000001', 'P', '1', 'SELLER PERSON', '1 ZQFIXTURE LANE', '', 'US', 'NEW YORK', 'NY', '10001', GT],
+      ['2024010100000001', 'P', '2', 'BUYER PERSON', '2 ZQFIXTURE LANE', 'APT 3', 'US', 'NEW YORK', 'NY', '10002', GT],
+      ['2024010100000002', 'P', '1', 'BUYER PERSON', '2 ZQFIXTURE LANE', '', 'US', 'NEW YORK', 'NY', '10002', GT],
+      ['2024010100000002', 'P', '2', 'EXAMPLE BANK NA', '3 ZQFIXTURE PLAZA', '', 'US', 'CHARLOTTE', 'NC', '28202', GT],
       ['2025060100000003', 'P', '1', 'BUYER PERSON', '', '', '', '', '', '', OLD_GT],
       ['2025060100000003', 'P', '2', 'EXAMPLE BANK NA', '', '', '', '', '', '', OLD_GT],
     ],
@@ -250,6 +252,39 @@ test('taxonomy: every code ACRIS published on 2026-12-08 is mapped; an unknown c
   assert.equal(classifyAcrisDocType('INIC').family, 'OTHER', 'a co-op UCC1 is a lien on shares, not on land');
 });
 
+test('party roles: by document type, exactly as the publisher labels party 1 and 2 — every pinned code checked', () => {
+  const pinned = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'reference', 'nyc-acris', 'control-codes.json'), 'utf8')) as { codes: { recordType: string; docType: string; party1: string; party2: string }[] };
+  // The role a label names, if any. MORTGAGER is the publisher's spelling on SAT, PSAT, CERR and SMTG.
+  const named = (label: string): string => {
+    const l = label.toUpperCase();
+    for (const [needle, role] of [['GRANTOR', 'GRANTOR'], ['GRANTEE', 'GRANTEE'], ['MORTGAGOR', 'MORTGAGOR'], ['MORTGAGER', 'MORTGAGOR'], ['MORTGAGEE', 'MORTGAGEE'], ['ASSIGNOR', 'ASSIGNOR'], ['ASSIGNEE', 'ASSIGNEE']] as const) {
+      if (l.includes(needle)) return role;
+    }
+    return 'OTHER';
+  };
+  const documents = pinned.codes.filter((c) => c.recordType === 'D');
+  let checked = 0;
+  for (const c of documents) {
+    const family = ACRIS_DOC_TYPE_FAMILY[c.docType]!.family;
+    // Only the families whose roles the plane reports; elsewhere every party is OTHER.
+    const reported = ['CONVEYANCE', 'MORTGAGE', 'MORTGAGE_RELEASE', 'MORTGAGE_ASSIGNMENT'].includes(family);
+    for (const [type, label] of [['1', c.party1], ['2', c.party2]] as const) {
+      const expected = reported ? named(label) : 'OTHER';
+      assert.equal(partyRoleOf(c.docType, type), expected, `${c.docType} party ${type} ("${label}")`);
+      checked += 1;
+    }
+    assert.equal(partyRoleOf(c.docType, '3'), 'OTHER');
+  }
+  assert.ok(checked >= 2 * 100);
+  for (const docType of Object.keys(ACRIS_PARTY_ROLES)) assert.ok(documents.some((c) => c.docType === docType), `${docType} is a published code`);
+  // The cases a family-wide rule got wrong.
+  assert.equal(partyRoleOf('MMTG', '1'), 'MORTGAGEE', 'a spreader names the lender first');
+  assert.equal(partyRoleOf('REL', '1'), 'OTHER', 'REL says only PARTY 1');
+  assert.equal(partyRoleOf('PREL', '2'), 'OTHER');
+  assert.equal(partyRoleOf('MTGE', '1'), 'MORTGAGOR');
+  assert.equal(partyRoleOf('ZZZZ', '1'), 'OTHER');
+});
+
 test('bbl: exactly borough+block(5)+lot(4), the key the New York parcel identity uses; never padded into another number', () => {
   assert.equal(bblOf('1', 123, 45), '1001230045');
   assert.equal(bblOf('1', 100000, 1), null);
@@ -273,7 +308,7 @@ test('normalize: amounts keep their meaning — no sale price, no balance; parti
   assert.equal(deed.instrument.amountSemantics, 'STATED_CONSIDERATION_UNVERIFIED');
   assert.ok(!('salePrice' in deed.instrument) && !('saleEconomics' in deed.instrument));
   const publicJson = JSON.stringify([deed.instrument, deed.links, deed.references]);
-  assert.doesNotMatch(publicJson, /SELLER PERSON|BUYER PERSON|PRIVATE LANE/);
+  assert.doesNotMatch(publicJson, /SELLER PERSON|BUYER PERSON|ZQFIXTURE/);
   assert.deepEqual(deed.instrument.partyRoleCounts, { GRANTOR: 1, GRANTEE: 1 });
   assert.equal(deed.parties[0]?.name, 'SELLER PERSON');
   const mtge = normalizeAcrisDocument(group('2024010100000002'));
@@ -357,7 +392,7 @@ test('pipeline: unattended run, snapshot verified, linkage measured, property pa
   const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
   for (const f of walk(publicDir)) {
     const text = f.endsWith('.gz') ? gz(f).join('\n') : readFileSync(f, 'utf8');
-    assert.doesNotMatch(text, /SELLER PERSON|BUYER PERSON|PRIVATE LANE|BANK PLAZA/, f);
+    assert.doesNotMatch(text, /SELLER PERSON|BUYER PERSON|ZQFIXTURE/, f);
   }
   // Instruments carry their amount semantics.
   const inst = gz(join(publicDir, 'us-county-36061', r.generation as string, 'instruments.ndjson.gz')).map((l) => JSON.parse(l) as { family: string; amountSemantics: string });
@@ -680,6 +715,39 @@ test('buckets: a key line built from a slice of a wide joined line pins nothing,
   assert.equal(lines, N);
 });
 
+test('staging: an empty line inside a quoted field survives; a malformed record fails without quoting its text', async () => {
+  const { stageTable } = await import('../src/connectors/nyc-acris/derive.ts');
+  const { readLines } = await import('../src/core/lines.ts');
+  const spec = ACRIS_TABLES.parties;
+  const header = [...spec.fieldNames, ':id'].map((c) => `"${c}"`).join(',');
+  const width = spec.fieldNames.length + 1;
+  const row = (id: string, name: string, n: number): string => {
+    const cells = [id, 'A', '1', name, 'ADDR 1', '', 'USA', 'NEW YORK', 'NY', '10001', '2026-10-31T00:00:00.000', `row-${n}`];
+    return cells.slice(0, width).map((c) => `"${c}"`).join(',');
+  };
+  const dir = tempRoot('df-acris-lossless-');
+  const path = join(dir, 'parties.csv');
+  // Blank lines between records are formatting; the one inside the quoted name is data.
+  writeFileSync(path, `${header}\n${row('2024000000000001', 'FIRST\n\nSECOND', 1)}\n\n${row('2024000000000002', 'PLAIN', 2)}\n`);
+  const staged: string[] = [];
+  const stats = await stageTable('parties', readLines(path, { keepEmpty: true }), (_id, line) => { staged.push(line); });
+  assert.equal(stats.rows, 2);
+  assert.deepEqual(stats.quarantined, {});
+  const first = JSON.parse(staged[0]!.split('\t')[2]!) as string[];
+  assert.ok(first.includes('FIRST\n\nSECOND'), 'the empty line inside the field is kept');
+  // The lossy reader would have merged it away — the bug this guards against.
+  const lossy: string[] = [];
+  await stageTable('parties', readLines(path), (_id, line) => { lossy.push(line); });
+  assert.ok((JSON.parse(lossy[0]!.split('\t')[2]!) as string[]).includes('FIRST\nSECOND'));
+
+  const bad = join(dir, 'bad.csv');
+  writeFileSync(bad, `${header}\n"2024000000000003","A","1","PRIVATE PERSON"x,"ADDR"\n${row('2024000000000004', 'OK', 4)}\n`);
+  await assert.rejects(
+    stageTable('parties', readLines(bad, { keepEmpty: true }), () => {}),
+    (e: Error) => /parties: malformed CSV record ending at physical line 2/.test(e.message) && !e.message.includes('PRIVATE'),
+  );
+});
+
 test('paging: a table that changes between pages is refused; the export and page forms stage to identical lines', async () => {
   const root = tempRoot('df-acris-');
   await estate(root);
@@ -855,4 +923,127 @@ test('restricted audit: party values are searched in copied fields only; a coinc
   // Every public key a document actually carries is classified.
   for (const k of Object.keys(doc.instrument)) assert.ok(k in ACRIS_PUBLIC_FIELD_ORIGIN.instrument, `instrument.${k}`);
   for (const k of Object.keys(doc.links[0] ?? {})) assert.ok(k in ACRIS_PUBLIC_FIELD_ORIGIN.link, `link.${k}`);
+});
+
+// ---------------------------------------------------------------------------
+// PR #9 review: live-state NOOP, generation reservation, capacity, durability,
+// throttling.
+// ---------------------------------------------------------------------------
+
+test('noop: a release the ledger has ingested is re-derived when an older replay left another release live', async () => {
+  const root = tempRoot('df-acris-live-');
+  await estate(root);
+  const p = portal();
+  const a = await run(root, p);
+  assert.equal(a.outcome, 'INGESTED', a.reason);
+  for (const t of ['master', 'legals', 'parties', 'references'] as const) p.updatedAt[t] += 3600;
+  const b = await run(root, p);
+  assert.equal(b.outcome, 'INGESTED', b.reason);
+  assert.notEqual(b.runId, a.runId);
+  // Replay release A into the same var root: A is live, the ledger still says B.
+  const replayed = await run(root, p, { replayManifest: a.release as NonNullable<typeof a.release> });
+  assert.equal(replayed.outcome, 'INGESTED', replayed.reason);
+  const store = createInstrumentStore(root, ACRIS_SOURCE_ID);
+  assert.equal((await store.manifest('us-county-36061'))?.runId, a.runId);
+  // The scheduled run for B must not trust the ledger alone.
+  const again = await run(root, p);
+  assert.equal(again.outcome, 'INGESTED', again.reason);
+  assert.equal(again.runId, b.runId);
+  assert.equal(again.outputDigest, b.outputDigest);
+  for (const f of ['36005', '36047', '36061', '36081']) assert.equal((await store.manifest(`us-county-${f}`))?.runId, b.runId);
+  assert.equal((await run(root, p)).outcome, 'NOOP_SAME_RELEASE');
+});
+
+test('generations: names are reserved atomically; concurrent forced runs never share one; pointers are written from writer-unique files', async () => {
+  const root = tempRoot('df-acris-gen-');
+  await estate(root);
+  const p = portal();
+  const first = await run(root, p);
+  assert.equal(first.outcome, 'INGESTED', first.reason);
+  const [x, y] = await Promise.all([run(root, p, { mode: 'force' }), run(root, p, { mode: 'force' })]);
+  assert.equal(x.outcome, 'INGESTED', x.reason);
+  assert.equal(y.outcome, 'INGESTED', y.reason);
+  assert.deepEqual(new Set([x.generation, y.generation]), new Set([`${first.generation}-r2`, `${first.generation}-r3`]));
+  assert.equal(x.outputDigest, first.outputDigest);
+  assert.equal(y.outputDigest, first.outputDigest);
+  const store = createInstrumentStore(root, ACRIS_SOURCE_ID);
+  for (const f of ['36005', '36047', '36061', '36081']) {
+    const dir = join(store.publicRoot, `us-county-${f}`);
+    assert.deepEqual(readdirSync(dir).filter((n) => n.includes('.tmp')), [], 'no pointer temp file left behind');
+  }
+  // Exclusive: a reserved name cannot be reserved again; a released one can.
+  const scopes = ['us-county-36061'];
+  assert.equal(await store.reserve('gen-test-reserve', scopes), true);
+  assert.equal(await store.reserve('gen-test-reserve', scopes), false);
+  await store.release('gen-test-reserve', scopes);
+  assert.equal(await store.reserve('gen-test-reserve', scopes), true);
+  await store.release('gen-test-reserve', scopes);
+  // A live generation is never released.
+  const live = await store.currentGeneration('us-county-36061');
+  assert.ok(live === x.generation || live === y.generation);
+  await assert.rejects(store.release(live as string, scopes), /is CURRENT/);
+  // A run refused after reserving (here: reconciliation) gives its reservation back.
+  const root3 = tempRoot('df-acris-gen3-');
+  await estate(root3);
+  const wrong = portal(); wrong.countOverride = { legals: wrong.tables.legals.length + 1 };
+  const refused = await run(root3, wrong);
+  assert.equal(refused.outcome, 'REFUSED_UNRECONCILED', refused.reason);
+  const store3 = createInstrumentStore(root3, ACRIS_SOURCE_ID);
+  for (const f of ['36005', '36047', '36061', '36081']) {
+    for (const plane of [store3.publicRoot, store3.restrictedRoot]) {
+      const names = (() => { try { return readdirSync(join(plane, `us-county-${f}`)); } catch { return []; } })();
+      assert.deepEqual(names.filter((n) => n.startsWith('gen-')), [], `${plane} ${f}: reservation released`);
+    }
+  }
+});
+
+test('capacity: retained exports are not charged again; an acquire-only run is charged no scratch and no outputs', async () => {
+  const root = tempRoot('df-acris-cap-');
+  await estate(root);
+  const p = portal();
+  const acquired = await run(root, p, { acquireOnly: true });
+  assert.equal(acquired.outcome, 'ACQUIRED', acquired.reason);
+  const b1 = acquired.capacity!.breakdown;
+  assert.ok(b1['exports']! > 0);
+  assert.equal(b1['instrumentPlane'], 0);
+  assert.equal(b1['restrictedPlane'], 0);
+  assert.equal(b1['scratch'], 0);
+  const derived = await run(root, p, { mode: 'force' });
+  assert.equal(derived.outcome, 'INGESTED', derived.reason);
+  const b2 = derived.capacity!.breakdown;
+  assert.equal(b2['exports'], 0, 'every table is retained and reused');
+  assert.ok(b2['instrumentPlane']! > 0 && b2['scratch']! > 0);
+});
+
+test('durability: every export is committed to the durable store before activation; a required store that fails activates nothing', async () => {
+  const root = tempRoot('df-acris-durable-');
+  await estate(root);
+  const p = portal();
+  const backend = createLocalBackend(tempRoot('df-acris-durable-store-'), { durable: true });
+  const ok = await run(root, p, { durable: { backend, prefix: 'df', required: true } });
+  assert.equal(ok.outcome, 'INGESTED', ok.reason);
+  assert.deepEqual(Object.keys(ok.durable ?? {}).sort(), ['control_codes', 'legals', 'master', 'parties', 'references']);
+  for (const v of Object.values(ok.durable ?? {})) assert.ok('key' in v && v.created, JSON.stringify(v));
+
+  const root2 = tempRoot('df-acris-durable2-');
+  await estate(root2);
+  const failing = { ...backend, async putFile(): Promise<{ created: boolean }> { throw new Error('store unavailable'); } };
+  await assert.rejects(run(root2, portal(), { durable: { backend: failing, prefix: 'df', required: true } }), /store unavailable/);
+  const store = createInstrumentStore(root2, ACRIS_SOURCE_ID);
+  for (const f of ['36005', '36047', '36061', '36081']) assert.equal(await store.currentGeneration(`us-county-${f}`), null);
+  // Not required: the failure is reported per table and the run proceeds.
+  const lenient = await run(root2, portal(), { durable: { backend: failing, prefix: 'df', required: false } });
+  assert.equal(lenient.outcome, 'INGESTED', lenient.reason);
+  assert.ok(Object.values(lenient.durable ?? {}).every((v) => 'failed' in v));
+});
+
+test('throttling: Retry-After is honoured in full past the backoff cap, refused beyond an hour; one limiter spaces a whole run', async () => {
+  assert.equal(retryDelayMs(1, 2_000, 120_000, null, 'u'), 2_000);
+  assert.equal(retryDelayMs(10, 2_000, 120_000, null, 'u'), 120_000);
+  assert.equal(retryDelayMs(1, 2_000, 120_000, 300_000, 'u'), 300_000, 'the publisher asked for 300 s: not cut to the 120 s cap');
+  assert.throws(() => retryDelayMs(1, 2_000, 120_000, SOCRATA_MAX_RETRY_AFTER_MS + 1, 'u'), /asked to retry after/);
+  // Discovery's five metadata requests share one limiter: each after the first waits.
+  const waits: number[] = [];
+  await discoverAcris({ fetchImpl: mockFetch(portal()), sleep: async (ms: number) => { waits.push(ms); } });
+  assert.ok(waits.length >= 4 && waits.every((w) => w > 900), `waits ${JSON.stringify(waits)}`);
 });

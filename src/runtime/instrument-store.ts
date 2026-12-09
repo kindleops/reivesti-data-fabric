@@ -25,8 +25,9 @@
  * what makes "zero modifications to unrelated partitions" true by
  * construction rather than by care.
  */
+import { randomBytes } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { access, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fail } from '../core/errors.ts';
 import { canonicalJson, MultisetDigest } from '../core/hash.ts';
@@ -70,11 +71,22 @@ export type GenerationWriter = {
 export type InstrumentStore = {
   readonly publicRoot: string;
   readonly restrictedRoot: string;
+  /**
+   * Claims a generation name in every scope, atomically: an exclusive mkdir of
+   * the generation directory per scope. False, with nothing left behind, when
+   * any scope already has it. Only the claimant writes there (`begin`), and
+   * `release` gives an unused claim back.
+   */
+  reserve(generation: string, scopes: readonly string[]): Promise<boolean>;
+  /** Removes a reserved generation that was never activated, in both planes. Refuses one a scope names as CURRENT. */
+  release(generation: string, scopes: readonly string[]): Promise<void>;
   begin(generation: string): Promise<GenerationWriter>;
   currentGeneration(scopeId: string): Promise<string | null>;
   manifest(scopeId: string): Promise<InstrumentScopeManifest | null>;
   scopes(): Promise<readonly string[]>;
   readTable(scopeId: string, table: InstrumentPublicTable): AsyncGenerator<string>;
+  /** One table of a named generation, whatever CURRENT says now (an audit pins what it reports). */
+  readTableAt(scopeId: string, generation: string, table: InstrumentPublicTable): AsyncGenerator<string>;
   readRestricted(scopeId: string, table: InstrumentRestrictedTable): AsyncGenerator<string>;
   /** Every live scope manifest, sorted by scope. */
   manifests(): Promise<readonly InstrumentScopeManifest[]>;
@@ -114,7 +126,9 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
         if (entry === undefined) {
           const dir = join(scopeDir(root, scopeId), generation);
           await mkdir(dir, { recursive: true, mode: 0o700 });
-          entry = { w: gzipLineWriter(createWriteStream(join(dir, `${table}.ndjson.gz`), { mode: restricted ? 0o600 : 0o644 })), d: new MultisetDigest(), rows: 0, buf: [], chars: 0 };
+          // 'wx': never truncate an existing file. A generation's files are
+          // created once, by the writer that reserved it.
+          entry = { w: gzipLineWriter(createWriteStream(join(dir, `${table}.ndjson.gz`), { mode: restricted ? 0o600 : 0o644, flags: 'wx' })), d: new MultisetDigest(), rows: 0, buf: [], chars: 0 };
           writers.set(key, entry);
           scopesSeen.add(scopeId);
         }
@@ -151,14 +165,17 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
             const dir = join(scopeDir(publicRoot, scopeId), generation);
             await mkdir(dir, { recursive: true, mode: 0o700 });
             await writeFile(join(dir, 'manifest.json'), `${canonicalJson(manifest)}\n`, { mode: 0o644 });
-            // Activate: one atomic rename of CURRENT per scope.
+            // Activate: one atomic rename of CURRENT per scope, from a temporary
+            // file unique to this writer (a shared CURRENT.tmp let two writers
+            // rename each other's value into place).
+            const tmpSuffix = `.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
             const pointer = join(scopeDir(publicRoot, scopeId), 'CURRENT');
-            await writeFile(`${pointer}.tmp`, generation, { mode: 0o644 });
-            await rename(`${pointer}.tmp`, pointer);
+            await writeFile(`${pointer}${tmpSuffix}`, generation, { mode: 0o644, flag: 'wx' });
+            await rename(`${pointer}${tmpSuffix}`, pointer);
             const rpointer = join(scopeDir(restrictedRoot, scopeId), 'CURRENT');
             await mkdir(scopeDir(restrictedRoot, scopeId), { recursive: true, mode: 0o700 });
-            await writeFile(`${rpointer}.tmp`, generation, { mode: 0o600 });
-            await rename(`${rpointer}.tmp`, rpointer);
+            await writeFile(`${rpointer}${tmpSuffix}`, generation, { mode: 0o600, flag: 'wx' });
+            await rename(`${rpointer}${tmpSuffix}`, rpointer);
             manifests.push(manifest);
           }
           return manifests;
@@ -171,6 +188,34 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
           }
         },
       };
+    },
+    async reserve(generation, scopes) {
+      if (!/^gen-[0-9a-z_-]+$/.test(generation)) fail('CONFIG', `"${generation}" is not a generation name`);
+      const claimed: string[] = [];
+      for (const scopeId of scopes) {
+        await mkdir(scopeDir(publicRoot, scopeId), { recursive: true, mode: 0o755 });
+        try {
+          await mkdir(join(scopeDir(publicRoot, scopeId), generation), { mode: 0o700 });
+          claimed.push(scopeId);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+          for (const c of claimed) await rmdir(join(scopeDir(publicRoot, c), generation)).catch(() => undefined);
+          return false;
+        }
+      }
+      return true;
+    },
+    async release(generation, scopes) {
+      if (!/^gen-[0-9a-z_-]+$/.test(generation)) fail('CONFIG', `"${generation}" is not a generation name`);
+      // Every scope is checked before any is touched: a generation live in one
+      // county is released in none.
+      for (const scopeId of scopes) {
+        if ((await store.currentGeneration(scopeId)) === generation) fail('CONFIG', `${scopeId}: ${generation} is CURRENT; not released`);
+      }
+      for (const scopeId of scopes) {
+        await rm(join(scopeDir(publicRoot, scopeId), generation), { recursive: true, force: true });
+        await rm(join(scopeDir(restrictedRoot, scopeId), generation), { recursive: true, force: true });
+      }
     },
     async currentGeneration(scopeId) {
       const pointer = join(scopeDir(publicRoot, scopeId), 'CURRENT');
@@ -189,6 +234,11 @@ export function createInstrumentStore(varRoot: string, sourceId: string): Instru
       const gen = await store.currentGeneration(scopeId);
       if (gen === null) return;
       const path = join(scopeDir(publicRoot, scopeId), gen, `${table}.ndjson.gz`);
+      if (await exists(path)) yield* readLines(path);
+    },
+    async *readTableAt(scopeId, generation, table) {
+      if (!/^gen-[0-9a-z_-]+$/.test(generation)) fail('CONFIG', `"${generation}" is not a generation name`);
+      const path = join(scopeDir(publicRoot, scopeId), generation, `${table}.ndjson.gz`);
       if (await exists(path)) yield* readLines(path);
     },
     async *readRestricted(scopeId, table) {
