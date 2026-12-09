@@ -54,7 +54,11 @@ export type ResearchRecord = {
     readonly states: readonly string[];
     readonly countyFips?: readonly string[] | null;
     readonly description?: string;
-    /** false when the record's own evidence says it covers only part of its states. */
+    /**
+     * Whether the record's evidence establishes coverage of every county in its
+     * states. Required when no county list is given; anything but `true` scopes
+     * the record to no county.
+     */
     readonly coverageComplete?: boolean;
   };
   readonly capabilities: readonly Capability[];
@@ -203,14 +207,16 @@ export function accessSucceeded(record: ResearchRecord): boolean {
  * The counties a record is evidenced to serve. Explicit FIPS when the record
  * lists them. A record whose own evidence says coverage is partial
  * (`coverageComplete: false` — 44 of 64 Colorado counties, 37 of 39 Rhode
- * Island towns) without naming the counties is scoped to NO county: it is not
- * scored against counties it may not serve. Only a record that does not say it
- * is partial takes its states' counties.
+ * Island towns, North Dakota less three counties) without naming the counties
+ * is scoped to NO county: it is not scored against counties it may not serve.
+ * The fallback is conservative: only a record whose evidence establishes full
+ * coverage (`coverageComplete: true`) takes its states' counties; a record that
+ * is silent is treated as partial.
  */
 export function researchScopeOf(record: ResearchRecord): SourceCandidate['scope'] | null {
   const fips = record.jurisdiction.countyFips ?? [];
   if (fips.length > 0) return { kind: 'counties', countyFips: fips };
-  if (record.jurisdiction.coverageComplete === false) return { kind: 'counties', countyFips: [] };
+  if (record.jurisdiction.coverageComplete !== true) return { kind: 'counties', countyFips: [] };
   return null;
 }
 

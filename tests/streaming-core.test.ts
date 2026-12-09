@@ -101,6 +101,25 @@ test('external sort produces the same order at every chunk size', async () => {
   assert.deepEqual(one.map(keyOf), [...one.map(keyOf)].sort());
 });
 
+test('a character bound spills wide lines before the line bound would, and changes no output', async () => {
+  const scratch = tempRoot('df-sort-chars-');
+  const collect = async (opts: { chunkLines: number; chunkChars?: number }): Promise<string[]> => {
+    const out: string[] = [];
+    for await (const line of externalSort(shuffled(300), keyOf, { ...opts, scratchDir: scratch })) out.push(line);
+    return out;
+  };
+  // Each line is 13 characters: 40 characters per chunk means a spill every 4
+  // lines although the line bound alone would hold everything in memory.
+  const sorted = externalSort(shuffled(300), keyOf, { chunkLines: 10_000, chunkChars: 40, scratchDir: scratch })[Symbol.asyncIterator]();
+  const first = await sorted.next();
+  const [dir] = readdirSync(scratch);
+  assert.ok(readdirSync(join(scratch, dir as string)).length > 0, 'the character bound spilled');
+  const out = [first.value as string];
+  for (let next = await sorted.next(); !next.done; next = await sorted.next()) out.push(next.value);
+  assert.deepEqual(out, await collect({ chunkLines: 10_000 }));
+  await assert.rejects(collect({ chunkLines: 10, chunkChars: 0 }), /chunkChars/);
+});
+
 test('external sort breaks ties deterministically', async () => {
   async function* duplicates(): AsyncGenerator<string> {
     yield 'k|b'; yield 'k|a'; yield 'k|c';

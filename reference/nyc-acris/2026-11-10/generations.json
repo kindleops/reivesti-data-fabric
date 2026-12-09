@@ -1,0 +1,150 @@
+[
+ {
+  "sourceId": "nyc_acris_real_property",
+  "scopeId": "us-county-36005",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
+  "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
+  "normalizationVersion": "nyc_acris_norm_3",
+  "tables": {
+   "instruments": {
+    "rows": 1588414,
+    "digest": "a5bffc15635dff9b20bddf70b44d1eadd666998e36dba98259c3afb91cb2f53a"
+   },
+   "property_links": {
+    "rows": 2054600,
+    "digest": "ee362111df3a59fb628c980a0f47a14d486b53b1357e4bbd30a81242632334aa"
+   },
+   "references": {
+    "rows": 660441,
+    "digest": "751910d0f7e1f388813da1366e9887566906d632b6ae2dba0bf24b26df37299a"
+   },
+   "reference_resolutions": {
+    "rows": 660441,
+    "digest": "86430baaa41749bf7d0303e8fce30d67e2e3061761e0939f816fef430d795dec"
+   },
+   "document_index": {
+    "rows": 1588414,
+    "digest": "87d0c5951c4424664c394452ac883dec39a6e9dd6544d33e68e684668513278d"
+   }
+  },
+  "restricted": {
+   "parties": {
+    "rows": 4383332,
+    "digest": "00e3df438dcb7d24195313cd3bde5660e5140af9e01261c28ec463466d0ea9aa"
+   }
+  },
+  "outputDigest": "39ec12f067dd9fe7e659e1a1965060918a52f0e285324703be20bed93c9f91cf"
+ },
+ {
+  "sourceId": "nyc_acris_real_property",
+  "scopeId": "us-county-36047",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
+  "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
+  "normalizationVersion": "nyc_acris_norm_3",
+  "tables": {
+   "instruments": {
+    "rows": 4332561,
+    "digest": "c674166efbdcf490664b2f3048c5f23302bbb7a7614a32491a10ea2202ac8f45"
+   },
+   "property_links": {
+    "rows": 5320617,
+    "digest": "b480280fbcb39821db992b3ed7c82f230c98f5d6d98ad4a2044d933a3398e2d2"
+   },
+   "references": {
+    "rows": 1443353,
+    "digest": "98ee86a9f4bc8cc8916d4d85252db8f8bf9e73513797c9dc311a4a069f7dcd76"
+   },
+   "reference_resolutions": {
+    "rows": 1443353,
+    "digest": "a77caf806f358c69b86668cd1049db2c255287f16048bc8a6c7aa1963223d719"
+   },
+   "document_index": {
+    "rows": 4332561,
+    "digest": "7521bd016dc02cfd0bf248513b4db831ccf7357a89e8b4789c7c00070e3d32f9"
+   }
+  },
+  "restricted": {
+   "parties": {
+    "rows": 11954367,
+    "digest": "333699663f0b8501f445c668d41aa1f766c2186e2c9850ef1e4b4520e57cf435"
+   }
+  },
+  "outputDigest": "43f4e2a40676a1bba87e23f5c17fd503ec6e4066040c59687c000443cef214f9"
+ },
+ {
+  "sourceId": "nyc_acris_real_property",
+  "scopeId": "us-county-36061",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
+  "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
+  "normalizationVersion": "nyc_acris_norm_3",
+  "tables": {
+   "instruments": {
+    "rows": 6266624,
+    "digest": "0372c1c30bb2a41fea439d5f882f5a25acb05171184fadc089fb7ebe0282da0d"
+   },
+   "property_links": {
+    "rows": 9687203,
+    "digest": "e08f7f7c93422a9e72b05319968afdc5a338c8c3441f6254385303b80fbec2cb"
+   },
+   "references": {
+    "rows": 5013341,
+    "digest": "995eb8e3f0da6d40a1798740705c5e04cb08815969804f27f1ab59f009b5b53f"
+   },
+   "reference_resolutions": {
+    "rows": 5013341,
+    "digest": "ce54e8ae830838f2315dc99fdc9e52a82a3844361661a43597bd28ce06d4f7f9"
+   },
+   "document_index": {
+    "rows": 6266624,
+    "digest": "33e04f82bacb4b300dccbf9f8e8125ff4d13be72022498e35e3d7831e2b5933e"
+   }
+  },
+  "restricted": {
+   "parties": {
+    "rows": 16970811,
+    "digest": "ec34ac8068ed850097e00eb6b25927071fbfdb146fab249c5260287067a21699"
+   }
+  },
+  "outputDigest": "2fbd41e8a62d6c0fa07cbbd46928fced47a49950b33266135927af8b39616e96"
+ },
+ {
+  "sourceId": "nyc_acris_real_property",
+  "scopeId": "us-county-36081",
+  "generation": "gen-5738f32d65d5dc563253335c",
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
+  "releaseFingerprint": "126bb7645f7c41b9861db648071ae048566bde1072af788d5cdc1947d560bf29",
+  "normalizationVersion": "nyc_acris_norm_3",
+  "tables": {
+   "instruments": {
+    "rows": 4924606,
+    "digest": "099b62db2fdadbc6ca227a98db7550b8ea628da7a9f1c3715a4ea78101ed64a3"
+   },
+   "property_links": {
+    "rows": 5557239,
+    "digest": "0641310104d3b92a69a085a62c30da7dc7de363b853ac0de2c8062de7ef07304"
+   },
+   "references": {
+    "rows": 1622138,
+    "digest": "7adefd2dd8ba59733c2d6dbf2180b3ce88dba00f94ca865e1e77c4ac9b65aff3"
+   },
+   "reference_resolutions": {
+    "rows": 1622138,
+    "digest": "65a98d9bc1a90d4f708eaba00dec23efa5e791a30e391d53bbd4874698ae0859"
+   },
+   "document_index": {
+    "rows": 4924606,
+    "digest": "9ba0d49bcaf1ea7364038475561d2a4bbb25bc3adc965597e1c5c67c6c9dc743"
+   }
+  },
+  "restricted": {
+   "parties": {
+    "rows": 13378807,
+    "digest": "7fad55886c44c23622a87787ebbd0c6892d1fa1094169f9ce994a3d0fe26443f"
+   }
+  },
+  "outputDigest": "dc6c08e02735a060074397bc3a7f3e34ce6d965de31bfcf5d824b580039ef4c0"
+ }
+]

@@ -125,7 +125,8 @@
      "AK"
     ],
     "countyFips": [],
-    "description": "All Alaska recording districts (statewide)"
+    "description": "All Alaska recording districts (statewide)",
+    "coverageComplete": true
    },
    "capabilities": [],
    "transactionSemantics": [
@@ -421,7 +422,8 @@
      "AL"
     ],
     "countyFips": [],
-    "description": "All counties (state-held tax sale certificates/deeds)"
+    "description": "All counties (state-held tax sale certificates/deeds)",
+    "coverageComplete": true
    },
    "capabilities": [
     "tax_delinquency",
@@ -516,7 +518,8 @@
      "AR"
     ],
     "countyFips": [],
-    "description": "All 75 counties on a rolling auction schedule"
+    "description": "All 75 counties on a rolling auction schedule",
+    "coverageComplete": true
    },
    "capabilities": [
     "tax_delinquency",
@@ -609,7 +612,8 @@
      "AR"
     ],
     "countyFips": [],
-    "description": "Counties with published cadastral + CAMA data (~73 counties per AGISO notices; partial within some counties)"
+    "description": "Counties with published cadastral + CAMA data (~73 counties per AGISO notices; partial within some counties)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -1253,7 +1257,8 @@
      "CA"
     ],
     "countyFips": [],
-    "description": "All 58 counties (geometry, APN, situs only)"
+    "description": "All 58 counties (geometry, APN, situs only)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel"
@@ -1587,7 +1592,8 @@
      "CA"
     ],
     "countyFips": [],
-    "description": "Statewide, post-sale reports only for sales to eligible bidders"
+    "description": "Statewide, post-sale reports only for sales to eligible bidders",
+    "coverageComplete": true
    },
    "capabilities": [],
    "transactionSemantics": [],
@@ -2260,7 +2266,8 @@
      "CT"
     ],
     "countyFips": [],
-    "description": "Statewide, all 169 municipalities (CAMA attribution for all but one)"
+    "description": "Statewide, all 169 municipalities (CAMA attribution for all but one)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -2414,7 +2421,8 @@
      "CT"
     ],
     "countyFips": [],
-    "description": "Statewide Connecticut, all 169 towns (municipalities may skip years after revaluation)"
+    "description": "Statewide Connecticut, all 169 towns (municipalities may skip years after revaluation)",
+    "coverageComplete": true
    },
    "capabilities": [
     "sale_observation",
@@ -3138,7 +3146,8 @@
      "FL"
     ],
     "countyFips": [],
-    "description": "Florida counties via drop-down (redirects to each clerk)"
+    "description": "Florida counties via drop-down (redirects to each clerk)",
+    "coverageComplete": false
    },
    "capabilities": [],
    "transactionSemantics": [],
@@ -3228,7 +3237,8 @@
      "FL"
     ],
     "countyFips": [],
-    "description": "Most FL counties (per clerk pages; e.g. Alachua)"
+    "description": "Most FL counties (per clerk pages; e.g. Alachua)",
+    "coverageComplete": false
    },
    "capabilities": [
     "tax_sale",
@@ -3319,7 +3329,8 @@
      "GA"
     ],
     "countyFips": [],
-    "description": "All 159 Georgia counties (Superior Court Clerks)"
+    "description": "All 159 Georgia counties (Superior Court Clerks)",
+    "coverageComplete": true
    },
    "capabilities": [],
    "transactionSemantics": [
@@ -3790,7 +3801,8 @@
      "IA"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -3865,7 +3877,8 @@
      "IA"
     ],
     "countyFips": [],
-    "description": "All 99 Iowa counties"
+    "description": "All 99 Iowa counties",
+    "coverageComplete": true
    },
    "capabilities": [],
    "transactionSemantics": [
@@ -4089,7 +4102,8 @@
      "ID"
     ],
     "countyFips": [],
-    "description": "43+ counties listed in copyright"
+    "description": "43+ counties listed in copyright",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -4841,7 +4855,8 @@
      "IL"
     ],
     "countyFips": [],
-    "description": "Statewide Illinois (102 counties observed in line_1_county)"
+    "description": "Statewide Illinois (102 counties observed in line_1_county)",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -5111,7 +5126,8 @@
      "IN"
     ],
     "countyFips": [],
-    "description": "All Indiana counties (most recent compliant data per county)"
+    "description": "All Indiana counties (most recent compliant data per county)",
+    "coverageComplete": true
    },
    "capabilities": [
     "assessor",
@@ -5196,7 +5212,8 @@
      "IN"
     ],
     "countyFips": [],
-    "description": "Statewide Indiana (all 92 counties as uploaded by counties)"
+    "description": "Statewide Indiana (all 92 counties as uploaded by counties)",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -5334,7 +5351,8 @@
      "IN"
     ],
     "countyFips": [],
-    "description": "All 92 Indiana counties"
+    "description": "All 92 Indiana counties",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel"
@@ -5454,7 +5472,8 @@
      "IN"
     ],
     "countyFips": [],
-    "description": "Statewide (Odyssey courts)"
+    "description": "Statewide (Odyssey courts)",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -5544,7 +5563,8 @@
      "KS"
     ],
     "countyFips": [],
-    "description": "Kansas counties (per-county CAMA incl. sales)"
+    "description": "Kansas counties (per-county CAMA incl. sales)",
+    "coverageComplete": false
    },
    "capabilities": [
     "assessor",
@@ -5620,7 +5640,8 @@
      "KS"
     ],
     "countyFips": [],
-    "description": "Statewide (contents unknown)"
+    "description": "Statewide (contents unknown)",
+    "coverageComplete": false
    },
    "capabilities": [],
    "transactionSemantics": [],
@@ -5701,7 +5722,8 @@
      "KY"
     ],
     "countyFips": [],
-    "description": "120 counties, county-by-county"
+    "description": "120 counties, county-by-county",
+    "coverageComplete": true
    },
    "capabilities": [
     "tax_delinquency"
@@ -5784,7 +5806,8 @@
      "KY"
     ],
     "countyFips": [],
-    "description": "All 120 county clerks, each its own portal"
+    "description": "All 120 county clerks, each its own portal",
+    "coverageComplete": true
    },
    "capabilities": [
     "deed",
@@ -5880,7 +5903,8 @@
      "LA"
     ],
     "countyFips": [],
-    "description": "All 64 parishes (statutory mandate by 2026-01-01)"
+    "description": "All 64 parishes (statutory mandate by 2026-01-01)",
+    "coverageComplete": true
    },
    "capabilities": [
     "deed",
@@ -5981,7 +6005,8 @@
      "LA"
     ],
     "countyFips": [],
-    "description": "State-held adjudications (tax years 1973 and prior only)"
+    "description": "State-held adjudications (tax years 1973 and prior only)",
+    "coverageComplete": true
    },
    "capabilities": [
     "tax_sale"
@@ -6055,7 +6080,8 @@
      "MA"
     ],
     "countyFips": [],
-    "description": "Statewide, all 351 cities and towns"
+    "description": "Statewide, all 351 cities and towns",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -6174,7 +6200,8 @@
      "MD"
     ],
     "countyFips": [],
-    "description": "Statewide, 24 jurisdictions"
+    "description": "Statewide, 24 jurisdictions",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -6295,7 +6322,8 @@
      "MD"
     ],
     "countyFips": [],
-    "description": "Statewide Maryland (23 counties + Baltimore City); per-county views exist (e.g. w3eb-4mzd, kb22-is2w)"
+    "description": "Statewide Maryland (23 counties + Baltimore City); per-county views exist (e.g. w3eb-4mzd, kb22-is2w)",
+    "coverageComplete": true
    },
    "capabilities": [
     "sale_observation"
@@ -6776,7 +6804,8 @@
      "MN"
     ],
     "countyFips": [],
-    "description": "Statewide Minnesota"
+    "description": "Statewide Minnesota",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -6878,7 +6907,8 @@
      "MN"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -6955,7 +6985,8 @@
      "MO"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -7109,7 +7140,8 @@
      "MS"
     ],
     "countyFips": [],
-    "description": "All 82 Mississippi counties (split East/West)"
+    "description": "All 82 Mississippi counties (split East/West)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -7250,7 +7282,8 @@
      "MT"
     ],
     "countyFips": [],
-    "description": "All 56 Montana counties (statewide; per-county folders plus Statewide folder)"
+    "description": "All 56 Montana counties (statewide; per-county folders plus Statewide folder)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -7471,7 +7504,8 @@
      "NC"
     ],
     "countyFips": [],
-    "description": "Statewide (NC court system)"
+    "description": "Statewide (NC court system)",
+    "coverageComplete": true
    },
    "capabilities": [
     "lien"
@@ -7564,7 +7598,8 @@
      "NC"
     ],
     "countyFips": [],
-    "description": "eCourts counties (statewide conversion announced)"
+    "description": "eCourts counties (statewide conversion announced)",
+    "coverageComplete": false
    },
    "capabilities": [
     "foreclosure_notice"
@@ -7650,7 +7685,8 @@
      "NC"
     ],
     "countyFips": [],
-    "description": "All 100 NC counties plus Eastern Band of Cherokee Indians lands"
+    "description": "All 100 NC counties plus Eastern Band of Cherokee Indians lands",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -7945,7 +7981,8 @@
      "ND"
     ],
     "countyFips": [],
-    "description": "ND counties except McKenzie, Mountrail, Williams"
+    "description": "ND counties except McKenzie, Mountrail, Williams",
+    "coverageComplete": false
    },
    "capabilities": [],
    "transactionSemantics": [
@@ -8026,7 +8063,8 @@
      "NE"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -8100,7 +8138,8 @@
      "NE"
     ],
     "countyFips": [],
-    "description": "All 93 Nebraska counties"
+    "description": "All 93 Nebraska counties",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -8214,7 +8253,8 @@
      "NH"
     ],
     "countyFips": [],
-    "description": "Statewide communities with digital parcels"
+    "description": "Statewide communities with digital parcels",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel"
@@ -8310,7 +8350,8 @@
      "NJ"
     ],
     "countyFips": [],
-    "description": "Statewide, 21 counties"
+    "description": "Statewide, 21 counties",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -8450,7 +8491,8 @@
      "NJ"
     ],
     "countyFips": [],
-    "description": "Statewide New Jersey"
+    "description": "Statewide New Jersey",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -8714,7 +8756,8 @@
      "NM"
     ],
     "countyFips": [],
-    "description": "Statewide (PTD conducts sales county by county)"
+    "description": "Statewide (PTD conducts sales county by county)",
+    "coverageComplete": true
    },
    "capabilities": [
     "tax_sale",
@@ -8900,7 +8943,8 @@
      "NV"
     ],
     "countyFips": [],
-    "description": "Statewide compilation (Esmeralda lacks digital parcels)"
+    "description": "Statewide compilation (Esmeralda lacks digital parcels)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel"
@@ -9276,7 +9320,8 @@
      "NY"
     ],
     "countyFips": [],
-    "description": "All cities and towns outside New York City (996 local governments); villages excluded"
+    "description": "All cities and towns outside New York City (996 local governments); villages excluded",
+    "coverageComplete": false
    },
    "capabilities": [
     "assessor",
@@ -9418,7 +9463,8 @@
      "NY"
     ],
     "countyFips": [],
-    "description": "New York State excluding New York City"
+    "description": "New York State excluding New York City",
+    "coverageComplete": false
    },
    "capabilities": [
     "transfer",
@@ -10278,7 +10324,8 @@
      "OH"
     ],
     "countyFips": [],
-    "description": "All 88 Ohio counties (compiled from county auditor parcel/assessment records)"
+    "description": "All 88 Ohio counties (compiled from county auditor parcel/assessment records)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel"
@@ -10895,7 +10942,8 @@
      "OR"
     ],
     "countyFips": [],
-    "description": "Statewide (36 counties)"
+    "description": "Statewide (36 counties)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel"
@@ -11985,7 +12033,8 @@
      "SD"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -12060,7 +12109,8 @@
      "TN"
     ],
     "countyFips": [],
-    "description": "86 of 95 counties (excludes Chester, Davidson, Hamilton, Hickman, Knox, Montgomery, Rutherford, Shelby, Williamson)"
+    "description": "86 of 95 counties (excludes Chester, Davidson, Hamilton, Hickman, Knox, Montgomery, Rutherford, Shelby, Williamson)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel",
@@ -13157,7 +13207,8 @@
      "VA"
     ],
     "countyFips": [],
-    "description": "Statewide district/circuit court case information"
+    "description": "Statewide district/circuit court case information",
+    "coverageComplete": true
    },
    "capabilities": [],
    "transactionSemantics": [],
@@ -13238,7 +13289,8 @@
      "VA"
     ],
     "countyFips": [],
-    "description": "Participating Virginia circuit court clerks' offices"
+    "description": "Participating Virginia circuit court clerks' offices",
+    "coverageComplete": false
    },
    "capabilities": [],
    "transactionSemantics": [
@@ -13432,7 +13484,8 @@
      "VA"
     ],
     "countyFips": [],
-    "description": "Statewide aggregation of locality submissions (not all localities confirmed)"
+    "description": "Statewide aggregation of locality submissions (not all localities confirmed)",
+    "coverageComplete": false
    },
    "capabilities": [
     "parcel"
@@ -13562,7 +13615,8 @@
      "VT"
     ],
     "countyFips": [],
-    "description": "Statewide Vermont"
+    "description": "Statewide Vermont",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -13676,7 +13730,8 @@
      "VT"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -13804,7 +13859,8 @@
      "WA"
     ],
     "countyFips": [],
-    "description": "Statewide Washington"
+    "description": "Statewide Washington",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -14256,7 +14312,8 @@
      "WA"
     ],
     "countyFips": [],
-    "description": "Statewide normalized tax parcels, all 39 counties"
+    "description": "Statewide normalized tax parcels, all 39 counties",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -14380,7 +14437,8 @@
      "WI"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "transfer",
@@ -14717,7 +14775,8 @@
      "WI"
     ],
     "countyFips": [],
-    "description": "Statewide circuit courts"
+    "description": "Statewide circuit courts",
+    "coverageComplete": true
    },
    "capabilities": [
     "foreclosure_notice"
@@ -14800,7 +14859,8 @@
      "WV"
     ],
     "countyFips": [],
-    "description": "Statewide tax-delinquent lands certified to the State"
+    "description": "Statewide tax-delinquent lands certified to the State",
+    "coverageComplete": true
    },
    "capabilities": [
     "tax_delinquency",
@@ -14886,7 +14946,8 @@
      "WV"
     ],
     "countyFips": [],
-    "description": "All 55 counties (surface parcels only, no mineral parcels)"
+    "description": "All 55 counties (surface parcels only, no mineral parcels)",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",
@@ -15030,7 +15091,8 @@
      "WY"
     ],
     "countyFips": [],
-    "description": "Statewide"
+    "description": "Statewide",
+    "coverageComplete": true
    },
    "capabilities": [
     "assessor",
@@ -15121,7 +15183,8 @@
      "WY"
     ],
     "countyFips": [],
-    "description": "Statewide (23 counties), annual snapshot"
+    "description": "Statewide (23 counties), annual snapshot",
+    "coverageComplete": true
    },
    "capabilities": [
     "parcel",

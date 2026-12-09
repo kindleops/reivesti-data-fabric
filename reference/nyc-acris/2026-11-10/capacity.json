@@ -1,0 +1,75 @@
+{
+ "plan": {
+  "ok": true,
+  "label": "nyc_acris 2026-11-10",
+  "marginFraction": 0.1,
+  "durableBytes": 6897731565,
+  "scratchBytes": 6000811611,
+  "varRoot": {
+   "path": "$DF_VAR",
+   "availableBytes": 33654788096,
+   "needBytes": 14188397494
+  },
+  "scratchTarget": {
+   "path": "$DF_VAR/scratch",
+   "sameFilesystem": true,
+   "tmpfs": false,
+   "availableBytes": 33654788096,
+   "needBytes": 6600892773,
+   "freeMemoryBytes": null,
+   "memoryNeedBytes": null
+  },
+  "breakdown": {
+   "exports": 0,
+   "instrumentPlane": 4800099360,
+   "restrictedPlane": 2097632205,
+   "scratch": 6000811611
+  },
+  "reasons": []
+ },
+ "measured": {
+  "run1": {
+   "peakHeapBytes": 288524336,
+   "peakRssBytes": 714285056,
+   "sampledPeakRssBytes": 525574144,
+   "sampledPeakScratchBytes": 3118455628,
+   "planeDirectoriesAtEndBytes": {
+    "public": 8641958444,
+    "restricted": 3257238241,
+    "note": "both generations present at the end of run1: the new one and the superseded one written by the earlier normalization (removed before run3)"
+   },
+   "generationBytes": {
+    "public": 4320890695,
+    "restricted": 1628393670,
+    "generation": "gen-5738f32d65d5dc563253335c",
+    "method": "du -sb of the run1 generation directories across the four counties"
+   },
+   "sampledPeakDiskGrowthBytes": 6788632576,
+   "samples": 377,
+   "sampleIntervalSeconds": 20,
+   "heapLimitBytes": 1073741824
+  },
+  "run3Forced": {
+   "peakHeapBytes": 290446808,
+   "peakRssBytes": 535265280,
+   "sampledPeakScratchBytes": 3114672615
+  },
+  "run4Replay": {
+   "peakHeapBytes": 297960384,
+   "peakRssBytes": 539136000,
+   "sampledPeakReplayRootBytes": 11553234771,
+   "note": "run3 and run4 ran concurrently; their scratch and disk samples overlap"
+  },
+  "timingsMs": {
+   "discover": 33787,
+   "stage.master": 115751,
+   "stage.legals": 79787,
+   "stage.parties": 166015,
+   "stage.references": 26866,
+   "join_normalize_write": 5454645,
+   "resolve_references": 1252836,
+   "diff": 52046,
+   "linkage": 245246
+  }
+ }
+}

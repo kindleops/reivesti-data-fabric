@@ -15,7 +15,7 @@ import { SOURCE_CANDIDATES } from '../src/discovery/catalogue.ts';
 import { NATIONAL_TRANSACTION_CANDIDATES } from '../src/discovery/national-catalogue.ts';
 import {
   MATRIX_CATEGORIES, RESEARCH_DIR, RESEARCH_DISPOSITIONS, applyResearch, candidateFromResearch,
-  dispositionConsistency, loadJurisdictionMatrix, loadResearchRecords, type ResearchRecord,
+  dispositionConsistency, loadJurisdictionMatrix, loadResearchRecords, researchScopeOf, type ResearchRecord,
 } from '../src/discovery/research-evidence.ts';
 import { rankTransactionCandidates, transactionPriority } from '../src/discovery/transaction-priority.ts';
 import { TRANSACTION_SEMANTIC_CLASSES, semanticOverclaims } from '../src/discovery/transaction-semantics.ts';
@@ -54,6 +54,23 @@ test('research: every record has the full evidence schema', () => {
     assert.equal(typeof r.accessTest.performed, 'boolean', r.key);
     assert.ok(r.verdictRationale.length > 0, r.key);
   }
+});
+
+test('research: a record without a county list declares whether it covers its states in full; silence is partial', () => {
+  const PARTIAL_WORDING = /\bexcept\b|\bexclud|\bparticipating\b|\bmost (\w+ )?counties\b|\bnot all\b|\b\d+\+? of \d+\b|\blacks\b|\bcounties with\b|\bcommunities with\b/i;
+  for (const r of records) {
+    if ((r.jurisdiction.countyFips ?? []).length > 0) continue;
+    assert.equal(typeof r.jurisdiction.coverageComplete, 'boolean', `${r.key}: coverageComplete must be stated`);
+    if (PARTIAL_WORDING.test(r.jurisdiction.description ?? '')) assert.equal(r.jurisdiction.coverageComplete, false, `${r.key}: its own description is partial`);
+  }
+  // CodeRabbit on PR #8: North Dakota's recorder network omits three counties.
+  const nd = records.find((r) => r.key === 'nd-ndrin-recorders');
+  assert.ok(nd);
+  assert.deepEqual(researchScopeOf(nd), { kind: 'counties', countyFips: [] });
+  // The fallback itself is conservative: a silent record takes no county.
+  const silent = { ...nd, jurisdiction: { states: ['ND'], countyFips: [] } };
+  assert.deepEqual(researchScopeOf(silent), { kind: 'counties', countyFips: [] });
+  assert.equal(researchScopeOf({ ...nd, jurisdiction: { states: ['ND'], countyFips: [], coverageComplete: true } }), null);
 });
 
 test('research: no disposition outruns its evidence', () => {

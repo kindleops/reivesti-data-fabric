@@ -1,0 +1,22 @@
+{
+ "method": "unshare -n: the replay runs in a new network namespace whose only interface is loopback, so neither the publisher nor the egress proxy is reachable. Replay root: a fresh var root holding hard links to the existing property partitions and indexes (read for BBL linkage) and no instrument plane; the retained ACRIS exports are read from the shared archive by the pinned release manifest, each verified by sha256 before use.",
+ "networkNamespace": {
+  "observedAt": "2026-12-09T08:31:39Z",
+  "workerNetNs": "net:[4026531833]",
+  "replayNetNs": "net:[4026532263]",
+  "distinct": true,
+  "interfacesInReplayNamespace": [
+   "lo"
+  ],
+  "publisherFromReplayNamespace": "unreachable"
+ },
+ "replay": {
+  "runId": "run_5738f32d65d5dc563253335c73ebbf03",
+  "outcome": "INGESTED",
+  "reason": "release 2026-11-10 ingested",
+  "outputDigest": "6b2ff76265015071c786adcc2dbe2db664f96780d45a9dfefc7bea56b227e1b1"
+ },
+ "outputDigestEqualsRun1": true,
+ "perCountyDigestsEqualRun1": true,
+ "documentsEqualRun1": true
+}

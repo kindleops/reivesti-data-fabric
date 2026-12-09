@@ -1,0 +1,31 @@
+{
+ "method": "tools/estate-state.ts capture before the first ACRIS run, after the first ingestion, and after every run (including the hard-linked replay); diff over every property partition and index (manifest digest, generation, file digests).",
+ "afterIngestion": {
+  "partitions": {
+   "added": [],
+   "removed": [],
+   "changed": [],
+   "unchangedCount": 63
+  },
+  "indexes": {
+   "added": [],
+   "removed": [],
+   "changed": [],
+   "unchangedCount": 1
+  }
+ },
+ "afterAllRuns": {
+  "partitions": {
+   "added": [],
+   "removed": [],
+   "changed": [],
+   "unchangedCount": 63
+  },
+  "indexes": {
+   "added": [],
+   "removed": [],
+   "changed": [],
+   "unchangedCount": 1
+  }
+ }
+}

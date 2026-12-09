@@ -192,6 +192,10 @@ export const REGISTERED_SOURCE_SEMANTICS: Readonly<Record<string, readonly Trans
   mn_dor_ecrv_weekly_sales_extract: ['TRANSFER_DECLARATION'],
   wi_dor_retr_historical: ['TRANSFER_DECLARATION'],
   mn_hennepin_recorded_instruments: ['RECORDED_INSTRUMENT'],
+  // DF-0R: the City Register's index of recorded documents (Bronx, Kings,
+  // New York, Queens). Amounts are stated at recording, never a balance or a
+  // verified price (NYC-ACRIS.md).
+  nyc_acris_real_property: ['RECORDED_INSTRUMENT'],
   // ASSESSOR_REPORTED_SALE_OBSERVATION: sale_date / sale_value on the parcel record.
   mn_statewide_parcels: ['TAX_ROLL_SALE_ECHO'],
   fl_dor_sdf: ['ASSESSOR_SALE_OBSERVATION'],

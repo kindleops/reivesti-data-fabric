@@ -29,7 +29,7 @@ separately certified identities).
 | §5 national survey (hypotheses) | the 51-row matrix in the roadmap §8, each cell with its records and URL |
 | §10 queue (all `UNVERIFIED`) | `df sources transactions` now ranks the lead ids with research folded in (`applyResearch`); same `transactionPriority`, same eligibility gate |
 | §10 top-15 verification set | the roadmap §3 (24 deep-verified, re-ranked) |
-| §11 DF-0R recommendation | the roadmap §6: **NYC ACRIS** recorded-instrument connector (not started) |
+| §11 DF-0R recommendation | the roadmap §6: **NYC ACRIS** recorded-instrument connector — delivered and certified in DF-0R ([NYC-ACRIS.md](NYC-ACRIS.md)) |
 
 Two review findings on PR #7 were fixed in DF-0Q.1: `knownNonAutomated` now
 treats `FREE_MANUAL_DELIVERY` as manual (matching the registry's acquisition

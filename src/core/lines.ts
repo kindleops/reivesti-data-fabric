@@ -25,11 +25,15 @@ const DEFAULT_HIGH_WATER_MARK = 1 << 20; // 1 MiB
  *
  * A final line without a trailing newline is yielded; blank lines are skipped,
  * because a trailing newline at EOF is formatting rather than a record.
+ * `keepEmpty` yields them: a CSV reader needs every physical line, because a
+ * quoted field may contain an empty line (`"FIRST\n\nSECOND"`), and dropping
+ * it would silently change the value.
  */
 export async function* readLines(
   path: string,
-  options: { highWaterMark?: number } = {},
+  options: { highWaterMark?: number; keepEmpty?: boolean } = {},
 ): AsyncGenerator<string> {
+  const keepEmpty = options.keepEmpty === true;
   // A `.gz` path is decompressed on the fly: the derived plane can be stored
   // compressed (DF-0K) without any reader knowing or caring.
   const raw = createReadStream(path, { highWaterMark: options.highWaterMark ?? DEFAULT_HIGH_WATER_MARK });
@@ -50,7 +54,7 @@ export async function* readLines(
         }
         const line = text.slice(start, nl);
         start = nl + 1;
-        if (line.length > 0) yield line;
+        if (line.length > 0 || keepEmpty) yield line;
       }
     }
     if (carry.length > 0) yield carry;
@@ -144,23 +148,42 @@ export function gzipLineWriter(file: Writable): LineWriter {
   // Observed from the start so an early file error is never an unhandled rejection; close() still surfaces it.
   closed.catch(() => {});
   // A file error (ENOSPC, EIO) unpipes the compressor, whose buffer then fills
-  // and never drains: every pending and later write must fail with that error
-  // instead of waiting forever.
-  const failed = new Promise<never>((_, reject) => file.once('error', reject));
-  failed.catch(() => {});
+  // and never drains. So a file error destroys the compressor, and a pending
+  // `once(gzip, 'drain')` rejects on the compressor's 'error': every pending and
+  // later write fails with that error instead of waiting forever.
+  //
+  // DF-0R: this used to race every write against one never-settling "failed"
+  // promise. Each Promise.race attaches a reaction to it that is released only
+  // when it settles — so a long-lived writer (the ACRIS join buckets take
+  // millions of lines each) retained one closure per line and exhausted a 1 GiB
+  // heap. Waiting on 'drain' only when the compressor asks for it, with the
+  // error delivered through the stream itself, retains nothing per line.
+  let failure: Error | null = null;
   const gzip = createGzip({ level: 1 });
-  gzip.on('error', (e) => file.destroy(e));
+  file.on('error', (e: Error) => { failure ??= e; gzip.destroy(e); });
+  gzip.on('error', (e: Error) => { failure ??= e; file.destroy(e); });
   gzip.pipe(file);
-  const inner = createLineWriter(gzip);
+  let lineCount = 0;
+  let ended = false;
   return {
     get lineCount() {
-      return inner.lineCount;
+      return lineCount;
     },
-    write: (line) => Promise.race([inner.write(line), failed]),
+    async write(line) {
+      if (failure !== null) throw failure;
+      if (ended) fail('CONFIG', 'write() after close() on a line writer');
+      lineCount += 1;
+      if (!gzip.write(`${line}\n`)) await once(gzip, 'drain');
+    },
     async close() {
-      const count = await Promise.race([inner.close(), failed]);
+      if (failure !== null) throw failure;
+      if (!ended) {
+        ended = true;
+        gzip.end();
+      }
       await closed;
-      return count;
+      if (failure !== null) throw failure;
+      return lineCount;
     },
   };
 }
@@ -232,4 +255,13 @@ export async function* linesFromChunks(
   const tail = carry + decoder.decode();
   const trimmed = tail.endsWith('\r') ? tail.slice(0, -1) : tail;
   if (trimmed.length > 0) yield trimmed;
+}
+
+/**
+ * A copy of `s` that shares no storage with the string it was sliced from.
+ * V8 keeps a whole parent string alive behind every slice of it, so a short
+ * value cut from a 1 MiB read chunk and held for long pins the whole chunk.
+ */
+export function flatString(s: string): string {
+  return Buffer.from(s, 'utf8').toString('utf8');
 }

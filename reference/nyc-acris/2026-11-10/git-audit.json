@@ -1,0 +1,290 @@
+{
+ "sample": "every 97th restricted ACRIS party row: name, address1, address2 values of 12+ letters/digits/spaces after normalization (lowercase; quotes, commas, brackets, pipes, colons and line breaks are hard boundaries; other non-alphanumeric runs one space), matched on whole words against every blob committed at HEAD",
+ "commit": "0fb7e990f7959b7e29622140e9f2c701ffecb6ae",
+ "baseRef": "origin/main",
+ "baseCommit": "5fe2ae219808b071ffd09f1c2bce7162ffb71f85",
+ "partyRowsScanned": 46687317,
+ "sampledStrings": 485861,
+ "trackedFiles": 392,
+ "filesContainingSampledStrings": 55,
+ "distinctMatchedStrings": 36,
+ "matchesAlreadyInBase": 103,
+ "matchesIntroducedByBranch": 32,
+ "introducedPublicEntityMatches": 30,
+ "introducedPublisherVocabularyMatches": 2,
+ "introducedUnclassifiedMatches": 0,
+ "publicEntities": [
+  "department of finance",
+  "new york city",
+  "new york city department of finance",
+  "new york state",
+  "nyc department of finance",
+  "staten island"
+ ],
+ "introducedBy": [
+  {
+   "file": "docs/NATIONAL-COVERAGE.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "docs/NATIONAL-COVERAGE.md",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "docs/NYC-ACRIS.md",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/git-audit.json",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/2026-11-10/release.json",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "reference/nyc-acris/control-codes.json",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": false,
+   "publisherVocabulary": true
+  },
+  {
+   "file": "src/connectors/nyc-acris/pipeline.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "src/connectors/nyc-acris/pipeline.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "src/connectors/nyc-acris/pipeline.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "src/connectors/nyc-acris/tables.ts",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "src/connectors/nyc-acris/taxonomy.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": false,
+   "publisherVocabulary": true
+  },
+  {
+   "file": "src/registry/sources.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "src/registry/sources.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "src/registry/sources.ts",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tests/national-integration.test.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tests/nyc-acris.test.ts",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tests/nyc-acris.test.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "address1",
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "name"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  },
+  {
+   "file": "tools/acris-git-audit.ts",
+   "kinds": [
+    "address2"
+   ],
+   "publicEntity": true,
+   "publisherVocabulary": false
+  }
+ ],
+ "auditedTree": "final branch tree: every blob of the commit named above, which carries the round-2 evidence and documentation"
+}

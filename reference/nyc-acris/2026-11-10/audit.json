@@ -1,0 +1,228 @@
+{
+ "generations": [
+  {
+   "scope": "us-county-36005",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "39ec12f067dd9fe7e659e1a1965060918a52f0e285324703be20bed93c9f91cf",
+   "rows": {
+    "document_index": 1588414,
+    "instruments": 1588414,
+    "property_links": 2054600,
+    "reference_resolutions": 660441,
+    "references": 660441
+   },
+   "restrictedRows": 4383332
+  },
+  {
+   "scope": "us-county-36047",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "43f4e2a40676a1bba87e23f5c17fd503ec6e4066040c59687c000443cef214f9",
+   "rows": {
+    "document_index": 4332561,
+    "instruments": 4332561,
+    "property_links": 5320617,
+    "reference_resolutions": 1443353,
+    "references": 1443353
+   },
+   "restrictedRows": 11954367
+  },
+  {
+   "scope": "us-county-36061",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "2fbd41e8a62d6c0fa07cbbd46928fced47a49950b33266135927af8b39616e96",
+   "rows": {
+    "document_index": 6266624,
+    "instruments": 6266624,
+    "property_links": 9687203,
+    "reference_resolutions": 5013341,
+    "references": 5013341
+   },
+   "restrictedRows": 16970811
+  },
+  {
+   "scope": "us-county-36081",
+   "generation": "gen-5738f32d65d5dc563253335c",
+   "outputDigest": "dc6c08e02735a060074397bc3a7f3e34ce6d965de31bfcf5d824b580039ef4c0",
+   "rows": {
+    "document_index": 4924606,
+    "instruments": 4924606,
+    "property_links": 5557239,
+    "reference_resolutions": 1622138,
+    "references": 1622138
+   },
+   "restrictedRows": 13378807
+  }
+ ],
+ "instruments": 17112205,
+ "byCapability": {
+  "mortgage": 6520832,
+  "mortgage_release": 2935814,
+  "deed": 3817886,
+  "lien": 210582
+ },
+ "byFamilyDecade": {
+  "MORTGAGE": {
+   "2000s": 1357590,
+   "2010s": 695625,
+   "2020s": 389555,
+   "1960s": 170785,
+   "1970s": 366203,
+   "1980s": 623599,
+   "1990s": 701952,
+   "1950s": 1312,
+   "1930s": 36,
+   "1940s": 28,
+   "1920s": 129,
+   "1900s": 3,
+   "1910s": 11
+  },
+  "OTHER": {
+   "2000s": 816128,
+   "2010s": 941958,
+   "2020s": 581407,
+   "1960s": 25024,
+   "1970s": 68056,
+   "1980s": 229839,
+   "1990s": 388017,
+   "1920s": 1218,
+   "1930s": 1075,
+   "1940s": 121,
+   "1950s": 356,
+   "1910s": 220,
+   "1900s": 40
+  },
+  "MORTGAGE_ASSIGNMENT": {
+   "2000s": 504292,
+   "2010s": 457848,
+   "2020s": 242443,
+   "1960s": 70397,
+   "1970s": 156163,
+   "1980s": 264278,
+   "1990s": 518414,
+   "1920s": 50,
+   "1950s": 62,
+   "1930s": 38,
+   "1940s": 17,
+   "1910s": 2
+  },
+  "LEASE_RELATED": {
+   "2000s": 111893,
+   "2010s": 185020,
+   "2020s": 122504,
+   "1960s": 2686,
+   "1970s": 4450,
+   "1980s": 5476,
+   "1990s": 4330
+  },
+  "MORTGAGE_RELEASE": {
+   "2000s": 1005537,
+   "2010s": 613378,
+   "2020s": 348612,
+   "1960s": 4518,
+   "1970s": 6575,
+   "1980s": 400072,
+   "1990s": 556820,
+   "1950s": 154,
+   "1930s": 45,
+   "1910s": 8,
+   "1920s": 56,
+   "1940s": 39
+  },
+  "CONVEYANCE": {
+   "2000s": 778282,
+   "2010s": 624229,
+   "2020s": 436946,
+   "1960s": 251264,
+   "1970s": 579222,
+   "1980s": 588324,
+   "1990s": 558052,
+   "1950s": 1207,
+   "1920s": 181,
+   "1910s": 16,
+   "1930s": 79,
+   "1900s": 18,
+   "1940s": 66
+  },
+  "LIEN_RELEASE": {
+   "2000s": 29025,
+   "2010s": 36320,
+   "2020s": 15366,
+   "1960s": 16577,
+   "1970s": 29424,
+   "1980s": 26038,
+   "1990s": 28077,
+   "1940s": 1,
+   "1920s": 1,
+   "1950s": 6
+  },
+  "TITLE_RELATED": {
+   "2000s": 22468,
+   "2010s": 35359,
+   "2020s": 22381,
+   "1960s": 780,
+   "1970s": 1602,
+   "1980s": 3425,
+   "1990s": 5048,
+   "1920s": 1
+  },
+  "CORRECTION": {
+   "2000s": 21824,
+   "2010s": 17067,
+   "2020s": 7307
+  },
+  "LIEN": {
+   "2000s": 7377,
+   "2010s": 13125,
+   "2020s": 9098,
+   "1990s": 147
+  },
+  "FORECLOSURE_RELATED": {
+   "2000s": 3,
+   "1990s": 8
+  }
+ },
+ "amountSemanticViolations": 0,
+ "forbiddenPublicKeys": 0,
+ "satisfactions": {
+  "references": 3125771,
+  "byDocumentId": 279287,
+  "byDocumentIdToMortgageInPlane": 271775,
+  "byCrfnOrReelOnly": 2843522
+ },
+ "referenceResolution": {
+  "rows": 8739273,
+  "byMethodState": {
+   "NONE:NO_TARGET": 144704,
+   "CRFN:NOT_FOUND": 32227,
+   "CRFN:RESOLVED": 4910997,
+   "DOCUMENT_ID:NOT_FOUND": 10169,
+   "DOCUMENT_ID:RESOLVED": 1368429,
+   "REEL:NOT_FOUND": 245639,
+   "REEL:RESOLVED": 2027107,
+   "REEL:AMBIGUOUS": 1
+  },
+  "satisfies": {
+   "rows": 3125771,
+   "resolved": 3042965,
+   "resolvedToMortgage": 2464530,
+   "targetFamilyConfirmedByPlane": 3042965,
+   "targetFamilyContradicted": 0,
+   "targetMissingFromPlane": 0,
+   "ambiguous": 0,
+   "notFound": 79074,
+   "noTarget": 3732
+  },
+  "resolutionRowsEqualReferenceRows": true
+ },
+ "lots": {
+  "rows": 22619659,
+  "onExistingNyProperty": 14738920
+ },
+ "estateProperties": 731134,
+ "propertiesWithHistory": {
+  "mortgage": 673015,
+  "mortgage_release": 623157,
+  "deed": 702596,
+  "lien": 129259
+ }
+}

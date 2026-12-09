@@ -1779,7 +1779,7 @@
     "sales": {
      "status": "INTEGRATED",
      "source": "Parcels, Compiled from Opt-In Open Data Counties, Minnesota",
-     "url": "https://www.revenue.state.mn.us/ecrv-technical-updates",
+     "url": null,
      "note": "Active coverage is the MnGeo parcel-roll sale echo (mn_statewide_parcels). Minnesota eCRV (transfer declarations) is a separate source, blocked on access.",
      "candidateKeys": [],
      "registrySourceIds": [

@@ -1,6 +1,8 @@
 # National acquisition roadmap (DF-0Q.1)
 
-**Status: research complete; DF-0R recommended, not started.** Retrieval date for
+**Status: research complete. DF-0R (NYC ACRIS) delivered and certified — see
+[NYC-ACRIS.md](NYC-ACRIS.md) §12; its measured numbers supersede the estimates
+in §6. Next: DF-0S, Illinois PTAX-203 (§7).** Retrieval date for
 every claim: **2026-12-08**. Machine-readable evidence:
 `reference/national-source-research/`. Run `df sources research` and
 `df sources transactions` to regenerate every count below from that data.
@@ -19,7 +21,7 @@ FL 67) and the 22,754,931 separately certified identities are unchanged, and
 | Execution | Anthropic cloud container (Linux), not the owner's Mac. Repository cloned fresh; work on branch `feat/df-0q1-verified-source-intelligence`, built on PR #7 (merged as `af255a2`). |
 | Internet | Live HTTPS from the container (`curl` through the egress proxy), plus a web-fetch tool and web search. Every evidence quote was read off a page or API response fetched **in this session**. |
 | Delegation | Seven general-purpose research agents ran in parallel (two deep-verification, five regional), each writing one JSON file against a fixed schema. **The Scout / Forge / Sentry / Atlas hierarchy is not operational in this environment and was not simulated**; the "Sentry" step below is this session reviewing the agents' output itself. |
-| Access rules held | Metadata and count requests only (Socrata `/api/views/<id>.json`, `$limit=2`, ArcGIS `?f=json` / `returnCountOnly`, CKAN `package_show`, HTTP `HEAD`). No login, no CAPTCHA, no session-bound app, no bulk ingestion, robots.txt respected. **Two recorded lapses**: one agent fetched an Alaska recorder search path before reading the robots.txt that disallows it (one request, recorded on `ak-dnr-recorders-office`); one Washoe County server ignored a range request and sent a ~75 MB file, which was discarded (recorded on `nv-washoe-assessor-gsa-quickinfo`). |
+| Access rules held | Metadata, count and two-row sample requests only (Socrata `/api/views/<id>.json`, `$limit=2` samples whose field names alone were recorded, ArcGIS `?f=json` / `returnCountOnly`, CKAN `package_show`, HTTP `HEAD`). No login, no CAPTCHA, no session-bound app, no bulk ingestion, robots.txt respected. **Two recorded lapses**: one agent fetched an Alaska recorder search path before reading the robots.txt that disallows it (one request, recorded on `ak-dnr-recorders-office`); one Washoe County server ignored a range request and sent a ~75 MB file, which was discarded (recorded on `nv-washoe-assessor-gsa-quickinfo`). |
 | What "verified" means | A record is `VERIFIED_AUTOMATED` only when it passes the **existing** `checkPromotion` gate: official evidence for cost, automation, terms and coverage, cost not unknown, plus a successful access test with sanctioned automation and free cost (`dispositionConsistency`, which the suite requires empty). A public website is not permission; unknown permission stays unknown. |
 
 ### 1.1 The Sentry review (this session, over the agents' output)
@@ -174,7 +176,7 @@ current events. Row 2 is one county. Row 1 is statewide but a transfer
 
 | Family | Reuse status | Evidence and boundary |
 |---|---|---|
-| `socrata_soda` | **VERIFIED transport reuse** | `/api/views/<id>.json` and `/resource/<id>.json?$limit` worked unchanged on data.cityofnewyork.us, data.ny.gov, data.illinois.gov, data.ct.gov, opendata.maryland.gov, datacatalog.cookcountyil.gov. Boundary: the licence field is null on NYC and Cook (terms must be read per portal); the national discovery API does not index data.illinois.gov; large ACRIS tables return 503 or time out on aggregate queries, so a connector must page by `:id` and use the export endpoint, never full-table counts. |
+| `socrata_soda` | **VERIFIED transport reuse** | `/api/views/<id>.json` and `/resource/<id>.json?$limit` worked unchanged on data.cityofnewyork.us, data.ny.gov, data.illinois.gov, data.ct.gov, opendata.maryland.gov, datacatalog.cookcountyil.gov. Boundary: the licence field is null on NYC and Cook (terms must be read per portal); the national discovery API does not index data.illinois.gov; large ACRIS tables return 503 or time out on aggregate queries, so a connector must page by `:id` and use the export endpoint. (DF-0R: retried with the page outage window, `count(*)` did answer for all five tables and is now the reconciliation witness; the cached count lags.) |
 | `arcgis_rest` (FeatureServer/MapServer) | **VERIFIED transport reuse; legal reuse NOT** | Statewide parcel services answered `?f=json` / `returnCountOnly` in ~20 states. But Nevada DCNR, Idaho IDWR and Michigan publish queryable statewide compilations whose terms forbid sharing; licence must be read from the item's `licenseInfo`, and most disclaimers do not grant use. Same platform ≠ same permission. |
 | `ckan_datastore` | **VERIFIED transport reuse** (WPRDC, Milwaukee) | `package_show` + `datastore_search`; WPRDC robots.txt welcomes API use and exposes ETL fingerprints (`last_etl_update`). catalog.data.gov's CKAN API returned an error in this session. |
 | `carto_sql` | hypothetical | One deployment (Philadelphia), legally unresolved. |
@@ -188,7 +190,10 @@ current events. Row 2 is one county. Row 1 is statewide but a transfer
 
 ## 6. DF-0R recommendation — **NYC ACRIS recorded-instrument connector**
 
-**Recommended. Not started.**
+**Recommended; delivered in DF-0R.** The table below is the pre-build research
+record, kept as written. Measured at certification (NYC-ACRIS.md §12): Parties
+is 46,772,868 rows by `count(*)` — the cached 46,614,049 lags — and the full-table
+counts that timed out here answered once retried (§2 of NYC-ACRIS.md).
 
 Why ACRIS over the higher-scoring Illinois PTAX-203: the brief's first priority is
 deeds and transfers, and second mortgages. ACRIS is the only verified source of

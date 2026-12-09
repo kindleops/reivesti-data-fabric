@@ -1,0 +1,1141 @@
+{
+ "source": "NYC Open Data ACRIS - Document Control Codes (7isb-wh4c)",
+ "retrievedAt": "2026-12-08",
+ "url": "https://data.cityofnewyork.us/api/v3/views/7isb-wh4c/export.csv",
+ "codes": [
+  {
+   "recordType": "D",
+   "docType": "AALR",
+   "description": "ASGN OF ASGN OF L&R",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "ASSIGNOR",
+   "party2": "ASSIGNEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ACON",
+   "description": "ASSIGN/TERM OF CONTRACT/BID",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ADEC",
+   "description": "AMENDED CONDO DECLARATION",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AGMT",
+   "description": "AGREEMENT",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AIRRIGHT",
+   "description": "AIR RIGHTS",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AL&R",
+   "description": "ASSIGNMENT OF LEASES AND RENTS",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "ASSIGNOR",
+   "party2": "ASSIGNEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AMFL",
+   "description": "AMENDMENT OF FEDERAL LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AMND",
+   "description": "UCC3 AMENDMENT",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AMTL",
+   "description": "AMENDMENT OF TAX LIEN",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "AMTX",
+   "description": "ADDITIONAL MORTGAGE TAX",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "PAYER",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "APPRT",
+   "description": "APP. ORDER BREAKDWN OFFICE USE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ASGN",
+   "description": "UCC3 ASSIGNMENT",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": "NEW SECURED PARTY"
+  },
+  {
+   "recordType": "D",
+   "docType": "ASPM",
+   "description": "ASSUMPTION OF MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ASST",
+   "description": "ASSIGNMENT, MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "ASSIGNOR/OLD LENDER",
+   "party2": "ASSIGNEE/NEW LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ASSTO",
+   "description": "ASSIGNMENT OF LEASE",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ASTU",
+   "description": "UNIT ASSIGNMENT",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ASUM",
+   "description": "UCC3 ASSUMPTION",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ATL",
+   "description": "ASSIGNMENT OF TAX LIEN",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "BOND",
+   "description": "BOND",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "BRUP",
+   "description": "UCC3 BANKRUPTCY",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CALR",
+   "description": "CANCEL/TERM ASGN L&R",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CDEC",
+   "description": "CONDO DECLARATION",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY 1",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CERR",
+   "description": "CERTIFICATE OF REDUCTION",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CERT",
+   "description": "CERTIFICATE",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CMTG",
+   "description": "COLLATERAL MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGOR",
+   "party2": "MORTGAGEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CNFL",
+   "description": "CONTINUATION OF FEDERAL LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CNTR",
+   "description": "CONTRACT OF SALE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CODP",
+   "description": "CONDEMNATION PROCEEDINGS",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CONDEED",
+   "description": "CONFIRMATORY DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CONS",
+   "description": "CONSENT",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CONT",
+   "description": "UCC3 CONTINUATION",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CORP",
+   "description": "UCC 5 CORRECTION STATEMENT",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": "PARTY 3"
+  },
+  {
+   "recordType": "D",
+   "docType": "CORR",
+   "description": "CORRECTION DOC-OFFICE USE ONLY",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": "PARTY 3"
+  },
+  {
+   "recordType": "D",
+   "docType": "CORR, LE",
+   "description": "CORRECT LIFE ESTATE OFFICE USE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": "LIFE ESTATE RETAINED"
+  },
+  {
+   "recordType": "D",
+   "docType": "CORRD",
+   "description": "CORRECTION DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CORRM",
+   "description": "CORRECTION MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGOR/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "CTOR",
+   "description": "COURT ORDER",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1/GRANTOR",
+   "party2": "PARTY 2/GRANTEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DCTO",
+   "description": "COURT ORDER ADVERSE POSS.",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DECL",
+   "description": "DECLARATION",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DECM",
+   "description": "DECLARATION OF MERGER",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEED",
+   "description": "DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEED COR",
+   "description": "CORRECT  INDEX/DEED-OFFICE USE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR",
+   "party2": "GRANTEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEED, LE",
+   "description": "LIFE ESTATE DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": "LIFE ESTATE RETAINED"
+  },
+  {
+   "recordType": "D",
+   "docType": "DEED, RC",
+   "description": "DEED WITH RESTRICTIVE COVENANT",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEED, TS",
+   "description": "TIMESHARE DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEEDO",
+   "description": "DEED, OTHER",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR",
+   "party2": "GRANTEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEEDP",
+   "description": "DEED, PRE RPT TAX",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEMM",
+   "description": "DECLARATION OF MODIFI OF MRT",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DEVR",
+   "description": "DEVELOPMENT RIGHTS",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DPFTL",
+   "description": "DISCHARGE OF PROPERTY FROM FTL",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "DTL",
+   "description": "DISCHARGE OF TAX LIEN",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "SECURED PARTY",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "EASE",
+   "description": "EASEMENT",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ESRM",
+   "description": "ESTOPPAL REMOVAL OFFICE USE ON",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ESTL",
+   "description": "ESTOPPEL FOR OFFICE USE ONLY",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "MORTGAGOR",
+   "party2": "NYC",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "FL",
+   "description": "FEDERAL LIEN-IRS",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "FTL",
+   "description": "FEDERAL LIEN, OTHER",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "IDED",
+   "description": "IN REM DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "INIC",
+   "description": "INITIAL COOP UCC1",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": "ASSIGNEE"
+  },
+  {
+   "recordType": "D",
+   "docType": "INIT",
+   "description": "INITIAL UCC1",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": "ASSIGNEE"
+  },
+  {
+   "recordType": "D",
+   "docType": "JUDG",
+   "description": "JUDGMENT",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "LDMK",
+   "description": "LANDMARK DESIGNATION",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "LEAS",
+   "description": "LEASE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "LESSOR/LANDLORD",
+   "party2": "LESSEE/TENANT",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "LIC",
+   "description": "LICENSE",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "LOCC",
+   "description": "LIEN OF COMMON CHARGES",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE/DEBTOR",
+   "party2": "PARTY TWO/SECURED PA",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "LTPA",
+   "description": "LETTERS  PATENT",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "M&CON",
+   "description": "MORTGAGE AND CONSOLIDATION",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGOR",
+   "party2": "MORTGAGEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MAPS",
+   "description": "MAPS",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MCON",
+   "description": "MEMORANDUM OF CONTRACT",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MERG",
+   "description": "MERGER",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MISC",
+   "description": "MISCELLANEOUS",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MLEA",
+   "description": "MEMORANDUM OF LEASE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "LESSOR",
+   "party2": "LESSEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MMTG",
+   "description": "MASTER MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGEE/LENDER",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "MTGE",
+   "description": "MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGOR/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "NAFTL",
+   "description": "CERT NONATTCHMENT FED TAX LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "NAPP",
+   "description": "NOTICE OF APPROPRIATION",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "NTXL",
+   "description": "NOTICE OF  ESTATE TAX LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "PARTY ONE",
+   "party2": "IRS",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PAT",
+   "description": "POWER OF ATTORNEY",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PRCFL",
+   "description": "PARTIAL REVOCATION OF CERT RFL",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PREL",
+   "description": "PARTIAL RELEASE OF MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PRFL",
+   "description": "PARTIAL RELEASE OF FED LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PSAT",
+   "description": "PARTIAL SATISFACTION",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PSGN",
+   "description": "UCC3 PARTIAL ASSIGNMENT",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "PWFL",
+   "description": "PARTIAL WITHDRAWL OF FED LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RCRFL",
+   "description": "REVOCATION OF CERTIF. OF RFL",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "REIT",
+   "description": "REAL ESTATE INV TRUST DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "REL",
+   "description": "RELEASE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RESO",
+   "description": "RESOLUTION",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RETT",
+   "description": "NYS REAL ESTATE TRANSFER TAX",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RFL",
+   "description": "RELEASE OF FEDERAL LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RFTL",
+   "description": "RELEASE OF FEDERAL TAX LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RLSE",
+   "description": "UCC3 RELEASE/UCC AMENDMENT",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RPAT",
+   "description": "REVOCATION OF POWER OF ATTORNE",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RPTT",
+   "description": "NYC REAL PROPERTY TRANSFER TAX",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RPTT&RET",
+   "description": "BOTH RPTT AND RETT",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "GRANTOR/SELLER",
+   "party2": "GRANTEE/BUYER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RTOD",
+   "description": "REVOCATION OF TOD DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "TRANSFEROR",
+   "party2": "DESGNTD BENEFICIARY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "RTXL",
+   "description": "RELEASE OF ESTATE TAX LIEN",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "DECEDENT",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SAGE",
+   "description": "SUNDRY AGREEMENT",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SAT",
+   "description": "SATISFACTION OF MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SCDEC",
+   "description": "DECLARATION OF CONDO IN CONDO",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY 1",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SI CORR",
+   "description": "SI BILLING UPDATE OFFICE USE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "GRANTOR",
+   "party2": "GRANTEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SMIS",
+   "description": "SUNDRY MISCELLANEOUS",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SMTG",
+   "description": "SUNDRY MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SPRD",
+   "description": "MORTGAGE SPREADER AGREEMENT",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "PARTY ONE/MORTGAGOR",
+   "party2": "PARTY TWO/MORTGAGEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "STP",
+   "description": "STREET PROCEDURE",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SUBL",
+   "description": "SUBORDINATION OF LEASE",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SUBM",
+   "description": "SUBORDINATION OF MORTGAGE",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "SUBO",
+   "description": "UCC3 SUBORDINATION",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TERA",
+   "description": "TERMINATION OF AGREEMENT",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TERDECL",
+   "description": "TERM. OF CONDO DECLARATION",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TERL",
+   "description": "TERMINATION OF LEASE OR MEMO",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "LESSOR",
+   "party2": "LESSEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TERM",
+   "description": "UCC3 TERMINATION",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TERT",
+   "description": "TERMINATION OF TRUST",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TL&R",
+   "description": "TERMINATION OF ASSIGN OF L&R",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TLS",
+   "description": "TAX LIEN SALE CERTIFICATE",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TODD",
+   "description": "TRANSFER ON DEATH DEED",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "TRANSFEROR",
+   "party2": "DESGNTD BENEFICIARY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TOLCC",
+   "description": "TERM OF LIEN OF COMMON CHARGES",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "TORREN",
+   "description": "TORREN",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY  1",
+   "party2": "PARTY  2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "UCC ADEN",
+   "description": "UCC COOPERATIVE ADDENDUM",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "UCC1",
+   "description": "UNIFORM COMMERCIAL CODE 1",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": "ASSIGNEE"
+  },
+  {
+   "recordType": "D",
+   "docType": "UCC3",
+   "description": "UNIFORM COMMERCIAL CODE 3",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "DEBTOR",
+   "party2": "SECURED PARTY",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "VAC",
+   "description": "VACATE ORDER",
+   "classCode": "DEEDS AND OTHER CONVEYANCES",
+   "party1": "PARTY 1",
+   "party2": "",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "WFL",
+   "description": "WITHDRAWAL OF A FED LIEN",
+   "classCode": "UCC AND FEDERAL LIENS",
+   "party1": "PARTY ONE",
+   "party2": "PARTY TWO",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "WILL",
+   "description": "CERTIFIED COPY OF WILL",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY 1",
+   "party2": "PARTY 2",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "WSAT",
+   "description": "WITHHELD SATISFACTION",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGER/BORROWER",
+   "party2": "MORTGAGEE/LENDER",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "XXXX",
+   "description": "APPRT BREAKDWN OFFICE USE ONLY",
+   "classCode": "MORTGAGES & INSTRUMENTS",
+   "party1": "MORTGAGOR",
+   "party2": "MORTGAGEE",
+   "party3": ""
+  },
+  {
+   "recordType": "D",
+   "docType": "ZONE",
+   "description": "ZONING LOT DESCRIPTION",
+   "classCode": "OTHER DOCUMENTS",
+   "party1": "PARTY ONE",
+   "party2": "",
+   "party3": ""
+  }
+ ]
+}

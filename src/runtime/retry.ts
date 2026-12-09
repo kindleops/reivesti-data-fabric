@@ -68,13 +68,23 @@ export function createRateLimiter(
   const sleep = deps.sleep ?? realSleep;
   const now = deps.now ?? (() => Date.now());
   let nextAllowedAt = 0;
+  // Grants are serialized: each caller waits for the previous grant, then for
+  // its own deadline, and the next deadline is computed from the moment it is
+  // actually granted. Concurrent callers therefore get distinct slots, and a
+  // timer that wakes late pushes the next slot out instead of letting the next
+  // caller send early.
+  let chain: Promise<void> = Promise.resolve();
 
   return {
-    async acquire() {
-      if (minIntervalMs <= 0) return;
-      const wait = nextAllowedAt - now();
-      if (wait > 0) await sleep(wait);
-      nextAllowedAt = Math.max(now(), nextAllowedAt) + minIntervalMs;
+    acquire() {
+      if (minIntervalMs <= 0) return Promise.resolve();
+      const turn = chain.then(async () => {
+        const wait = nextAllowedAt - now();
+        if (wait > 0) await sleep(wait);
+        nextAllowedAt = Math.max(now(), nextAllowedAt) + minIntervalMs;
+      });
+      chain = turn.catch(() => undefined);
+      return turn;
     },
   };
 }
