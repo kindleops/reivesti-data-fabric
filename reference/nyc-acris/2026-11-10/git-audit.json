@@ -1,6 +1,6 @@
 {
  "sample": "every 97th restricted ACRIS party row: name, address1, address2 values of 12+ letters/digits/spaces after normalization (lowercase; quotes, commas, brackets, pipes, colons and line breaks are hard boundaries; other non-alphanumeric runs one space), matched on whole words against every blob committed at HEAD",
- "commit": "092c9353211275765d88de9a64581b1445066d43",
+ "commit": "0fb7e990f7959b7e29622140e9f2c701ffecb6ae",
  "baseRef": "origin/main",
  "baseCommit": "5fe2ae219808b071ffd09f1c2bce7162ffb71f85",
  "partyRowsScanned": 46687317,
@@ -285,5 +285,6 @@
    "publicEntity": true,
    "publisherVocabulary": false
   }
- ]
+ ],
+ "auditedTree": "final branch tree: every blob of the commit named above, which carries the round-2 evidence and documentation"
 }
