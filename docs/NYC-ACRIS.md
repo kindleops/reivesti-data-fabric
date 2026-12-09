@@ -60,8 +60,11 @@ Reusable for every Socrata source (Illinois PTAX-203 next):
   answers and are never retried. **One rate limiter spaces a whole run**
   (`withSharedRateLimiter`: discovery, metadata, counts, exports, pages). Before,
   each request made its own limiter, and a new limiter's first acquire never
-  waits. The limiter reserves each slot before it waits, so the two concurrent
-  table downloads take consecutive slots and never send at the same moment. **`Retry-After` is honoured in full**: the wait is the longer of the
+  waits. Grants are serialized: each caller waits for the previous grant, then
+  for its own deadline, and the next deadline is set from the moment it is
+  actually granted. The two concurrent table downloads therefore get distinct
+  slots and never send at the same moment, and a timer that wakes late pushes
+  the next slot out rather than shortening the gap. **`Retry-After` is honoured in full**: the wait is the longer of the
   capped backoff and the publisher's delay, and the delay is never cut to the
   cap. A delay beyond an hour fails the request, because asking early spends
   the attempt budget and waiting in-process would hold a scheduled run for days.
@@ -339,7 +342,7 @@ superseded when PR #9 review found that party roles were assigned by family
 (§6, incident 9). Every code change in that review is covered by the round
 below. The one exception is the durable-receipt bookkeeping (373fab5,
 092c935), which landed while run1 was in progress; with no durable store
-configured, that path is inert. run2–run4 ran on the final code. Evidence, aggregates only:
+configured, that path is inert. run2–run4 ran on 092c935; the one later code change, 2361f78, touches only the rate limiter's request spacing (see below). Evidence, aggregates only:
 `reference/nyc-acris/2026-11-10/` (`run-report.json`, `release.json`,
 `generations.json`, `capacity.json`, `idempotency.json`,
 `replay-network-off.json`, `isolation.json`, `audit.json`, `git-audit.json`).
@@ -496,8 +499,11 @@ References 27 s); join, normalize and write 5,455 s; resolve references
    Roles now follow each document type's published labels, with a test over
    all 126 codes (§6). This required normalization `nyc_acris_norm_3` and
    the second certification round.
-10. **The rest of the PR #9 review**, all fixed before round 2 and each with a
-    test:
+10. **The rest of the PR #9 review**, each fixed with a test. Round 2's run1
+    ran on a9768af. Some fixes landed while it was running: the durable
+    receipts, the limiter changes, and the audit tools' empty-input refusal
+    and linear trim (373fab5, 092c935, 2361f78). The audits and run2–run4
+    ran on 092c935:
     - CSV is read losslessly (an empty line inside a quoted field);
     - parser errors carry positions, not row text;
     - a NOOP requires the live generations to agree with the ledger;
@@ -507,7 +513,7 @@ References 27 s); join, normalize and write 5,455 s; resolve references
       required durability requires recorded receipts;
     - retained exports are not charged twice, and acquire-only runs are
       charged no scratch;
-    - one rate limiter per run reserves its slots, and `Retry-After` is
+    - one rate limiter per run serializes its grants, and `Retry-After` is
       honoured in full;
     - both audit tools pin what they read, check every target family,
       refuse empty or invalid input, read committed blobs, and match inside
